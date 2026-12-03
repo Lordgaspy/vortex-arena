@@ -1,6 +1,6 @@
 # 🌀 Vortex Arena
 
-[![CI](https://github.com/USUARIO/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/USUARIO/vortex-arena/actions/workflows/ci.yml)
+[![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
 ![Sin dependencias](https://img.shields.io/badge/dependencias-0-brightgreen)
 ![Tests](https://img.shields.io/badge/tests-61%20OK-brightgreen)
@@ -12,7 +12,7 @@ Sin motores de juego, sin librerías y sin archivos de imagen o audio: todo est�
 
 ![Partida de Vortex Arena](docs/img/gameplay.gif)
 
-### ▶ [Juégalo en el navegador](https://USUARIO.github.io/vortex-arena/) · o descárgalo y ejecútalo con Java ([cómo](#cómo-ejecutarlo))
+### ▶ [Juégalo en el navegador](https://Lordgaspy.github.io/vortex-arena/) · o descárgalo y ejecútalo con Java ([cómo](#cómo-ejecutarlo))
 
 ---
 
@@ -78,7 +78,7 @@ En la versión web también se puede jugar con el dedo en el móvil.
 Solo necesitas el **JDK 21**. En Linux (Ubuntu / Pop!_OS): `sudo apt install openjdk-21-jdk`.
 
 ```bash
-git clone https://github.com/USUARIO/vortex-arena.git
+git clone https://github.com/Lordgaspy/vortex-arena.git
 cd vortex-arena
 ./run.sh          # compila y abre el juego
 ./test.sh         # compila y pasa los 61 tests (descarga JUnit 5 la primera vez)
