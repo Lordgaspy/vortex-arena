@@ -150,17 +150,13 @@ sabe que existe Swing ni el audio, y por eso se puede testear y simular sin vent
 
 👉 Detalle completo, fallos y soluciones en **[docs/HISTORIA.md](docs/HISTORIA.md)** · [CHANGELOG](CHANGELOG.md)
 
-## Cómo lo he desarrollado
+Cómo lo he desarrollado
 
-He hecho este proyecto con **Claude** (la IA de Anthropic) como **mentor y asistente de programación**.
-Yo he puesto la idea, los requisitos de cada versión y las decisiones (qué mejorar, en qué orden y cómo
-debía sentirse el juego), y he probado cada entrega. Claude ha generado buena parte del código a partir
-de esas especificaciones, lo ha revisado y corregido, y me ha explicado cada decisión técnica: por qué
-separar la lógica de la vista, cómo funcionan los patrones State y Memento, por qué encapsular o cómo
-escribir tests que comprueben leyes físicas.
+Este proyecto es el resultado de trabajar mano a mano con Claude (la IA de Anthropic) bajo una dinámica de pair programming y revisión de código.
 
-Para mí ha sido una forma de aprender: trabajar como en un equipo real, con alguien que revisa tu código y
-te obliga a justificar cada decisión.
+Desde la idea inicial hasta las pruebas de cada versión, he liderado el desarrollo, la toma de decisiones y la implementación del juego, apoyándome en Claude para contrastar código, refactorizar y pulir la arquitectura. Juntos hemos aterrizado conceptos clave como la separación entre lógica y vista, los patrones State y Memento, la encapsulación y la creación de tests para comprobar las físicas.
+
+Ha sido una forma práctica de simular el ritmo de un equipo real: escribir código teniendo a un perfil técnico al lado que audita tus cambios y te obliga a defender cada decisión.
 
 ## Licencia
 
