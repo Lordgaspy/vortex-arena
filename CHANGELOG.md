@@ -1,0 +1,53 @@
+# Changelog
+
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
+
+## [1.0.0] - 2026-12-03
+### Añadido
+- Menú principal: combate rápido (con elección de estadio) o torneo.
+- Estadios Clásico, Plano y Profundo.
+- Modo torneo: 4 rivales fijos con dificultad creciente, 3 vidas y consejo antes de cada combate.
+- Dificultad de la IA (0..1) y rivales con piezas, estrategia y estadio propios.
+- Récords persistentes (Preferences API en Java, `localStorage` en la web).
+- Repetición a cámara lenta tras Burst u Over Finish (patrón Memento).
+- Integración continua con GitHub Actions. 61 tests.
+- Demo web jugable en `docs/` (GitHub Pages).
+
+### Cambiado
+- Nombre del proyecto: JavaBlade Arena → **Vortex Arena**, con terminología propia.
+- Velocidad de expulsión por estadio (más Over Finish).
+
+### Corregido
+- La pantalla de victoria del torneo mostraba al siguiente rival.
+- La repetición se solapaba con el marcador.
+
+## [0.5.0]
+### Cambiado
+- `Main` en el paquete `app`.
+- Peonza encapsulada con invariantes.
+- Vista dividida en 16 clases (renderers y pantallas).
+- Patrón State en `Partida`.
+
+### Añadido
+- 35 tests JUnit 5 y `test.sh`.
+
+## [0.4.0]
+### Añadido
+- Habilidades por núcleo: Embestida, Escudo y Renacer.
+- Sonido sintetizado por código y mezclador propio. Tecla M para silenciar.
+
+### Corregido
+- Chasquidos al final de los sonidos (fundido de salida).
+
+## [0.3.0]
+### Añadido
+- Manejo libre con teclado, ratón o dedo, con coste de giro.
+
+## [0.2.0]
+### Añadido
+- Versión web en HTML5 Canvas con controles táctiles.
+
+## [0.1.0]
+### Añadido
+- Juego base: garaje, lanzamiento, física, IA con 4 estrategias, Spin / Over / Burst Finish y efectos.
+- Simulador de equilibrio IA contra IA.

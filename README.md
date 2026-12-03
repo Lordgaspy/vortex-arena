@@ -1,0 +1,167 @@
+# 🌀 Vortex Arena
+
+[![CI](https://github.com/USUARIO/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/USUARIO/vortex-arena/actions/workflows/ci.yml)
+![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
+![Sin dependencias](https://img.shields.io/badge/dependencias-0-brightgreen)
+![Tests](https://img.shields.io/badge/tests-61%20OK-brightgreen)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
+
+**Juego 2D de combates de peonzas** hecho en **Java 21 puro** (Swing + Java2D): física de peonza, IA con
+estrategias, modo torneo, habilidades, repetición a cámara lenta y sonido generado por código.
+Sin motores de juego, sin librerías y sin archivos de imagen o audio: todo está programado.
+
+![Partida de Vortex Arena](docs/img/gameplay.gif)
+
+### ▶ [Juégalo en el navegador](https://USUARIO.github.io/vortex-arena/) · o descárgalo y ejecútalo con Java ([cómo](#cómo-ejecutarlo))
+
+---
+
+## Sobre el proyecto
+
+Soy estudiante de **1.º de Desarrollo de Aplicaciones Multiplataforma (DAM)**. Vortex Arena empezó como
+un proyecto de entretenimiento para aplicar lo que estoy aprendiendo en clase (programación orientada a
+objetos, Java, estructuras de datos, buenas prácticas) en algo que se pudiera jugar.
+
+Lo que empezó como "una peonza que gira en un círculo" acabó siendo un juego completo con su menú, su
+torneo y su repetición, y sobre todo un proyecto con **arquitectura por capas, patrones de diseño,
+61 tests automáticos e integración continua**. En [la historia del proyecto](docs/HISTORIA.md) cuento
+cada versión, los fallos que encontré y cómo los resolví.
+
+## Cómo se juega
+
+| | |
+|---|---|
+| ![Menú](docs/img/01-menu.png) | ![Torneo](docs/img/03-torneo.png) |
+| **Menú**: combate rápido (eliges estadio) o torneo | **Torneo**: 4 rivales cada vez más difíciles, 3 vidas |
+| ![Garaje](docs/img/02-garaje.png) | ![Lanzamiento](docs/img/04-lanzamiento.png) |
+| **Garaje**: montas tu peonza con 4 piezas (81 combinaciones) | **Lanzamiento**: fijas la potencia (3000–6000 rpm) y el ángulo |
+| ![Combate](docs/img/05-combate.png) | ![Habilidad](docs/img/06-habilidad.png) |
+| **Combate**: guías tu peonza mientras pierde giro | **Habilidades**: cada núcleo tiene la suya (aquí, el Escudo) |
+| ![Repetición](docs/img/07-repeticion.png) | ![Victoria](docs/img/08-victoria.png) |
+| **Repetición** a cámara lenta tras un Burst u Over | **Victoria**: y a por el siguiente rival |
+
+**Objetivo:** el primero en llegar a 3 puntos gana la partida.
+
+| Final | Cómo se consigue | Puntos |
+|---|---|---|
+| **Spin Finish** | La peonza rival se queda sin giro | 1 |
+| **Over Finish** | La sacas por una de las 3 troneras del borde | 1 |
+| **Burst Finish** | Su integridad llega a 0 tras los choques y salta en pedazos | 2 |
+
+**Piezas.** Cada peonza se monta con un *Núcleo*, un *Anillo de Ataque*, un *Disco de Peso* y una
+*Punta*, en tres estilos: **ataque**, **defensa** y **resistencia**. Las puntas planas orbitan rápido por
+fuera pero gastan giro; las afiladas caen al centro y aguantan. Como en piedra-papel-tijera, ningún
+estilo gana siempre.
+
+**Habilidades** (al llenar la barra de espíritu chocando):
+- **Embestida** (núcleo Dragón): impulso hacia el rival con el doble de impacto.
+- **Escudo** (Tortuga): 1,6 s sin daño de Burst y con la mitad de retroceso.
+- **Renacer** (Fénix): recupera el 25 % del giro, una vez por ronda.
+
+**Estadios:** **Clásico** (equilibrado), **Plano** (poca pendiente y troneras anchas: más Over Finish) y
+**Profundo** (todo cae al centro: premia la resistencia).
+
+### Controles
+
+| Fase | Controles |
+|---|---|
+| Menú | `↑ ↓` modo · `← →` estadio · `ENTER` jugar |
+| Garaje | `↑ ↓` categoría · `← →` pieza · `ENTER` combatir · `ESC` volver |
+| Lanzamiento | `ESPACIO` o clic: fijar potencia · `← →` ángulo |
+| Combate | `WASD`/flechas o mantener y arrastrar el ratón: mover la peonza · `ESPACIO` habilidad · `R` reiniciar ronda · `ESC` volver (en torneo, rendirse) · `M` silenciar |
+| Repetición | `ENTER` saltar |
+
+En la versión web también se puede jugar con el dedo en el móvil.
+
+## Cómo ejecutarlo
+
+Solo necesitas el **JDK 21**. En Linux (Ubuntu / Pop!_OS): `sudo apt install openjdk-21-jdk`.
+
+```bash
+git clone https://github.com/USUARIO/vortex-arena.git
+cd vortex-arena
+./run.sh          # compila y abre el juego
+./test.sh         # compila y pasa los 61 tests (descarga JUnit 5 la primera vez)
+```
+
+Sin scripts: `javac -d bin $(find src -name '*.java') && java -cp bin app.Main`
+
+## Tecnología
+
+- **Java 21** estándar: Swing + Java2D para dibujar, `javax.sound.sampled` para el audio y la
+  Preferences API para guardar los récords. **Cero dependencias** en el juego.
+- Java moderno: `record` (con validación en el constructor compacto), `enum` con `switch` exhaustivo y colecciones inmutables.
+- **JUnit 5** solo para los tests.
+- **GitHub Actions**: en cada *push* compila con `-Xlint:all -Werror`, pasa los tests y ejecuta el
+  simulador de equilibrio en los tres estadios.
+- La [demo web](docs/index.html) es una versión en JavaScript (Canvas + Web Audio) con la misma física,
+  IA y equilibrio, para poder probarlo sin instalar nada.
+
+### Arquitectura
+
+```
+src/
+├── app/        Main (ventana, teclado y ratón, game loop de paso fijo 1/60 s), récords en disco
+├── model/      Pieza (record + catálogo), Peonza (estado encapsulado + invariantes), Estadio
+├── physics/    MotorFisico: gravedad del cuenco, tracción de la punta, giro, choques, habilidades
+├── ai/         ControladorIA (estrategias y dificultad), Rival
+├── game/       Partida + una clase por fase (State), Torneo, Records, Efectos, SimulacionCombate
+├── audio/      Sintetizador (recetas de sonido) y MotorAudio (mezclador por software)
+└── view/       ArenaPanel (coordinador) + render/ y pantalla/ (una clase por cosa que se dibuja)
+test/           61 tests JUnit 5: física, modelo, IA, torneo y reglas de la partida
+tools/          SimulacionIA (combates IA contra IA para equilibrar) y ExportarSonidos (WAV)
+docs/           demo web jugable, capturas e historia del proyecto
+```
+
+Las dependencias van en un solo sentido: `view → game → physics / ai → model`. La lógica del juego no
+sabe que existe Swing ni el audio, y por eso se puede testear y simular sin ventana.
+
+**Patrones y técnicas que he aplicado:**
+
+| Técnica | Dónde | Para qué |
+|---|---|---|
+| **State** | `game/Fase*` | Cada fase (menú, garaje, combate...) es una clase. Añadir una fase no toca las demás |
+| **Memento** | `Peonza.Instantanea` | Grabar y reproducir la repetición sin exponer el estado interno |
+| **Observer** | `Partida.Oyente` | La lógica avisa de los sonidos sin depender del sistema de audio |
+| **Inyección de dependencias** | `Records`, `Random` con semilla | Tests deterministas y récords en memoria o en disco |
+| **Encapsulación con invariantes** | `Peonza` | Las RPM nunca son negativas, el escudo no se puede saltar... lo garantiza la propia clase |
+| **Game loop de paso fijo** | `app.Main` | La física avanza igual en un PC rápido que en uno lento |
+| **Responsabilidad única** | `view/render`, `view/pantalla` | Ninguna clase de dibujo pasa de 250 líneas |
+
+## Calidad
+
+- **61 tests** que comprueban leyes (conservación del momento, restitución, que el muro contenga...) en
+  vez de números concretos, para que sigan siendo válidos aunque se reequilibre el juego.
+- **Simulador de equilibrio**: 600 combates IA contra IA por estadio para medir qué estilo gana y cuánto
+  dura una ronda. Con él ajusté las piezas para que ningún estilo domine.
+- **Refactorizaciones verificadas**: tras cada cambio de estructura comprobé que el simulador daba
+  exactamente los mismos resultados y que las capturas coincidían **píxel a píxel**.
+
+## Evolución
+
+| Versión | Qué añadió |
+|---|---|
+| 0.1 | Juego base: garaje, lanzamiento, física, IA, 3 tipos de final, efectos visuales |
+| 0.2 | Versión web para probarlo en el navegador y en el móvil |
+| 0.3 | Manejo libre de la peonza con teclado, ratón o dedo |
+| 0.4 | Habilidades por núcleo y sonido sintetizado |
+| 0.5 | Refactorización profesional: paquetes, tests, encapsulación, renderers, patrón State |
+| 1.0 | Menú, torneo, estadios, repetición, dificultad de la IA, récords, CI y nuevo nombre |
+
+👉 Detalle completo, fallos y soluciones en **[docs/HISTORIA.md](docs/HISTORIA.md)** · [CHANGELOG](CHANGELOG.md)
+
+## Cómo lo he desarrollado
+
+He hecho este proyecto con **Claude** (la IA de Anthropic) como **mentor y asistente de programación**.
+Yo he puesto la idea, los requisitos de cada versión y las decisiones (qué mejorar, en qué orden y cómo
+debía sentirse el juego), y he probado cada entrega. Claude ha generado buena parte del código a partir
+de esas especificaciones, lo ha revisado y corregido, y me ha explicado cada decisión técnica: por qué
+separar la lógica de la vista, cómo funcionan los patrones State y Memento, por qué encapsular o cómo
+escribir tests que comprueben leyes físicas.
+
+Para mí ha sido una forma de aprender: trabajar como en un equipo real, con alguien que revisa tu código y
+te obliga a justificar cada decisión.
+
+## Licencia
+
+[MIT](LICENSE) © 2026 Lordgaspy. Proyecto educativo y sin ánimo de lucro.
