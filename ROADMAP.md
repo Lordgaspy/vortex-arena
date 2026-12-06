@@ -1,0 +1,33 @@
+# Hoja de ruta
+
+Objetivo: que Vortex Arena se juegue entero desde el navegador (GitHub Pages), también online con
+amigos, y que sirva como proyecto de portfolio. Un PR por paso; cada paso tiene su Issue con los
+criterios de "terminado".
+
+## Pasos
+
+| # | Paso | Estado | Issue |
+|---|---|---|---|
+| 0 | Nombres propios (Desgaste / Expulsión / Estallido), web en módulos ES y tests JS en la CI | ✅ Hecho (PR #1) | — |
+| 1 | Game loop con fixed timestep, interpolación y overlay F3 | ⏳ Siguiente | #2 |
+| 2 | Física de Desgaste / Integridad más creíble, parámetros en un único catálogo | Pendiente | #3 |
+| 3 | Tipos de peonza con stats y pantalla de selección | Pendiente | #4 |
+| 4 | IA con máquina de estados, 3 dificultades, IA contra IA con semilla | Pendiente | #5 |
+| 5 | Multijugador online: salas privadas con enlace (PeerJS / WebRTC) | Pendiente | #6 |
+| 6 | Game feel activable desde opciones | Pendiente | #7 |
+| 7 | README de portfolio ES / EN | Pendiente | #8 |
+| 8 | Ranking mundial con Supabase (opcional) | Pendiente | #9 |
+
+## Decisiones
+
+- **Java congelado (6-dic-2026).** La versión Java 21 queda tal como está en `main` como motor
+  original. Todo lo nuevo se hace solo en la web (`docs/js/`). El test de paridad
+  (`test/web/paridad-java.test.mjs`) vigila solo lo que existe en las dos versiones; cuando la web
+  cambie algo a propósito, ese punto se saca del test y se explica en el PR.
+- **Todo jugable desde GitHub Pages**, sin descargas ni instalación.
+- **Multijugador online con host autoritativo.** Salas privadas por enlace con PeerJS (WebRTC,
+  sin servidor propio). El host simula la física y el invitado solo envía sus inputs, así no hay
+  dos físicas que se desincronicen. Riesgo conocido: algunas redes necesitan un servidor TURN.
+- **Ranking mundial al final y opcional** (Supabase con Row Level Security). El juego tiene que
+  funcionar igual sin él.
+- **Forma de trabajar:** ver [CLAUDE.md](CLAUDE.md).
