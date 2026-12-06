@@ -8,6 +8,8 @@ import {
   EST,
   LEN_ESTELA,
   TIPO_IDS,
+  TIPOS_PEONZA,
+  TIPO_PEONZA_IDS,
   ampT,
   clamp,
   crearBey,
@@ -156,6 +158,11 @@ export const rebuild = () => {
   lanzarB(G.preview, 0, 0, 0, 0, 5200);
 };
 rebuild();
+/** Pone las piezas de referencia de un tipo de peonza (paso 3). */
+export function elegirTipo(t) {
+  G.sel = TIPOS_PEONZA[t].preset.slice();
+  rebuild();
+}
 export const cambiar = f => {
   G.fase = f;
   G.tf = 0;
@@ -303,9 +310,13 @@ export function pulsar(a) {
         volverDesdeGaraje();
         break;
       }
-      if (a === 'ARRIBA') G.cat = (G.cat + 3) % 4;
-      else if (a === 'ABAJO') G.cat = (G.cat + 1) % 4;
-      else if (a === 'IZQUIERDA' || a === 'DERECHA') {
+      // G.cat: 0-3 = piezas, 4 = fila de tipo (arriba a la derecha; se llega subiendo desde el núcleo)
+      if (a === 'ARRIBA') G.cat = (G.cat + 4) % 5;
+      else if (a === 'ABAJO') G.cat = (G.cat + 1) % 5;
+      else if ((a === 'IZQUIERDA' || a === 'DERECHA') && G.cat === 4) {
+        const i = TIPO_PEONZA_IDS.indexOf(G.preview.tipo);
+        elegirTipo(TIPO_PEONZA_IDS[(i + (a === 'DERECHA' ? 1 : 3)) % 4]);
+      } else if (a === 'IZQUIERDA' || a === 'DERECHA') {
         G.sel[G.cat] = (G.sel[G.cat] + (a === 'DERECHA' ? 1 : 2)) % 3;
         rebuild();
       } else if (a === 'CONFIRMAR' || a === 'ACCION') empezarPartida(construir());

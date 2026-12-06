@@ -1,7 +1,7 @@
 /**
  * Pantallas completas: menú, garaje, torneo, lanzamiento, fin de ronda/partida y repetición.
  */
-import { CAT, CATALOGO, CAT_ETQ, EST, EST_ETQ, HAB, TIPOS, TIPO_IDS, habilidad, stats } from '../modelo.js';
+import { CAT, CATALOGO, CAT_ETQ, EST, EST_ETQ, HAB, TIPOS, TIPO_IDS, TIPOS_PEONZA, TIPO_PEONZA_IDS, habilidad, stats } from '../modelo.js';
 import { DIFICULTADES, DIF_IDS, ESTRAT, IA } from '../ia.js';
 import {
   CONSEJO,
@@ -210,18 +210,33 @@ export function pantallaGaraje() {
   });
   const pv = G.preview,
     px = 960,
-    py = 310;
-  const g = ctx.createRadialGradient(px, py, 0, px, py, 190);
+    py = 330,
+    selT = G.cat === 4;
+  // Tipo de peonza: lo deciden las piezas (3 del mismo estilo); los botones ponen las de referencia
+  TIPO_PEONZA_IDS.forEach((k, i) => {
+    const T = TIPOS_PEONZA[k],
+      act = pv.tipo === k,
+      bx = 712 + i * 128;
+    rrect(bx, 140, 120, 34, 10);
+    ctx.fillStyle = hex2(T.col, act ? 0.22 : 0.05);
+    ctx.fill();
+    ctx.strokeStyle = hex2(T.col, act ? 1 : selT ? 0.5 : 0.22);
+    ctx.lineWidth = act ? 2 : 1;
+    ctx.stroke();
+    txt(T.nombre, bx + 60, 163, 16, act ? T.col : C.suave);
+  });
+  txt((selT ? '◀ ▶  ' : '') + 'Tipo: ' + TIPOS_PEONZA[pv.tipo].desc, 712, 198, 14, TIPOS_PEONZA[pv.tipo].col, -1, 500);
+  const g = ctx.createRadialGradient(px, py, 0, px, py, 170);
   g.addColorStop(0, 'rgba(0,240,255,0.16)');
   g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = g;
-  circ(px, py, 190);
+  circ(px, py, 170);
   ctx.fill();
   ctx.strokeStyle = 'rgba(0,240,255,0.24)';
   ctx.lineWidth = 1.5;
-  circ(px, py, 150);
+  circ(px, py, 125);
   ctx.stroke();
-  dibujarBey(pv, px, py, 3.8, 1, G.tg);
+  dibujarBey(pv, px, py, 3.3, 1, G.tg);
   txt(pv.nombre.toUpperCase(), px, 494, 30, C.txt);
   const hb = HAB[habilidad(pv)];
   txt('Habilidad: ' + hb.nombre + '  ·  ' + hb.desc, px, 522, 15, hb.col);
@@ -242,7 +257,7 @@ export function pantallaGaraje() {
     );
   }
   txt(
-    '↑ ↓  Categoría     ← →  Pieza     ENTER  ¡Al combate!     ESC  Volver     (o toca tarjetas y peonza)',
+    '↑ ↓  Categoría o tipo     ← →  Cambiar     ENTER  ¡Al combate!     ESC  Volver     (o toca tarjetas y peonza)',
     CX,
     H - 36,
     19,
