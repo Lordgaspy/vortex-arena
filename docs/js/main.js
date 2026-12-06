@@ -3,7 +3,7 @@
  * La lógica avanza a paso fijo (PasoFijo: 60 UPS, el mismo paso que app/Main.java) y el render va al ritmo
  * de requestAnimationFrame, interpolando las peonzas entre pasos para que en 120/144 Hz se vea fluido.
  */
-import { instalarEntrada } from './input.js';
+import { actualizarTactil, instalarEntrada, pausado } from './input.js';
 import { instalarOnline } from './online.js';
 import { PasoFijo, DT } from './pasoFijo.js';
 import { peonzasVisibles, update } from './partida.js';
@@ -22,8 +22,10 @@ let inicioSegundo = prev,
   updates = 0;
 
 function frame(now) {
-  const pasos = paso.avanzar((now - prev) / 1000);
+  // En pausa (botón táctil) no avanza la lógica, pero se sigue dibujando el último estado.
+  const pasos = pausado() ? 0 : paso.avanzar((now - prev) / 1000);
   prev = now;
+  actualizarTactil();
   for (let i = 0; i < pasos; i++) {
     capturar(peonzasVisibles());
     update(DT);
