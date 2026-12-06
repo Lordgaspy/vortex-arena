@@ -114,7 +114,17 @@ export const G = {
   held: {},
   obj: null,
   ctl: [0, 0],
+  /** Modo online: null, 'HOST' o 'INVITADO' (lo pone online.js). */
+  online: null,
+  /** Eventos de física del último paso (el host los reenvía al invitado). */
+  evs: [],
 };
+/**
+ * Puntos de enganche para el modo online (online.js). Vacíos fuera de él, así que el juego local no
+ * cambia. `pulsar(a)` y `update(dt)` devuelven true si se encargan ellos; `rival` sustituye a la IA
+ * con { inclinacion(), especial() }.
+ */
+export const ganchos = { pulsar: null, update: null, rival: null };
 export const construir = () => {
   const p = CAT.map((c, i) => CATALOGO[c][G.sel[i]]);
   return crearBey(p[0].nombre.split(' ')[0] + ' ' + p[1].nombre.split(' ')[0], p);
@@ -183,9 +193,12 @@ export function abandonar() {
     irTorneo();
   } else garaje();
 }
-export function empezarPartida(j) {
+export function empezarPartida(j, rival = null) {
   G.j = j;
-  if (G.modo === 'TORNEO') {
+  if (rival) {
+    G.r = rival.bey;
+    G.nombreRival = rival.nombre;
+  } else if (G.modo === 'TORNEO') {
     const r = rivalActual(G.torneo);
     configurarEstadio(r.est);
     G.r = IA.generarRival(r);
@@ -231,6 +244,7 @@ export function lanzarBey(b, lado, ang, pot) {
   );
 }
 export function pulsar(a) {
+  if (ganchos.pulsar?.(a)) return;
   switch (G.fase) {
     case 'MENU':
       if (a === 'ARRIBA' || a === 'ABAJO') {
@@ -343,7 +357,7 @@ export function grabar(dt, ev) {
   G.grabT += dt;
   while (G.grabT - G.grab[0].dt > 3) G.grabT -= G.grab.shift().dt;
 }
-export const tocaRep = () => !G.repVista && (G.fin === 'ESTALLIDO' || G.fin === 'EXPULSION');
+export const tocaRep = () => !G.online && !G.repVista && (G.fin === 'ESTALLIDO' || G.fin === 'EXPULSION');
 export function iniciarRep() {
   G.repVista = true;
   const R = { fotos: G.grab.slice(), t: 0, sig: 0, realJ: G.j, realR: G.r, realFX: FX };
@@ -450,6 +464,9 @@ export function efEsp(b) {
 export const peonzasVisibles = () => [G.j, G.r, G.preview, G.prevRival].filter(Boolean);
 
 export function update(dt) {
+  // El hook va antes de limpiar G.evs: el host reenvía los eventos del paso anterior
+  if (ganchos.update?.(dt)) return;
+  G.evs = [];
   G.tg += dt;
   G.tf += dt;
   G.banner = Math.max(0, G.banner - dt);
@@ -506,10 +523,16 @@ export function update(dt) {
   if (G.fase === 'COMBATE') {
     ij = controlJugador();
     G.ctl = ij;
-    ir = IA.inclinacion(G.r, G.j, sdt);
-    if (IA.quiereEspecial(G.r, G.j, sdt) && activarEspecial(G.r, G.j)) efEsp(G.r);
+    if (ganchos.rival) {
+      ir = ganchos.rival.inclinacion();
+      if (ganchos.rival.especial() && activarEspecial(G.r, G.j)) efEsp(G.r);
+    } else {
+      ir = IA.inclinacion(G.r, G.j, sdt);
+      if (IA.quiereEspecial(G.r, G.j, sdt) && activarEspecial(G.r, G.j)) efEsp(G.r);
+    }
   }
   const evs = pasoFisica(sdt, G.j, ij, G.r, ir);
+  G.evs = evs;
   for (const e of evs) procesarEvento(e, true);
   grabar(sdt, evs);
   if (G.fase === 'COMBATE') {
