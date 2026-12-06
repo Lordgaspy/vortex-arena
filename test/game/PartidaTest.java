@@ -65,7 +65,7 @@ class PartidaTest {
         assertEquals(Fase.FIN_PARTIDA, p.fase());
     }
 
-    private static void eliminarPorBurst(Peonza b) {
+    private static void eliminarPorEstallido(Peonza b) {
         b.recibirGolpe(1e9, 0);
     }
 
@@ -110,34 +110,34 @@ class PartidaTest {
     }
 
     @Test
-    @DisplayName("BURST FINISH vale 2 puntos")
-    void burstDaDosPuntos() {
+    @DisplayName("ESTALLIDO vale 2 puntos")
+    void estallidoDaDosPuntos() {
         empezarCombate();
-        eliminarPorBurst(p.rival());
+        eliminarPorEstallido(p.rival());
         hastaFinDeRonda();
-        assertEquals(Partida.Finish.BURST, p.ultimoFinish());
+        assertEquals(Partida.Desenlace.ESTALLIDO, p.ultimoDesenlace());
         assertEquals(2, p.puntosJugador());
         assertEquals(Boolean.TRUE, p.ganadorRondaJugador());
     }
 
     @Test
-    @DisplayName("SPIN FINISH vale 1 punto")
-    void spinDaUnPunto() {
+    @DisplayName("DESGASTE vale 1 punto")
+    void desgasteDaUnPunto() {
         empezarCombate();
         p.rival().perderRpm(1e9);
         hastaFinDeRonda();
-        assertEquals(Partida.Finish.SPIN, p.ultimoFinish());
+        assertEquals(Partida.Desenlace.DESGASTE, p.ultimoDesenlace());
         assertEquals(1, p.puntosJugador());
     }
 
     @Test
-    @DisplayName("OVER FINISH vale 1 punto")
+    @DisplayName("EXPULSIÓN vale 1 punto")
     void overDaUnPunto() {
         empezarCombate();
         Peonza r = p.rival();
         r.lanzar(0, p.estadio().radio() - r.radio() - 0.5, 0, 500, 5000);
         hastaFinDeRonda();
-        assertEquals(Partida.Finish.OVER, p.ultimoFinish());
+        assertEquals(Partida.Desenlace.EXPULSION, p.ultimoDesenlace());
         assertEquals(1, p.puntosJugador());
     }
 
@@ -145,7 +145,7 @@ class PartidaTest {
     @DisplayName("Si cae el jugador, puntúa la IA")
     void derrotaPuntuaRival() {
         empezarCombate();
-        eliminarPorBurst(p.jugador());
+        eliminarPorEstallido(p.jugador());
         hastaFinDeRonda();
         assertEquals(2, p.puntosRival());
         assertEquals(Boolean.FALSE, p.ganadorRondaJugador());
@@ -155,14 +155,14 @@ class PartidaTest {
     @DisplayName("Al llegar a 3 puntos termina la partida")
     void partidaTerminaATres() {
         empezarCombate();
-        eliminarPorBurst(p.rival());
+        eliminarPorEstallido(p.rival());
         hastaFinDeRonda();
         avanzar(0.7);
         pulsar(Accion.CONFIRMAR);
         assertEquals(Fase.LANZAMIENTO, p.fase());
         assertEquals(2, p.ronda());
         avanzar(Partida.DURACION_LANZAMIENTO + 0.1);
-        eliminarPorBurst(p.rival());
+        eliminarPorEstallido(p.rival());
         hastaFinDeRonda();
         hastaFinDePartida();
         assertTrue(p.jugadorGanaPartida());
@@ -237,17 +237,17 @@ class PartidaTest {
         assertTrue(p.nombreRival().startsWith(primero.nombre()));
     }
 
-    /** Gana la partida actual del torneo por dos Burst (2 + 2 puntos). */
+    /** Gana la partida actual del torneo por dos estallidos (2 + 2 puntos). */
     private void ganarPartidaDeTorneo() {
         pulsar(Accion.CONFIRMAR);                    // torneo → garaje
         pulsar(Accion.CONFIRMAR);                    // garaje → lanzamiento
         avanzar(Partida.DURACION_LANZAMIENTO + 0.1);
-        eliminarPorBurst(p.rival());
+        eliminarPorEstallido(p.rival());
         hastaFinDeRonda();
         avanzar(0.7);
         pulsar(Accion.CONFIRMAR);
         avanzar(Partida.DURACION_LANZAMIENTO + 0.1);
-        eliminarPorBurst(p.rival());
+        eliminarPorEstallido(p.rival());
         hastaFinDeRonda();
         hastaFinDePartida();
         avanzar(0.7);
@@ -307,12 +307,12 @@ class PartidaTest {
     // ------------------------------------------------------------------ repetición
 
     @Test
-    @DisplayName("Tras un BURST llega la repetición y después vuelve el banner")
-    void repeticionTrasBurst() {
+    @DisplayName("Tras un ESTALLIDO llega la repetición y después vuelve el banner")
+    void repeticionTrasEstallido() {
         empezarCombate();
         avanzar(1.5);                                // algo de combate grabado
         Peonza rivalReal = p.rival();
-        eliminarPorBurst(rivalReal);
+        eliminarPorEstallido(rivalReal);
         hastaFinDeRonda();
         avanzar(1.5);
         assertEquals(Fase.REPETICION, p.fase());
@@ -327,7 +327,7 @@ class PartidaTest {
     @DisplayName("La repetición se puede saltar y solo se ve una vez")
     void repeticionSeSalta() {
         empezarCombate();
-        eliminarPorBurst(p.rival());
+        eliminarPorEstallido(p.rival());
         hastaFinDeRonda();
         avanzar(1.5);
         assertEquals(Fase.REPETICION, p.fase());
@@ -338,8 +338,8 @@ class PartidaTest {
     }
 
     @Test
-    @DisplayName("Un SPIN FINISH no tiene repetición")
-    void spinSinRepeticion() {
+    @DisplayName("Un DESGASTE no tiene repetición")
+    void desgasteSinRepeticion() {
         empezarCombate();
         p.rival().perderRpm(1e9);
         hastaFinDeRonda();

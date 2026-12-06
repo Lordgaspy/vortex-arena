@@ -102,7 +102,7 @@ public final class PantallaTorneo implements Renderer {
     private static String consejo(Rival r) {
         return switch (r.estrategia()) {
             case ATAQUE -> "Consejo: aguanta en el centro con resistencia y deja que gaste sus RPM.";
-            case DEFENSA -> "Consejo: una defensa no sale fácil; gánale por resistencia o busca el Burst.";
+            case DEFENSA -> "Consejo: una defensa no sale fácil; gánale por resistencia o búscale el estallido.";
             case RESISTENCIA -> "Consejo: el ataque rompe a la resistencia; no le dejes girar tranquilo.";
             case EQUILIBRADA -> "Consejo: rival flexible; cualquier combo sólido sirve.";
         };

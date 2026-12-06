@@ -9,7 +9,7 @@ final class FaseFinRonda implements EstadoFase {
     private static final double ESPERA_ENTRADA = 0.6;
     private static final double DURACION_CAMARA_LENTA = 0.9;
     private static final double AUTO_FIN_PARTIDA = 2.6;
-    /** Tras ver cómo cae, se lanza la repetición (si el finish la merece). */
+    /** Tras ver cómo cae, se lanza la repetición (si el desenlace la merece). */
     private static final double INICIO_REPETICION = 1.3;
     /** Al volver de la repetición, el banner sigue visible y sin cámara lenta. */
     static final double TRAS_REPETICION = 1.0;

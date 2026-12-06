@@ -29,7 +29,7 @@ public final class PantallaRepeticion implements Renderer {
             g.setColor(ROJO);
             g.fill(circulo(44, 28, 8));
         }
-        texto(g, "REPETICIÓN  ·  " + partida.ultimoFinish().titulo, 62, 35, F_NORMAL, TEXTO, -1);
+        texto(g, "REPETICIÓN  ·  " + partida.ultimoDesenlace().titulo, 62, 35, F_NORMAL, TEXTO, -1);
         texto(g, "x0,35", ANCHO - 30, 35, F_PEQ_B, TEXTO_SUAVE, 1);
         double prog = partida.progresoRepeticion();
         g.setColor(alfa(TEXTO, 40));

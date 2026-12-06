@@ -9,7 +9,7 @@ public final class Estadio {
     /** Variantes de estadio: misma geometría, distinta pendiente y troneras. */
     public enum Tipo {
         CLASICO("Clásico", "El equilibrado de siempre", 2.6, 15, 90, 0x00f0ff),
-        PLANO("Plano", "Poca pendiente y troneras anchas: más Over Finish", 1.7, 19, 75, 0xff7a3d),
+        PLANO("Plano", "Poca pendiente y troneras anchas: más expulsiones", 1.7, 19, 75, 0xff7a3d),
         PROFUNDO("Profundo", "Mucha pendiente: todo cae al centro, premia la resistencia", 3.6, 11, 125, 0x8a5cff);
 
         public final String nombre;

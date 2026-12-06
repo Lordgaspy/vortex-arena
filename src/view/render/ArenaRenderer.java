@@ -88,7 +88,7 @@ public final class ArenaRenderer implements Renderer {
     }
 
     private void marcadorJugador(Graphics2D g, Peonza j) {
-        if (j.estado() == Peonza.Estado.BURST) return;
+        if (j.estado() == Peonza.Estado.ESTALLADA) return;
         if (j.estado() == Peonza.Estado.FUERA && j.tiempoFuera() > 1) return;
         double x = CX + j.x(), y = CY + j.y() - j.radio() - 16;
         Path2D tri = new Path2D.Double();
@@ -103,7 +103,7 @@ public final class ArenaRenderer implements Renderer {
 
     private void beyEnArena(Graphics2D g, Peonza b) {
         switch (b.estado()) {
-            case BURST -> { /* se dibujan sus fragmentos como partículas */ }
+            case ESTALLADA -> { /* se dibujan sus fragmentos como partículas */ }
             case FUERA -> {
                 double alpha = Math.max(0, 1 - b.tiempoFuera() / 1.1);
                 if (alpha > 0) beys.dibujar(g, b, CX + b.x(), CY + b.y(), 1 + b.tiempoFuera() * 0.5, alpha, partida.tiempoGlobal());

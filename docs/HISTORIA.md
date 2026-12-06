@@ -19,7 +19,7 @@ entender de verdad lo que pasa por debajo: el bucle del juego, la física, el di
   81 combinaciones. Cada pieza tiene peso, fricción, agresividad e impacto, y las barras de estadísticas
   cambian al elegir.
 - **Lanzamiento:** barra de potencia oscilante (3000–6000 rpm) y ángulo. Lanzar inclinado a favor del
-  giro produce el *flower pattern*, la órbita en forma de flor.
+  giro produce una órbita en forma de flor.
 - **Física:**
   - El estadio es un cuenco: atrae hacia el centro con una aceleración proporcional a la distancia.
   - La punta empuja la peonza: las planas orbitan rápido por fuera, las afiladas caen al centro.
@@ -27,7 +27,7 @@ entender de verdad lo que pasa por debajo: el bucle del juego, la física, el di
   - Los choques son elásticos según la masa, con una repulsión extra por el giro de los anillos
     (*spin clash*) y golpes críticos al azar.
 - **IA** con 4 estrategias: agresiva, defensiva, resistencia y equilibrada.
-- **Finales:** Spin (1 punto), Over (1) y Burst (2). Gana el primero en llegar a 3.
+- **Finales:** Desgaste (1 punto), Expulsión (1) y Estallido (2). Gana el primero en llegar a 3.
 - **Efectos:** estelas, chispas, *hit-stop* (congelar 35 ms en los golpes fuertes), temblor de cámara y
   peonzas dibujadas por código con cuchillas distintas según el estilo.
 - **Game loop de paso fijo** a 60 FPS: la física avanza en bloques de 1/60 s aunque el dibujado tarde más.
@@ -50,7 +50,7 @@ teclado, el ratón o el dedo, que da mucha más vida al combate. Para que no fue
 - **Una habilidad por núcleo:** Embestida (Dragón), Escudo (Tortuga) y Renacer (Fénix). La IA aprende a
   usar cada una en su momento.
 - **Sonido sintetizado por código**, sin archivos: un zumbido de giro que se vuelve más grave al perder
-  RPM y tiembla al tambalearse, golpes metálicos, Burst, cuenta atrás, victoria... Un mezclador propio
+  RPM y tiembla al tambalearse, golpes metálicos, estallidos, cuenta atrás, victoria... Un mezclador propio
   en su hilo escribe directamente a la tarjeta de sonido.
 
 ## Versión 0.5: refactorización profesional
@@ -98,7 +98,7 @@ mismos resultados con la misma semilla, y las capturas coincidían píxel a píx
 | Los golpes fuertes distorsionaban en la web | Picos de volumen por encima de 1 | Saturación suave `x / (1 + |x|)`, igual que el mezclador de Java |
 | Cualquier clase podía poner RPM negativas | Campos públicos | Encapsulación con invariantes y tests que lo demuestran |
 | Clase de dibujo de 1.022 líneas | Todo en un sitio | 16 clases de responsabilidad única, verificadas píxel a píxel |
-| Casi no había Over Finish | El diagnóstico demostró que **ninguna peonza toca el borde por sí sola** | Estadio Plano y menor velocidad de expulsión. Con juego agresivo, ~14 % de los finales |
+| Casi no había expulsiones | El diagnóstico demostró que **ninguna peonza toca el borde por sí sola** | Estadio Plano y menor velocidad de expulsión. Con juego agresivo, ~14 % de los finales |
 | La pantalla de victoria del torneo mostraba al siguiente rival | El torneo avanzaba antes de salir de la pantalla | El nombre del rival se fija al empezar la partida, con un **test de regresión** |
 | La repetición se solapaba con el marcador | Se dibujaban todas las capas | Durante la repetición no se dibuja el marcador |
 | Un test fallaba al pasar a la pantalla final | El juego ignora pulsaciones 0,6 s (a propósito) y el test pulsaba antes | El fallo estaba en el **test**, no en el juego: se corrigió el test |
