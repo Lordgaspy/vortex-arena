@@ -101,3 +101,30 @@ test('EmisorInputs: numera, no inunda la red y no pierde pulsaciones', () => {
   assert.equal(e.sacar(61).a.length, 8);
   assert.equal(e.sacar(62).a.length, 2, 'lo que no cupo sale en el siguiente');
 });
+
+test('las fotos de un combate real (física de verdad) son siempre válidas', async () => {
+  const { pasoFisica } = await import('../../docs/js/fisica.js');
+  const j = crearBey('J', CAT.map(c => CATALOGO[c][0])),
+    r = bey();
+  lanzarB(j, -150, 0, 500, 10, 6000);
+  lanzarB(r, 150, 0, -500, -10, 6000);
+  const e = new EmisorSnaps();
+  let fotos = 0,
+    eventos = 0;
+  for (let i = 0; i < 600; i++) {
+    const ev = pasoFisica(1 / 60, j, [0.3, 0], r, [-0.3, 0]);
+    const s = e.paso({ fase: 'COMBATE', tf: i / 60, pj: 0, pr: 0, ronda: 1, j, r }, ev, i);
+    if (!s) continue;
+    fotos++;
+    eventos += s.ev.length;
+    assert.ok(leer(escribir(s)), 'foto ' + s.tick + ' inválida: ' + escribir(s).slice(0, 200));
+  }
+  assert.equal(fotos, 300);
+  assert.ok(eventos > 0, 'hubo choques');
+});
+
+test('fuera del modo online la partida no tiene ganchos (el juego local no cambia)', async () => {
+  const { ganchos, G } = await import('../../docs/js/partida.js');
+  assert.deepEqual(ganchos, { pulsar: null, update: null, rival: null });
+  assert.equal(G.online, null);
+});

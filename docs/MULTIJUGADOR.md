@@ -63,5 +63,9 @@ sequenceDiagram
 python3 -m http.server -d docs     # http://localhost:8000
 ```
 
-Para probar sin internet, levanta un servidor de señalización local (`npx peer --port 9000`) y pasa
-`{ host: 'localhost', port: 9000, secure: false }` a `crearTransportePeerJS()`.
+Para probar sin internet, levanta un servidor de señalización local (`npx peer --port 9000`) y, antes
+de que cargue la página, define en la consola o con `page.addInitScript` de Playwright:
+
+```js
+globalThis.VORTEX_PEERJS = { host: 'localhost', port: 9000, path: '/', secure: false };
+```
