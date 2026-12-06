@@ -1,11 +1,13 @@
 /**
- * Entrada: teclado, botonera táctil y ratón/dedo sobre el lienzo. Traduce todo a acciones lógicas
- * (ARRIBA, ACCION, CONFIRMAR...) que consume `pulsar()` de partida.js.
+ * Entrada: teclado, controles táctiles (joystick + botones) y ratón/dedo sobre el lienzo. Traduce
+ * todo a acciones lógicas (ARRIBA, ACCION, CONFIRMAR...) que consume `pulsar()` de partida.js, y el
+ * joystick además a un vector analógico en `G.stick`.
  */
 import { SND } from './audio.js';
 import { G, pulsar } from './partida.js';
 import { CX, CY, ESC_A, H, W, cv } from './render/lienzo.js';
 import { alternarDebug } from './render/debug.js';
+import { botonesPara, direcciones, nuevas, pomoJoystick, sePuedePausar, vectorJoystick } from './tactil.js';
 
 const TECLAS = {
   ArrowUp: 'ARRIBA',
@@ -56,27 +58,9 @@ export function instalarEntrada() {
   });
   addEventListener('blur', () => {
     G.held = {};
+    G.stick = null;
   });
-  if (matchMedia('(pointer:coarse)').matches) document.documentElement.classList.add('coarse');
-  for (const btn of document.querySelectorAll('#pad button')) {
-    const a = btn.dataset.a;
-    const on = e => {
-      SND.init();
-      e.preventDefault();
-      btn.setPointerCapture?.(e.pointerId);
-      btn.classList.add('on');
-      G.held[a] = true;
-      pulsar(a);
-    };
-    const off = () => {
-      btn.classList.remove('on');
-      G.held[a] = false;
-    };
-    btn.addEventListener('pointerdown', on);
-    btn.addEventListener('pointerup', off);
-    btn.addEventListener('pointercancel', off);
-    btn.addEventListener('lostpointercapture', off);
-  }
+  instalarTactil();
   cv.addEventListener('pointerdown', e => {
     SND.init();
     cv.focus();
@@ -130,4 +114,151 @@ export function instalarEntrada() {
     cv.addEventListener(ev, () => {
       G.obj = null;
     });
+}
+
+// ---- Controles táctiles (#11) ----------------------------------------------------------------
+
+let pausa = false;
+let faseBotones = null;
+const $ = id => document.getElementById(id);
+
+/** Online no se pausa: el otro jugador seguiría jugando (y el host simula para los dos). */
+const pausable = () => sePuedePausar(G.fase) && !G.online;
+
+/** La partida está en pausa (solo se puede pausar desde los controles táctiles y en local). */
+export const pausado = () => pausa && pausable();
+
+function fijarPausa(v) {
+  pausa = v;
+  $('pausa').hidden = !v;
+  if (v) {
+    // R solo repite el lanzamiento en pleno combate; en las demás fases no haría nada.
+    $('repetir-lanz').hidden = G.fase !== 'COMBATE';
+    $('rendirse').textContent = G.fase === 'LANZAMIENTO' ? 'Volver al garaje' : 'Rendirse';
+    G.held = {};
+    G.stick = null;
+    $('seguir').focus();
+  }
+}
+
+/** Ajusta los textos y botones visibles a la fase actual. main.js lo llama en cada frame. */
+export function actualizarTactil() {
+  if (pausa && !pausable()) fijarPausa(false);
+  const clave = G.fase + (G.online ?? '');
+  if (clave === faseBotones) return;
+  faseBotones = clave;
+  const { principal, atras } = botonesPara(G.fase);
+  const p = $('principal');
+  p.dataset.a = principal.a;
+  p.textContent = principal.texto;
+  $('atras').hidden = !atras;
+  if (atras) {
+    $('atras').dataset.a = atras.a;
+    $('atras').textContent = atras.texto;
+  }
+  $('btn-pausa').hidden = !pausable();
+}
+
+/** Activa los controles táctiles: con pointer:coarse desde el principio o con el primer toque. */
+function activarTactil() {
+  document.documentElement.classList.add('coarse');
+}
+
+/** Botón que envía la acción de su data-a mientras está pulsado (se lee al pulsar: cambia con la fase). */
+function botonAccion(btn) {
+  let a = null;
+  const off = () => {
+    btn.classList.remove('on');
+    if (a) G.held[a] = false;
+    a = null;
+  };
+  btn.addEventListener('pointerdown', e => {
+    SND.init();
+    e.preventDefault();
+    btn.setPointerCapture?.(e.pointerId);
+    btn.classList.add('on');
+    a = btn.dataset.a;
+    G.held[a] = true;
+    pulsar(a);
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) btn.addEventListener(ev, off);
+}
+
+function instalarJoystick() {
+  const base = $('joy'),
+    pomo = $('pomo');
+  let id = null,
+    cx = 0,
+    cy = 0,
+    radio = 1,
+    dirs = [];
+  const mover = e => {
+    const dx = e.clientX - cx,
+      dy = e.clientY - cy;
+    // El pomo (42 % de la base) no se sale de ella: su recorrido es el radio menos el suyo.
+    const [px, py] = pomoJoystick(dx, dy, radio * 0.58);
+    pomo.style.transform = `translate(${px}px, ${py}px)`;
+    const v = vectorJoystick(dx, dy, radio);
+    G.stick = v;
+    // Direcciones digitales para menús, garaje y apuntar el lanzamiento: mismo efecto que el teclado.
+    const ahora = direcciones(v);
+    for (const a of dirs) if (!ahora.includes(a)) G.held[a] = false;
+    for (const a of ahora) G.held[a] = true;
+    for (const a of nuevas(dirs, ahora)) pulsar(a);
+    dirs = ahora;
+  };
+  const soltar = e => {
+    if (e.pointerId !== id) return;
+    id = null;
+    base.classList.remove('on');
+    pomo.style.transform = '';
+    for (const a of dirs) G.held[a] = false;
+    dirs = [];
+    G.stick = null;
+  };
+  base.addEventListener('pointerdown', e => {
+    SND.init();
+    e.preventDefault();
+    if (id !== null) return;
+    id = e.pointerId;
+    base.setPointerCapture?.(e.pointerId);
+    const r = base.getBoundingClientRect();
+    cx = r.left + r.width / 2;
+    cy = r.top + r.height / 2;
+    radio = r.width / 2;
+    base.classList.add('on');
+    mover(e);
+  });
+  base.addEventListener('pointermove', e => {
+    if (e.pointerId === id) mover(e);
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) base.addEventListener(ev, soltar);
+}
+
+function instalarTactil() {
+  if (matchMedia('(pointer:coarse)').matches) activarTactil();
+  // Portátiles con pantalla táctil y ratón: aparecen al primer toque, no antes.
+  addEventListener(
+    'pointerdown',
+    e => {
+      if (e.pointerType === 'touch') activarTactil();
+    },
+    { capture: true, passive: true },
+  );
+  instalarJoystick();
+  for (const id of ['principal', 'atras']) botonAccion($(id));
+  for (const btn of document.querySelectorAll('#pausa button[data-a]'))
+    btn.addEventListener('click', () => {
+      const a = btn.dataset.a;
+      fijarPausa(false);
+      pulsar(a);
+    });
+  $('btn-pausa').addEventListener('click', () => fijarPausa(true));
+  $('seguir').addEventListener('click', () => fijarPausa(false));
+  // Al cambiar de app o bloquear el móvil, la partida se pausa sola.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && document.documentElement.classList.contains('coarse') && pausable())
+      fijarPausa(true);
+  });
+  actualizarTactil();
 }

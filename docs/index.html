@@ -33,24 +33,51 @@
 <style>
 /* VOICE: arcade de torneo, nocturno y eléctrico.
    IDEA: la consola del juego Java original, portada a canvas con la misma física y balance.
-   PICTURE: el propio juego ocupa toda la pantalla, con controles táctiles debajo en móvil.
+   PICTURE: el propio juego ocupa toda la pantalla; en táctil, joystick a la izquierda y botones a la derecha.
    COLOUR and TYPE: noche azul profunda, cian del estadio y magenta de impacto (paleta del brief); Rajdhani.
-   LAYOUT: lienzo 16:10 centrado, botonera táctil apilada en pantallas estrechas. */
+   LAYOUT: lienzo 16:10 centrado; en táctil, controles flotantes en las esquinas inferiores. */
 :root{color-scheme:dark;--bg:#07070d;--ink:#e6e9f5;--soft:#8a90b0;--cian:#00f0ff;--mag:#ff2e88}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 Rajdhani,system-ui,sans-serif;overflow:hidden}
 #wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:8px;padding:8px}
 canvas{display:block;max-width:100%;max-height:100%;aspect-ratio:16/10;background:#07070d;border-radius:10px;touch-action:none;outline:none}
-#pad{display:none;width:100%;max-width:720px;gap:10px;justify-content:space-between;align-items:center;user-select:none;-webkit-user-select:none}
-.cruz{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,48px);gap:4px}
-.acc{display:grid;grid-template-columns:repeat(2,auto);gap:8px}
 button{font:700 16px Rajdhani,sans-serif;color:var(--ink);background:#12152b;border:1.5px solid #2a2f55;border-radius:12px;min-height:44px;min-width:54px;padding:0 14px;touch-action:none}
 button:active,button.on{border-color:var(--cian);color:var(--cian);background:#0d2230}
-button.big{border-color:var(--mag);color:#ffd0e4;min-width:120px}
+button.big{border-color:var(--mag);color:#ffd0e4}
 button:focus-visible{outline:2px solid var(--cian);outline-offset:2px}
-.coarse #pad{display:flex}
-.coarse #wrap{justify-content:flex-start}
-@media(max-width:600px){.cruz{grid-template-columns:repeat(3,48px)}button.big{min-width:96px}}
+[hidden]{display:none!important}
+/* Controles táctiles (#11): solo con la clase .coarse (pointer:coarse o primer toque). En escritorio
+   #pad y #pausa no se muestran y la página queda igual que antes. */
+#pad,#pausa{display:none}
+.coarse #pad{display:block;position:fixed;inset:0;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.coarse #pad>*{pointer-events:auto;position:absolute}
+.joy{left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:var(--joy);height:var(--joy);border-radius:50%;
+  background:radial-gradient(circle,#12152bcc 55%,#00f0ff22);border:2px solid #2a2f55;touch-action:none}
+.joy.on{border-color:var(--cian)}
+.pomo{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21% 0 0 -21%;border-radius:50%;background:#1d2246;border:2px solid var(--cian);
+  box-shadow:0 0 14px #00f0ff55;will-change:transform}
+.acc{right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.acc .big{width:var(--acc);height:var(--acc);border-radius:50%;padding:0;font-size:18px;background:#2a0f20cc}
+.acc .big.on{background:#4a1430;color:#fff}
+.arriba{top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:flex;gap:8px}
+.arriba button,.acc button:not(.big){background:#12152bcc;min-height:40px;font-size:15px}
+.coarse{--joy:150px;--acc:96px}
+.coarse #wrap{justify-content:flex-start;padding-top:max(56px,env(safe-area-inset-top))}
+/* Horizontal: el lienzo deja sitio a los lados para el joystick y los botones. */
+@media(orientation:landscape){
+  .coarse{--joy:min(140px,40vh);--acc:min(92px,26vh)}
+  .coarse #wrap{justify-content:center;padding:6px 0}
+  .coarse canvas{max-width:calc(100vw - 2*var(--joy) - 44px)}
+  .coarse .arriba{flex-direction:column}
+  .coarse #online-estado{top:auto;bottom:max(10px,env(safe-area-inset-bottom))}
+}
+/* Online en táctil: la barra de estado baja al hueco libre sobre los controles; arriba a la
+   izquierda quedan pausa y sonido, y arriba a la derecha el botón "Jugar online" del menú. */
+@media(orientation:portrait){.coarse #online-estado{top:auto;bottom:calc(var(--joy) + 28px)}}
+.coarse #pausa:not([hidden]){display:flex;position:fixed;inset:0;align-items:center;justify-content:center;background:#07070dcc;z-index:2}
+#pausa>div{display:flex;flex-direction:column;gap:12px;min-width:220px;text-align:center}
+#pausa h2{margin:0 0 6px;font-size:32px;letter-spacing:4px;color:var(--cian)}
+#pausa button{min-height:52px;font-size:20px}
 /* Modo online: botón en el menú, panel de sala y barra de estado */
 #btn-online{position:fixed;top:12px;right:12px;z-index:2;border-color:var(--cian);color:var(--cian)}
 #online-panel{position:fixed;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;background:#07070dcc;padding:16px}
@@ -68,17 +95,22 @@ button:focus-visible{outline:2px solid var(--cian);outline-offset:2px}
 <div id="wrap">
   <canvas id="c" width="1280" height="800" tabindex="0" aria-label="Vortex Arena: juego de peonzas"></canvas>
   <div id="pad" aria-label="Controles táctiles">
-    <div class="cruz">
-      <span></span><button data-a="ARRIBA" aria-label="Arriba">▲</button><span></span>
-      <button data-a="IZQUIERDA" aria-label="Izquierda">◀</button><span></span><button data-a="DERECHA" aria-label="Derecha">▶</button>
-      <span></span><button data-a="ABAJO" aria-label="Abajo">▼</button><span></span>
-    </div>
+    <div class="joy" id="joy" role="application" aria-label="Joystick: arrastra para mover la peonza"><div class="pomo" id="pomo"></div></div>
     <div class="acc">
-      <button class="big" data-a="ACCION">ESPACIO</button>
-      <button data-a="CONFIRMAR">ENTER</button>
-      <button data-a="REINICIAR">R</button>
-      <button data-a="SALIR">ESC</button>
-      <button id="mute" style="grid-column:span 2">Sonido: sí</button>
+      <button id="atras" data-a="SALIR" hidden>Volver</button>
+      <button class="big" id="principal" data-a="CONFIRMAR">Jugar</button>
+    </div>
+    <div class="arriba">
+      <button id="btn-pausa" aria-label="Pausa" hidden>❚❚</button>
+      <button id="mute">Sonido: sí</button>
+    </div>
+  </div>
+  <div id="pausa" role="dialog" aria-modal="true" aria-labelledby="pausa-titulo" hidden>
+    <div>
+      <h2 id="pausa-titulo">PAUSA</h2>
+      <button class="big" id="seguir">Seguir</button>
+      <button data-a="REINICIAR" id="repetir-lanz">Repetir lanzamiento</button>
+      <button data-a="SALIR" id="rendirse">Rendirse</button>
     </div>
   </div>
 </div>
