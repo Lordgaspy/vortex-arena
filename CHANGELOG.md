@@ -11,6 +11,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ### Añadido
 - Tests de la versión web con `node --test` (sin dependencias) en la CI, incluido un test de paridad que
   lee el código Java y comprueba catálogo, estadios y constantes físicas.
+- Web: vista previa al compartir el enlace (Open Graph y Twitter Card con imagen 1200×630), favicon
+  propio (SVG, PNG y `apple-touch-icon`), título de pestaña descriptivo y licencia MIT declarada en la página.
 
 ## [1.0.0] - 2026-12-03
 ### Añadido
