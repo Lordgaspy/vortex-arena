@@ -16,7 +16,7 @@ criterios de "terminado".
 | 4 | IA con máquina de estados, 3 dificultades, IA contra IA con semilla | ✅ Hecho (PR #23) | #5 |
 | 5 | Multijugador online: salas privadas con enlace (PeerJS / WebRTC) | ✅ Hecho (PR #20) · ⚠️ falta la prueba real entre dos ordenadores | #6 |
 | 6 | Game feel activable desde opciones | Pendiente | #7 |
-| 7 | README de portfolio ES / EN | Pendiente | #8 |
+| 7 | README de portfolio ES / EN | ✅ Hecho (PR #28) | #8 |
 | 8 | Ranking mundial con Supabase (opcional) | Pendiente | #9 |
 
 > **Pendiente del paso 5:** el online solo se ha probado con dos navegadores en la misma máquina y

@@ -1,9 +1,11 @@
 # 🌀 Vortex Arena
 
+🇬🇧 [English version](README.en.md)
+
 [![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
 ![Sin dependencias](https://img.shields.io/badge/dependencias-0-brightgreen)
-![Tests](https://img.shields.io/badge/tests-61%20OK-brightgreen)
+![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20113-brightgreen)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
 **Juego 2D de combates de peonzas** hecho en **Java 21 puro** (Swing + Java2D): física de peonza, IA con
@@ -13,6 +15,10 @@ Sin motores de juego, sin librerías y sin archivos de imagen o audio: todo est�
 ![Partida de Vortex Arena](docs/img/gameplay.gif)
 
 ### ▶ [Juégalo en el navegador](https://Lordgaspy.github.io/vortex-arena/) · o descárgalo y ejecútalo con Java ([cómo](#cómo-ejecutarlo))
+
+La versión web es hoy la principal: tiene todo lo de Java y además **multijugador online** con un
+enlace, **IA con tres dificultades**, **tipos de peonza**, **controles táctiles** y está en
+**español e inglés**. Lo que viene después está en la [hoja de ruta](ROADMAP.md).
 
 ---
 
@@ -26,6 +32,16 @@ Lo que empezó como "una peonza que gira en un círculo" acabó siendo un juego 
 torneo y su repetición, y sobre todo un proyecto con **arquitectura por capas, patrones de diseño,
 61 tests automáticos e integración continua**. En [la historia del proyecto](docs/HISTORIA.md) cuento
 cada versión, los fallos que encontré y cómo los resolví.
+
+## Qué tiene la versión web
+
+| | |
+|---|---|
+| 🌐 **Online 1 contra 1** | Creas una sala, mandas el enlace y jugáis desde dos ordenadores, sin servidor propio (WebRTC con PeerJS). Cada uno pone su nombre y, si se corta la conexión, la partida espera 30 s a que vuelva el otro. |
+| 🤖 **IA con 3 dificultades** | Una máquina de estados (atacar, esquivar o aguantar) que decide según el giro y la Integridad de las dos peonzas. Fácil, Normal y Difícil cambian lo rápido que reacciona, lo bien que apunta y si busca las troneras. |
+| 🧩 **Tipos de peonza** | Ataque, Defensa, Resistencia y Equilibrio, con un piedra-papel-tijera medido con simulaciones: el Ataque gana a la Resistencia, la Resistencia a la Defensa y la Defensa al Ataque. |
+| 📱 **Móvil** | Joystick virtual y botones que solo aparecen en pantallas táctiles. |
+| 🗣️ **ES / EN** | Sale en el idioma del navegador y se puede cambiar. |
 
 ## Cómo se juega
 
@@ -58,15 +74,15 @@ estilo gana siempre.
 - **Escudo** (Tortuga): 1,6 s sin daño a la integridad y con la mitad de retroceso.
 - **Renacer** (Fénix): recupera el 25 % del giro, una vez por ronda.
 
-**Estadios:** **Clásico** (equilibrado), **Plano** (poca pendiente y troneras anchas: más Over Finish) y
+**Estadios:** **Clásico** (equilibrado), **Plano** (poca pendiente y troneras anchas: más expulsiones) y
 **Profundo** (todo cae al centro: premia la resistencia).
 
 ### Controles
 
 | Fase | Controles |
 |---|---|
-| Menú | `↑ ↓` modo · `← →` estadio · `ENTER` jugar |
-| Garaje | `↑ ↓` categoría · `← →` pieza · `ENTER` combatir · `ESC` volver |
+| Menú | `↑ ↓` fila (estadio, dificultad o torneo) · `← →` cambiar · `ENTER` jugar |
+| Garaje | `↑ ↓` pieza o tipo · `← →` cambiar · `ENTER` combatir · `ESC` volver |
 | Lanzamiento | `ESPACIO` o clic: fijar potencia · `← →` ángulo |
 | Combate | `WASD`/flechas o mantener y arrastrar el ratón: mover la peonza · `ESPACIO` habilidad · `R` reiniciar ronda · `ESC` volver (en torneo, rendirse) · `M` silenciar · `F3` FPS/UPS (solo web) |
 | Repetición | `ENTER` saltar |
@@ -119,6 +135,21 @@ docs/           versión web jugable (index.html + js/), capturas e historia del
 docs/js/        modelo, fisica, ia, partida, audio, efectos, input, main y render/ (módulos ES)
 ```
 
+La web sigue la misma idea, en módulos ES sin *bundler*:
+
+```mermaid
+flowchart LR
+  main[main.js<br/>bucle de paso fijo] --> partida[partida.js<br/>fases y marcador]
+  main --> render[render/<br/>lienzo, HUD y pantallas]
+  partida --> fisica[fisica.js] & ia[ia.js<br/>máquina de estados]
+  fisica --> modelo[modelo.js + parametros.js<br/>piezas, tipos, estadios]
+  ia --> modelo
+  online[online.js] --> red[red/<br/>sala, protocolo, host, invitado] --> peerjs[(PeerJS / WebRTC)]
+  online -. ganchos .-> partida
+  render --> i18n[i18n.js<br/>ES / EN]
+  inicio[inicio.js] --> i18n
+```
+
 Las dependencias van en un solo sentido: `view → game → physics / ai → model`. La lógica del juego no
 sabe que existe Swing ni el audio, y por eso se puede testear y simular sin ventana.
 
@@ -136,12 +167,31 @@ sabe que existe Swing ni el audio, y por eso se puede testear y simular sin vent
 
 ## Calidad
 
-- **61 tests** que comprueban leyes (conservación del momento, restitución, que el muro contenga...) en
+- **61 tests en Java y 113 en la web** que comprueban leyes (conservación del momento, restitución, que el muro contenga...) en
   vez de números concretos, para que sigan siendo válidos aunque se reequilibre el juego.
 - **Simulador de equilibrio**: 600 combates IA contra IA por estadio para medir qué estilo gana y cuánto
   dura una ronda. Con él ajusté las piezas para que ningún estilo domine.
 - **Refactorizaciones verificadas**: tras cada cambio de estructura comprobé que el simulador daba
   exactamente los mismos resultados y que las capturas coincidían **píxel a píxel**.
+
+## Decisiones técnicas
+
+- **Java congelado como referencia.** La versión Java queda como motor original y todo lo nuevo va
+  en la web. Un test lee el código Java y comprueba que lo que comparten (catálogo, estadios y
+  constantes) sigue igual. Cuando la web cambia algo a propósito, se saca del test y se explica en el PR.
+- **Paso fijo con interpolación.** La lógica va siempre a 60 actualizaciones por segundo y el dibujo
+  interpola entre pasos, así se juega igual en una pantalla de 60 Hz que en una de 144 Hz.
+- **Refactors demostrados con capturas.** Misma partida con `Math.random` sembrado y
+  `requestAnimationFrame` controlado en Playwright: si las capturas del canvas coinciden, el refactor
+  no ha cambiado nada.
+- **Equilibrio con simulaciones con semilla.** Las partidas IA contra IA son deterministas con una
+  semilla. Con ellas mido cuánto gana cada dificultad y cada tipo de peonza antes de tocar un número,
+  y los tests vigilan que el orden se mantenga.
+- **Online con host autoritativo.** Solo el anfitrión simula la física y el invitado manda sus mandos,
+  así no hay dos físicas que se desincronicen. Todo lo que llega por la red se valida. Detalles y
+  riesgos en [docs/MULTIJUGADOR.md](docs/MULTIJUGADOR.md).
+- **Traducción al pintar.** El código sigue en español y `t()` traduce justo antes de dibujar, así
+  no hubo que tocar cada pantalla. Un test comprueba que ningún texto se queda sin versión inglesa.
 
 ## Evolución
 
@@ -153,6 +203,7 @@ sabe que existe Swing ni el audio, y por eso se puede testear y simular sin vent
 | 0.4 | Habilidades por núcleo y sonido sintetizado |
 | 0.5 | Refactorización profesional: paquetes, tests, encapsulación, renderers, patrón State |
 | 1.0 | Menú, torneo, estadios, repetición, dificultad de la IA, récords, CI y nuevo nombre |
+| web | Paso fijo, física más creíble, táctil, IA con máquina de estados, tipos de peonza, online, inicio e idioma ES/EN ([ROADMAP](ROADMAP.md)) |
 
 👉 Detalle completo, fallos y soluciones en **[docs/HISTORIA.md](docs/HISTORIA.md)** · [CHANGELOG](CHANGELOG.md)
 
