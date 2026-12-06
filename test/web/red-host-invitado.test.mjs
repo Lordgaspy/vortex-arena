@@ -1,0 +1,103 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { ColaInputs, EmisorSnaps } from '../../docs/js/red/host.js';
+import { BufferSnaps, EmisorInputs, lerpAng } from '../../docs/js/red/invitado.js';
+import { escribir, leer, msg } from '../../docs/js/red/protocolo.js';
+import { CAT, CATALOGO, crearBey, lanzarB } from '../../docs/js/modelo.js';
+
+const bey = () => crearBey('T', CAT.map(c => CATALOGO[c][1]));
+const input = (s, x, y, a = []) => leer(escribir(msg.input(s, [x, y], a)));
+
+test('ColaInputs: un INPUT viejo o repetido no pisa la inclinación', () => {
+  const c = new ColaInputs();
+  assert.ok(c.meter(input(0, 0.5, 0)));
+  assert.ok(c.meter(input(2, 0, 1)));
+  assert.equal(c.meter(input(1, -1, 0)), false); // llegó tarde
+  assert.equal(c.meter(input(2, -1, 0)), false); // repetido
+  assert.deepEqual(c.tomar().incl, [0, 1]);
+  assert.equal(c.ack, 2);
+});
+
+test('ColaInputs: las pulsaciones se entregan una vez y en orden', () => {
+  const c = new ColaInputs();
+  c.meter(input(0, 0, 0, ['ACCION']));
+  c.meter(input(1, 0, 0, ['CONFIRMAR', 'ACCION']));
+  assert.deepEqual(c.tomar().acciones, ['ACCION', 'CONFIRMAR', 'ACCION']);
+  assert.deepEqual(c.tomar().acciones, []); // ya entregadas
+  c.reiniciar();
+  assert.equal(c.ack, -1);
+});
+
+test('EmisorSnaps: una foto cada 2 pasos a 60 UPS y sin perder eventos intermedios', () => {
+  const j = bey(), r = bey();
+  const e = new EmisorSnaps(30, 60);
+  const est = { fase: 'COMBATE', tf: 0, pj: 0, pr: 0, ronda: 1, j, r };
+  assert.equal(e.paso(est, [{ t: 'CHOQUE', origen: j }]), null);
+  const s = e.paso(est, [{ t: 'PARED', x: 1, y: 1 }], 5);
+  assert.equal(s.tick, 2);
+  assert.equal(s.ack, 5);
+  assert.deepEqual(s.ev.map(x => x.t), ['CHOQUE', 'PARED']);
+  assert.equal(s.ev[0].origen, 'j');
+  assert.ok(leer(escribir(s)), 'la foto es válida');
+  e.paso(est);
+  assert.deepEqual(e.paso(est).ev, [], 'la siguiente foto no repite eventos');
+});
+
+function foto(tick, x, ang = 0, extra = {}) {
+  const j = bey(), r = bey();
+  lanzarB(j, x, 0, 0, 0, 5000);
+  lanzarB(r, -x, 0, 0, 0, 5000);
+  j.ang = ang;
+  return leer(escribir(msg.snap({ tick, ack: -1, fase: 'COMBATE', tf: 0, pj: 0, pr: 0, ronda: 1, j, r, ...extra })));
+}
+
+test('BufferSnaps: interpola con 100 ms de retraso', () => {
+  const b = new BufferSnaps(100);
+  assert.equal(b.muestra(0), null);
+  b.meter(foto(2, 0), 1000);
+  b.meter(foto(4, 100), 1033);
+  b.meter(foto(6, 200), 1066);
+  // ahora = 1150 → se dibuja 1050, entre las fotos de 1033 y 1066 (a mitad aprox.)
+  const m = b.muestra(1150);
+  assert.ok(m.j.x > 140 && m.j.x < 160, String(m.j.x));
+  assert.ok(Math.abs(m.r.x + m.j.x) < 1e-9);
+  // Antes de la primera foto se queda en la primera; con la red atascada, en la última (sin extrapolar)
+  assert.equal(b.muestra(1000).j.x, 0);
+  assert.equal(b.muestra(5000).j.x, 200);
+});
+
+test('BufferSnaps: descarta fotos fuera de orden y entrega los eventos una vez', () => {
+  const b = new BufferSnaps(100);
+  assert.ok(b.meter(foto(4, 0, 0, { ev: [{ t: 'CHOQUE' }] }), 0));
+  assert.equal(b.meter(foto(2, 999), 10), false);
+  assert.equal(b.meter(foto(4, 999), 10), false);
+  assert.equal(b.ultima.tick, 4);
+  assert.deepEqual(b.eventosNuevos().map(e => e.t), ['CHOQUE']);
+  assert.deepEqual(b.eventosNuevos(), []);
+});
+
+test('lerpAng va por el camino corto', () => {
+  const a = lerpAng(6.2, 0.1, 0.5);
+  assert.ok(a > 6.2 || a < 0.1, String(a));
+  assert.ok(Math.abs(lerpAng(1, 2, 0.5) - 1.5) < 1e-9);
+});
+
+test('EmisorInputs: numera, no inunda la red y no pierde pulsaciones', () => {
+  const e = new EmisorInputs(1000 / 30);
+  e.inclinar([1, 0]);
+  const a = e.sacar(0);
+  assert.equal(a.s, 0);
+  assert.equal(a.x, 1);
+  e.inclinar([0, 1]);
+  assert.equal(e.sacar(5), null, 'cambio demasiado pronto: espera');
+  const b = e.sacar(20);
+  assert.equal(b.s, 1);
+  assert.equal(b.y, 1);
+  e.pulsar('ACCION');
+  assert.deepEqual(e.sacar(21).a, ['ACCION'], 'las pulsaciones salen al momento');
+  assert.equal(e.sacar(30), null);
+  assert.ok(e.sacar(60), 'sin cambios manda igualmente cada ~33 ms');
+  for (let i = 0; i < 10; i++) e.pulsar('ACCION');
+  assert.equal(e.sacar(61).a.length, 8);
+  assert.equal(e.sacar(62).a.length, 2, 'lo que no cupo sale en el siguiente');
+});
