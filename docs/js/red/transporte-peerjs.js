@@ -1,0 +1,99 @@
+/**
+ * Transporte real para sala.js usando PeerJS (WebRTC). Solo para el navegador.
+ *
+ * PeerJS (MIT) está copiado tal cual en docs/vendor/ con la versión fijada, y se carga con una
+ * etiqueta <script> solo al entrar en el modo online: el resto del juego no lo descarga.
+ *
+ * Señalización: servidor cloud gratuito de PeerJS (0.peerjs.com). Solo sirve para que los dos
+ * navegadores se encuentren; después los datos van directos entre ellos.
+ * ICE: se usa la configuración por defecto de PeerJS, que incluye STUN de Google y el TURN público
+ * de PeerJS (sin garantías). Ver docs/MULTIJUGADOR.md.
+ */
+
+export const URL_PEERJS = new URL('../../vendor/peerjs-1.5.4.min.js', import.meta.url).href;
+/**
+ * Si la conexión directa no se abre en este tiempo, se da por bloqueada (NAT/firewall). Tiene que
+ * ser mayor que lo que tarda el servidor en avisar de que la sala no existe (hasta ~10 s).
+ */
+export const TIMEOUT_CONEXION_MS = 20000;
+
+let carga = null;
+/** Carga PeerJS una sola vez y devuelve la clase Peer. */
+export function cargarPeerJS(url = URL_PEERJS) {
+  if (globalThis.Peer) return Promise.resolve(globalThis.Peer);
+  carga ??= new Promise((ok, mal) => {
+    const s = document.createElement('script');
+    s.src = url;
+    s.onload = () => (globalThis.Peer ? ok(globalThis.Peer) : mal({ tipo: 'carga-fallida' }));
+    s.onerror = () => {
+      carga = null;
+      mal({ tipo: 'carga-fallida' });
+    };
+    document.head.appendChild(s);
+  });
+  return carga;
+}
+
+/** Adapta un DataConnection de PeerJS a la Conexion que espera sala.js. */
+function envolver(dc) {
+  return {
+    enviar: texto => dc.open && dc.send(texto),
+    alMensaje: cb => dc.on('data', d => cb(typeof d === 'string' ? d : String(d))),
+    alCerrar: cb => {
+      dc.on('close', cb);
+      dc.on('error', cb);
+      dc.on('iceStateChanged', s => s === 'failed' && cb());
+    },
+    cerrar: () => dc.close(),
+  };
+}
+
+/** Crea el transporte. `opciones` se pasan a new Peer() (por ejemplo `config.iceServers`). */
+export function crearTransportePeerJS(opciones = {}) {
+  let peer = null;
+  const cbs = { entrante: () => {}, error: () => {} };
+
+  return {
+    async abrir(id) {
+      const Peer = await cargarPeerJS();
+      peer = id ? new Peer(id, { debug: 1, ...opciones }) : new Peer({ debug: 1, ...opciones });
+      await new Promise((ok, mal) => {
+        peer.once('open', ok);
+        peer.once('error', e => mal({ tipo: e.type }));
+      });
+      peer.on('error', e => {
+        // peer-unavailable llega aquí al conectar; lo gestiona conectar()
+        if (e.type !== 'peer-unavailable') cbs.error({ tipo: e.type });
+      });
+      // Si se cae solo la señalización, las partidas abiertas siguen: se reintenta en silencio
+      peer.on('disconnected', () => !peer.destroyed && peer.reconnect());
+      peer.on('connection', dc => dc.on('open', () => cbs.entrante(envolver(dc))));
+      return peer.id;
+    },
+    conectar(id) {
+      return new Promise((ok, mal) => {
+        const dc = peer.connect(id, { reliable: true, serialization: 'json' });
+        const fin = (fn, v) => {
+          clearTimeout(reloj);
+          peer.off('error', alError);
+          fn(v);
+        };
+        const alError = e => e.type === 'peer-unavailable' && fin(mal, { tipo: 'peer-unavailable' });
+        const reloj = setTimeout(() => fin(mal, { tipo: 'webrtc' }), TIMEOUT_CONEXION_MS);
+        peer.on('error', alError);
+        dc.on('open', () => fin(ok, envolver(dc)));
+        dc.on('iceStateChanged', s => s === 'failed' && fin(mal, { tipo: 'webrtc' }));
+        dc.on('error', () => fin(mal, { tipo: 'webrtc' }));
+      });
+    },
+    alEntrante(cb) {
+      cbs.entrante = cb;
+    },
+    alError(cb) {
+      cbs.error = cb;
+    },
+    cerrar() {
+      peer?.destroy();
+    },
+  };
+}
