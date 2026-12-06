@@ -10,6 +10,7 @@ import { F } from '../../docs/js/parametros.js';
 import { colisionar, inercia, labio, pasoFisica, restitucion } from '../../docs/js/fisica.js';
 import { sembrarAzar } from './azar.mjs';
 import { simular } from './simulacion.mjs';
+import { crearIA } from '../../docs/js/ia.js';
 
 const DT = 1 / 60;
 const QUIETO = [0, 0];
@@ -189,17 +190,15 @@ test('final EXPULSIÓN: un golpe fuerte junto a una tronera saca a la peonza', (
 test('final ESTALLIDO: un atacante que embiste una y otra vez rompe la integridad', () => {
   usarEstadio('PROFUNDO'); // mucha pendiente: los golpes no acaban en expulsión
   const at = bey([0, 0, 0, 0]),
-    v = bey([2, 2, 2, 0]);
+    v = bey([2, 2, 2, 2]),
+    ia = crearIA({ dificultad: 'DIFICIL' }); // persecución guiada: apuntar sin más pasa de largo
   lanzarB(at, -150, 0, 0, 0, 6000);
   lanzarB(v, 0, 0, 0, 0, 6000);
   let t = 0,
     choques = 0,
     estallido = false;
   while (enJuego(at) && enJuego(v) && t < 60) {
-    const dx = v.x - at.x,
-      dy = v.y - at.y,
-      d = Math.hypot(dx, dy) || 1;
-    for (const e of pasoFisica(DT, at, [(0.7 * dx) / d, (0.7 * dy) / d], v, QUIETO)) {
+    for (const e of pasoFisica(DT, at, ia.ir(at, v.x, v.y, 1), v, QUIETO)) {
       if (e.t === 'CHOQUE') choques++;
       if (e.t === 'ESTALLIDO' && e.origen === v) estallido = true;
     }
