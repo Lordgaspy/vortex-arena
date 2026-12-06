@@ -10,11 +10,11 @@ criterios de "terminado".
 |---|---|---|---|
 | 0 | Nombres propios (Desgaste / Expulsión / Estallido), web en módulos ES y tests JS en la CI | ✅ Hecho (PR #1) | — |
 | 1 | Game loop con fixed timestep, interpolación y overlay F3 | ✅ Hecho (PR #18) | #2 |
-| 1b | Controles táctiles para móvil: joystick virtual y botones solo en pantallas táctiles (prioridad alta) | En PR | #11 |
+| 1b | Controles táctiles para móvil: joystick virtual y botones solo en pantallas táctiles (prioridad alta) | ✅ Hecho (PR #22) | #11 |
 | 2 | Física de Desgaste / Integridad más creíble, parámetros en un único catálogo | ✅ Hecho (PR #21) | #3 |
 | 3 | Tipos de peonza con stats y pantalla de selección | ✅ Hecho (PR #24) | #4 |
 | 4 | IA con máquina de estados, 3 dificultades, IA contra IA con semilla | ✅ Hecho (PR #23) | #5 |
-| 5 | Multijugador online: salas privadas con enlace (PeerJS / WebRTC) | ✅ Hecho (PR #20) · ⚠️ falta la prueba real entre dos ordenadores | #6 |
+| 5 | Multijugador online: salas privadas con enlace (PeerJS / WebRTC) | ✅ Hecho (PR #20) · ⚠️ falta la prueba real (#30) | #6 |
 | 6 | Game feel activable desde opciones | Pendiente | #7 |
 | 7 | README de portfolio ES / EN | ✅ Hecho (PR #28) | #8 |
 | 8 | Ranking mundial con Supabase (opcional) | Pendiente | #9 |
@@ -37,6 +37,16 @@ PR; las grandes, en el suyo.
 | Pantalla de inicio con instrucciones y botones *Jugar contra IA* / *Crear sala online* | ✅ Hecho (PR #27) | #15 |
 | Idioma ES / EN | ✅ Hecho (PR #27) | #16 |
 | Botón de silencio visible siempre y preferencia guardada (el sonido ya existe) | Pendiente | #17 |
+| GIF y capturas nuevas para el README | Pendiente | #32 |
+
+## Mejoras del online
+
+| Mejora | Estado | Issue |
+|---|---|---|
+| Nombres de jugador y reconexión tras un corte | ✅ Hecho (PR #26) | #25 |
+| Prueba real entre dos ordenadores (también cortando el wifi) | ⏳ Siguiente | #30 |
+| Servidor TURN propio para redes que bloquean WebRTC | Pendiente | #29 |
+| Revancha, migración de host y predicción en cliente | Pendiente | #31 |
 
 ## Decisiones
 
