@@ -1,6 +1,7 @@
 /**
  * Audio sintetizado con Web Audio, sin archivos: misma receta que audio/Sintetizador.java.
  */
+import { t } from './i18n.js';
 export const TAU_TREM = Math.PI * 2;
 export function sintetizar(FS) {
   const TAU = Math.PI * 2,
@@ -182,6 +183,6 @@ export const SND = {
     this.mudo = !this.mudo;
     if (this.master) this.master.gain.setTargetAtTime(this.mudo ? 0 : 0.8, this.ctx.currentTime, 0.02);
     const b = document.getElementById('mute');
-    if (b) b.textContent = this.mudo ? 'Sonido: no' : 'Sonido: sí';
+    if (b) b.textContent = t(this.mudo ? 'Sonido: no' : 'Sonido: sí');
   },
 };

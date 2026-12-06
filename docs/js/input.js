@@ -4,6 +4,7 @@
  * joystick además a un vector analógico en `G.stick`.
  */
 import { SND } from './audio.js';
+import { t as tr } from './i18n.js';
 import { G, PREF_DIF, elegirTipo, pulsar } from './partida.js';
 import { TIPO_PEONZA_IDS } from './modelo.js';
 import { DIF_IDS } from './ia.js';
@@ -153,7 +154,7 @@ function fijarPausa(v) {
   if (v) {
     // R solo repite el lanzamiento en pleno combate; en las demás fases no haría nada.
     $('repetir-lanz').hidden = G.fase !== 'COMBATE';
-    $('rendirse').textContent = G.fase === 'LANZAMIENTO' ? 'Volver al garaje' : 'Rendirse';
+    $('rendirse').textContent = tr(G.fase === 'LANZAMIENTO' ? 'Volver al garaje' : 'Rendirse');
     G.held = {};
     G.stick = null;
     $('seguir').focus();
@@ -169,11 +170,11 @@ export function actualizarTactil() {
   const { principal, atras } = botonesPara(G.fase);
   const p = $('principal');
   p.dataset.a = principal.a;
-  p.textContent = principal.texto;
+  p.textContent = tr(principal.texto);
   $('atras').hidden = !atras;
   if (atras) {
     $('atras').dataset.a = atras.a;
-    $('atras').textContent = atras.texto;
+    $('atras').textContent = tr(atras.texto);
   }
   $('btn-pausa').hidden = !pausable();
 }
