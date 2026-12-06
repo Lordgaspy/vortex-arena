@@ -28,6 +28,7 @@ import {
 } from './partida.js';
 import { CAT, CATALOGO, EST, TIPO_IDS, ampT, clamp, crearBey, enJuego, ratio, usarEstadio } from './modelo.js';
 import { SND } from './audio.js';
+import { t as tr } from './i18n.js';
 import { ESTADO, SalaHost, SalaInvitado, textoError } from './red/sala.js';
 import { crearTransportePeerJS } from './red/transporte-peerjs.js';
 import { ColaInputs, EmisorSnaps } from './red/host.js';
@@ -65,20 +66,20 @@ const beyDe = (nombre, sel) =>
 const $ = id => document.getElementById(id);
 const ui = {
   panel(titulo, texto, { enlace = null, boton = 'Cancelar', pedirNombre = null } = {}) {
-    $('op-titulo').textContent = titulo;
-    $('op-texto').textContent = texto;
+    $('op-titulo').textContent = tr(titulo);
+    $('op-texto').textContent = tr(texto);
     $('op-enlace').hidden = !enlace;
     // Con pedirNombre = { boton, alAceptar }, el panel pide el nombre antes de seguir
     $('op-nombre-fila').hidden = $('op-ok').hidden = !pedirNombre;
     ui.alAceptar = pedirNombre?.alAceptar ?? null;
     if (pedirNombre) {
-      $('op-ok').textContent = pedirNombre.boton;
+      $('op-ok').textContent = tr(pedirNombre.boton);
       $('op-nombre').value = miNombre() === 'Jugador' ? '' : miNombre();
       setTimeout(() => $('op-nombre').focus(), 0);
     }
     if (enlace) $('op-url').value = enlace;
-    $('op-copiar').textContent = 'Copiar enlace';
-    $('op-cerrar').textContent = boton;
+    $('op-copiar').textContent = tr('Copiar enlace');
+    $('op-cerrar').textContent = tr(boton);
     $('online-panel').hidden = false;
   },
   ocultar() {
@@ -88,7 +89,7 @@ const ui = {
   estado(texto) {
     const e = $('online-estado');
     e.hidden = !texto;
-    if (texto) e.textContent = texto;
+    if (texto) e.textContent = tr(texto);
   },
 };
 
@@ -460,7 +461,7 @@ export function instalarOnline() {
       $('op-url').select();
       document.execCommand?.('copy');
     }
-    $('op-copiar').textContent = '¡Copiado!';
+    $('op-copiar').textContent = tr('¡Copiado!');
   });
   setInterval(refrescarUI, 250);
   refrescarUI();

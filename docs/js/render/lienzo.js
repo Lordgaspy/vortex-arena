@@ -2,6 +2,7 @@
  * Lienzo y primitivas de dibujo: canvas, medidas lógicas, paleta y utilidades (texto, neón, tarjetas, barras).
  */
 import { clamp } from '../modelo.js';
+import { t } from '../i18n.js';
 
 export const cv = document.getElementById('c'),
   ctx = cv.getContext('2d');
@@ -46,7 +47,7 @@ export function txt(s, x, y, size, col, al = 0, w = 700) {
   ctx.fillStyle = col;
   ctx.textAlign = al === 0 ? 'center' : al > 0 ? 'right' : 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(s, x, y);
+  ctx.fillText(t(s), x, y);
 }
 export function neon(s, x, y, size, col) {
   ctx.save();
@@ -55,6 +56,7 @@ export function neon(s, x, y, size, col) {
   ctx.shadowColor = col;
   ctx.shadowBlur = 24;
   ctx.fillStyle = col;
+  s = t(s);
   ctx.fillText(s, x, y);
   ctx.shadowBlur = 8;
   ctx.fillStyle = mezcla(col, '#ffffff', 0.6);

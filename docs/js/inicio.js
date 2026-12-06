@@ -1,0 +1,91 @@
+/**
+ * Pantalla de inicio (HTML encima del lienzo): qué es el juego, cómo se juega, botones para jugar
+ * contra la IA o crear una sala online, y selector de idioma. Sale la primera vez; después se
+ * vuelve a ver con el botón "Cómo se juega" del menú.
+ */
+import { G } from './partida.js';
+import { SND } from './audio.js';
+import { alCambiarIdioma, fijarIdioma, idiomaActual, t, traducirDOM } from './i18n.js';
+
+const CLAVE_VISTO = 'vortex-arena-inicio-visto';
+const $ = id => document.getElementById(id);
+
+export const inicioAbierto = () => !$('inicio').hidden;
+
+export function abrirInicio() {
+  $('inicio').hidden = false;
+  marcarIdioma();
+  setTimeout(() => $('in-ia').focus(), 0);
+}
+
+function cerrarInicio() {
+  $('inicio').hidden = true;
+  try {
+    localStorage.setItem(CLAVE_VISTO, '1');
+  } catch {}
+  $('c').focus();
+}
+
+function marcarIdioma() {
+  for (const b of document.querySelectorAll('[data-idioma]')) b.setAttribute('aria-pressed', String(b.dataset.idioma === idiomaActual()));
+  $('btn-idioma').textContent = idiomaActual() === 'es' ? 'English' : 'Español';
+}
+
+function yaVisto() {
+  try {
+    return localStorage.getItem(CLAVE_VISTO) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** Etiquetas que cambian con el estado y no pueden ir con data-t. */
+function etiquetasVivas() {
+  const m = $('mute');
+  if (m) m.textContent = t(SND.mudo ? 'Sonido: no' : 'Sonido: sí');
+}
+
+export function instalarInicio() {
+  traducirDOM();
+  marcarIdioma();
+  etiquetasVivas();
+  alCambiarIdioma(etiquetasVivas);
+  $('in-ia').addEventListener('click', () => {
+    SND.init();
+    cerrarInicio();
+  });
+  $('in-online').addEventListener('click', () => {
+    SND.init();
+    cerrarInicio();
+    $('btn-online').click(); // pide el nombre y crea la sala (online.js)
+  });
+  for (const b of document.querySelectorAll('[data-idioma]'))
+    b.addEventListener('click', () => {
+      fijarIdioma(b.dataset.idioma);
+      marcarIdioma();
+    });
+  $('btn-idioma').addEventListener('click', () => {
+    fijarIdioma(idiomaActual() === 'es' ? 'en' : 'es');
+    marcarIdioma();
+  });
+  $('btn-ayuda').addEventListener('click', abrirInicio);
+  // Con el inicio abierto, el teclado no llega al juego: Enter o Espacio = jugar contra la IA
+  addEventListener(
+    'keydown',
+    e => {
+      if (!inicioAbierto()) return;
+      e.stopImmediatePropagation();
+      if ((e.key === 'Enter' || e.key === ' ') && !(e.target instanceof HTMLButtonElement)) {
+        e.preventDefault();
+        $('in-ia').click();
+      } else if (e.key === 'Escape') cerrarInicio();
+    },
+    true,
+  );
+  setInterval(() => {
+    const menu = G.fase === 'MENU' && $('btn-online') && !$('btn-online').hidden;
+    $('btn-ayuda').hidden = $('btn-idioma').hidden = !menu;
+  }, 250);
+  // Primera visita (y no viene de un enlace de sala, que ya abre su propio panel)
+  if (!yaVisto() && !new URL(location.href).searchParams.has('sala')) abrirInicio();
+}
