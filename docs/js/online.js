@@ -32,11 +32,24 @@ import { ESTADO, SalaHost, SalaInvitado, textoError } from './red/sala.js';
 import { crearTransportePeerJS } from './red/transporte-peerjs.js';
 import { ColaInputs, EmisorSnaps } from './red/host.js';
 import { BufferSnaps, EmisorInputs } from './red/invitado.js';
-import { crearCodigoSala, enlaceSala, msg, salaDeUrl } from './red/protocolo.js';
+import { crearCodigoSala, enlaceSala, limpiarNombre, msg, salaDeUrl } from './red/protocolo.js';
 
-const NOMBRE_HOST = 'Anfitrión',
-  NOMBRE_INV = 'Invitado';
 const LANZ_CADA_MS = 150;
+
+/** Nombre del jugador, guardado entre visitas. */
+const CLAVE_NOMBRE = 'vortex-arena-nombre';
+function miNombre() {
+  try {
+    return limpiarNombre(localStorage.getItem(CLAVE_NOMBRE));
+  } catch {
+    return 'Jugador';
+  }
+}
+function guardarNombre(n) {
+  try {
+    localStorage.setItem(CLAVE_NOMBRE, limpiarNombre(n));
+  } catch {}
+}
 
 /** Estado del modo online. `null` fuera de él. */
 let O = null;
@@ -51,10 +64,18 @@ const beyDe = (nombre, sel) =>
 
 const $ = id => document.getElementById(id);
 const ui = {
-  panel(titulo, texto, { enlace = null, boton = 'Cancelar' } = {}) {
+  panel(titulo, texto, { enlace = null, boton = 'Cancelar', pedirNombre = null } = {}) {
     $('op-titulo').textContent = titulo;
     $('op-texto').textContent = texto;
     $('op-enlace').hidden = !enlace;
+    // Con pedirNombre = { boton, alAceptar }, el panel pide el nombre antes de seguir
+    $('op-nombre-fila').hidden = $('op-ok').hidden = !pedirNombre;
+    ui.alAceptar = pedirNombre?.alAceptar ?? null;
+    if (pedirNombre) {
+      $('op-ok').textContent = pedirNombre.boton;
+      $('op-nombre').value = miNombre() === 'Jugador' ? '' : miNombre();
+      setTimeout(() => $('op-nombre').focus(), 0);
+    }
     if (enlace) $('op-url').value = enlace;
     $('op-copiar').textContent = 'Copiar enlace';
     $('op-cerrar').textContent = boton;
@@ -73,9 +94,13 @@ const ui = {
 
 function refrescarUI() {
   $('btn-online').hidden = !(G.fase === 'MENU' && !O);
+  if (O?.sala.estado === ESTADO.RECONECTANDO) {
+    ui.estado(`Se cortó la conexión con ${O.sala.rival ?? 'tu rival'} · reconectando… ${Math.ceil(O.sala.quedaReconexion)} s`);
+    return;
+  }
   if (!O || O.sala.estado !== ESTADO.CONECTADO) return;
   const ping = O.sala.ping;
-  let t = `ONLINE · ${O.rol === 'HOST' ? 'anfitrión' : 'invitado'}` + (ping === null ? '' : ` · ${Math.round(ping)} ms`);
+  let t = `ONLINE · ${O.sala.nombre} contra ${O.sala.rival}` + (ping === null ? '' : ` · ${Math.round(ping)} ms`);
   if (G.fase === 'GARAJE' && O.esperando) t += ' · Esperando a que tu rival elija peonza…';
   ui.estado(t);
 }
@@ -91,7 +116,8 @@ function empezar(rol, sala) {
     if (sala.estado === ESTADO.CONECTADO) {
       ui.ocultar();
       SND.play('UI');
-      garaje();
+      // Tras un corte la partida sigue donde estaba: solo la primera vez se va al garaje
+      if (sala.reconexiones === 0) garaje();
     } else if (sala.estado === ESTADO.CERRADO) terminar(sala.error ? textoError(sala.error) : null);
   });
 }
@@ -116,11 +142,11 @@ function terminar(texto = null) {
 
 // ---- Host -----------------------------------------------------------------------------------
 
-export function crearSala(transporte = crearTransportePeerJS()) {
+export function crearSala(transporte = crearTransportePeerJS(), nombre = miNombre()) {
   if (O) return;
   const codigo = crearCodigoSala();
   usarEstadio(TIPO_IDS[G.menuEst]);
-  const sala = new SalaHost(transporte, codigo, { nombre: NOMBRE_HOST, ahora: ahora() });
+  const sala = new SalaHost(transporte, codigo, { nombre, ahora: ahora() });
   empezar('HOST', sala);
   Object.assign(O, {
     cola: new ColaInputs(),
@@ -160,7 +186,7 @@ function intentarEmpezar() {
     return;
   }
   O.sala.enviar(msg.partida(EST.tipo, G.sel, O.selRival));
-  const rival = { bey: beyDe(NOMBRE_INV, O.selRival), nombre: NOMBRE_INV + ' · online' };
+  const rival = { bey: beyDe(O.sala.rival, O.selRival), nombre: O.sala.rival + ' · online' };
   O.listo = O.esperando = false;
   O.selRival = null;
   empezarPartida(construir(), rival);
@@ -191,7 +217,10 @@ function pulsarHost(a) {
 function pasoHost() {
   const sala = O.sala;
   sala.tick(ahora());
-  if (!O || sala.estado !== ESTADO.CONECTADO) return false;
+  if (!O) return false;
+  // Corte: la partida se congela hasta que el invitado vuelva (o se acabe el tiempo y se cierre)
+  if (sala.estado === ESTADO.RECONECTANDO) return true;
+  if (sala.estado !== ESTADO.CONECTADO) return false;
   const { incl, acciones } = O.cola.tomar();
   O.incl = incl;
   for (const a of acciones) {
@@ -223,9 +252,9 @@ function pasoHost() {
 
 // ---- Invitado -------------------------------------------------------------------------------
 
-export function unirse(codigo, transporte = crearTransportePeerJS()) {
+export function unirse(codigo, transporte = crearTransportePeerJS(), nombre = miNombre()) {
   if (O) return;
-  const sala = new SalaInvitado(transporte, codigo, { nombre: NOMBRE_INV, ahora: ahora() });
+  const sala = new SalaInvitado(transporte, codigo, { nombre, ahora: ahora() });
   empezar('INVITADO', sala);
   Object.assign(O, { buffer: new BufferSnaps(), inputs: new EmisorInputs(), ultLanz: 0 });
   sala.on('mensaje', alMensajeInvitado);
@@ -240,8 +269,8 @@ function alMensajeInvitado(m) {
   else if (m.t === 'PARTIDA') {
     usarEstadio(m.est);
     G.j = beyDe(construir().nombre, m.sr);
-    G.r = beyDe(NOMBRE_HOST, m.sj);
-    G.nombreRival = NOMBRE_HOST + ' · online';
+    G.r = beyDe(O.sala.rival, m.sj);
+    G.nombreRival = O.sala.rival + ' · online';
     G.pj = G.pr = 0;
     O.enPartida = true;
     O.esperando = false;
@@ -399,11 +428,30 @@ function lanzamientoInvitado(dt, t) {
 
 /** Botones y panel. Si la URL trae ?sala=, se une directamente. */
 export function instalarOnline() {
+  const conNombre = (titulo, texto, boton, alAceptar) =>
+    ui.panel(titulo, texto, { boton: 'Cancelar', pedirNombre: { boton, alAceptar } });
+  const aceptar = () => {
+    const f = ui.alAceptar;
+    if (!f) return;
+    guardarNombre($('op-nombre').value);
+    f(miNombre());
+  };
   $('btn-online').addEventListener('click', () => {
     SND.init();
-    crearSala();
+    conNombre('Jugar online', 'Así te verá tu rival.', 'Crear sala', n => crearSala(undefined, n));
   });
-  $('op-cerrar').addEventListener('click', () => (O ? terminar() : ui.ocultar()));
+  $('op-ok').addEventListener('click', aceptar);
+  $('op-nombre').addEventListener('keydown', e => {
+    e.stopPropagation(); // que escribir el nombre no mueva la peonza
+    if (e.key === 'Enter') aceptar();
+  });
+  $('op-cerrar').addEventListener('click', () => {
+    if (O) terminar();
+    else {
+      ui.ocultar();
+      if (location.search) history.replaceState(null, '', location.pathname);
+    }
+  });
   $('op-copiar').addEventListener('click', async () => {
     const url = $('op-url').value;
     try {
@@ -417,7 +465,8 @@ export function instalarOnline() {
   setInterval(refrescarUI, 250);
   refrescarUI();
   const codigo = salaDeUrl(location.href);
-  if (codigo) unirse(codigo);
+  if (codigo)
+    conNombre('Te han invitado a una partida', 'Escribe tu nombre y entra.', 'Unirme', n => unirse(codigo, undefined, n));
   else if (new URL(location.href).searchParams.has('sala'))
     ui.panel('Partida online', 'El enlace de la sala no es válido. Pide a tu amigo que te lo envíe otra vez.', {
       boton: 'Volver al menú',
