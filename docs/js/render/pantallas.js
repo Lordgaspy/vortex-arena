@@ -28,12 +28,14 @@ export function pantallaLanz() {
   neon(n > 0 ? String(n) : '¡YA!', CX, CY + 30, 90 + 40 * fr, C.ama);
   ctx.save();
   arenaTransform();
+  // El invitado online sale desde la derecha: su flecha apunta hacia la izquierda, como su lanzamiento
+  const lado = G.online === 'INVITADO' ? -1 : 1;
   const a = (G.angL * 70 * Math.PI) / 180,
     px = CX + G.j.x,
     py = CY + G.j.y,
     len = 70 + G.pot * 80,
-    ex = px + Math.cos(a) * len,
-    ey = py + Math.sin(a) * len;
+    ex = px + lado * Math.cos(a) * len,
+    ey = py + lado * Math.sin(a) * len;
   ctx.lineCap = 'round';
   ctx.strokeStyle = hex2(C.cian, 0.27);
   ctx.lineWidth = 10;
@@ -115,7 +117,7 @@ export function pantallaFinRonda() {
     sub =
       G.ganoJ === null
         ? 'Ambas peonzas caen a la vez · sin puntos'
-        : `+${p}${s} PARA ${G.ganoJ ? 'TI' : 'LA IA'}`;
+        : `+${p}${s} PARA ${G.ganoJ ? 'TI' : G.online ? 'TU RIVAL' : 'LA IA'}`;
   txt(sub, CX, CY + 42, 28, G.ganoJ === null ? C.txt : G.ganoJ ? C.ver : C.rojo);
   if (t > 0.6)
     txt(terminada() ? 'R / ENTER: ver resultado' : 'R / ENTER: siguiente ronda', CX, CY + 80, 16, C.suave);

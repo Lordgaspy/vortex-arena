@@ -1,0 +1,425 @@
+/**
+ * Modo online 1 contra 1: une la capa de red (docs/js/red/) con la partida.
+ *
+ * - Host: juega como siempre (lado izquierdo). El rival (lado derecho) lo mueve el invitado: sus
+ *   inputs sustituyen a la IA mediante `ganchos.rival`. Cada paso manda una foto si toca.
+ * - Invitado: no simula nada. `ganchos.update` sustituye a la física: aplica la foto interpolada,
+ *   reproduce sonidos y efectos de los eventos y manda sus mandos. Se ve a sí mismo como "tú"
+ *   (G.j) aunque en el host sea el rival.
+ *
+ * La interfaz de sala (crear, compartir enlace, errores) es HTML encima del lienzo: un enlace se
+ * copia y se lee mejor así que dibujado en el canvas.
+ */
+import {
+  DUR_LANZ,
+  FX,
+  G,
+  PTS_VICT,
+  cambiar,
+  construir,
+  controlJugador,
+  efEsp,
+  empezarPartida,
+  ganchos,
+  garaje,
+  irMenu,
+  procesarEvento,
+  pulsar,
+} from './partida.js';
+import { CAT, CATALOGO, EST, TIPO_IDS, ampT, clamp, crearBey, enJuego, ratio, usarEstadio } from './modelo.js';
+import { SND } from './audio.js';
+import { ESTADO, SalaHost, SalaInvitado, textoError } from './red/sala.js';
+import { crearTransportePeerJS } from './red/transporte-peerjs.js';
+import { ColaInputs, EmisorSnaps } from './red/host.js';
+import { BufferSnaps, EmisorInputs } from './red/invitado.js';
+import { crearCodigoSala, enlaceSala, msg, salaDeUrl } from './red/protocolo.js';
+
+const NOMBRE_HOST = 'Anfitrión',
+  NOMBRE_INV = 'Invitado';
+const LANZ_CADA_MS = 150;
+
+/** Estado del modo online. `null` fuera de él. */
+let O = null;
+const ahora = () => performance.now();
+const beyDe = (nombre, sel) =>
+  crearBey(
+    nombre,
+    CAT.map((c, i) => CATALOGO[c][sel[i]]),
+  );
+
+// ---- Interfaz HTML --------------------------------------------------------------------------
+
+const $ = id => document.getElementById(id);
+const ui = {
+  panel(titulo, texto, { enlace = null, boton = 'Cancelar' } = {}) {
+    $('op-titulo').textContent = titulo;
+    $('op-texto').textContent = texto;
+    $('op-enlace').hidden = !enlace;
+    if (enlace) $('op-url').value = enlace;
+    $('op-copiar').textContent = 'Copiar enlace';
+    $('op-cerrar').textContent = boton;
+    $('online-panel').hidden = false;
+  },
+  ocultar() {
+    $('online-panel').hidden = true;
+  },
+  /** Barra pequeña durante la partida: ping y avisos de espera. */
+  estado(texto) {
+    const e = $('online-estado');
+    e.hidden = !texto;
+    if (texto) e.textContent = texto;
+  },
+};
+
+function refrescarUI() {
+  $('btn-online').hidden = !(G.fase === 'MENU' && !O);
+  if (!O || O.sala.estado !== ESTADO.CONECTADO) return;
+  const ping = O.sala.ping;
+  let t = `ONLINE · ${O.rol === 'HOST' ? 'anfitrión' : 'invitado'}` + (ping === null ? '' : ` · ${Math.round(ping)} ms`);
+  if (G.fase === 'GARAJE' && O.esperando) t += ' · Esperando a que tu rival elija peonza…';
+  ui.estado(t);
+}
+
+// ---- Comunes --------------------------------------------------------------------------------
+
+function empezar(rol, sala) {
+  O = { rol, sala, esperando: false, faseHost: null, enPartida: false };
+  G.online = rol;
+  G.modo = 'ONLINE';
+  sala.on('estado', () => {
+    if (!O || O.sala !== sala) return;
+    if (sala.estado === ESTADO.CONECTADO) {
+      ui.ocultar();
+      SND.play('UI');
+      garaje();
+    } else if (sala.estado === ESTADO.CERRADO) terminar(sala.error ? textoError(sala.error) : null);
+  });
+}
+
+/** Sale del modo online y vuelve al menú. Con `texto`, lo enseña en el panel. */
+function terminar(texto = null) {
+  if (!O) return;
+  const sala = O.sala;
+  O = null;
+  sala.salir();
+  ganchos.pulsar = ganchos.update = ganchos.rival = null;
+  G.online = null;
+  G.modo = 'RAPIDO';
+  G.held = {};
+  irMenu();
+  ui.estado(null);
+  // Quita ?sala= de la barra de direcciones: recargar no debe volver a unirse a una sala cerrada
+  if (location.search) history.replaceState(null, '', location.pathname);
+  if (texto) ui.panel('Partida online', texto, { boton: 'Volver al menú' });
+  else ui.ocultar();
+}
+
+// ---- Host -----------------------------------------------------------------------------------
+
+export function crearSala(transporte = crearTransportePeerJS()) {
+  if (O) return;
+  const codigo = crearCodigoSala();
+  usarEstadio(TIPO_IDS[G.menuEst]);
+  const sala = new SalaHost(transporte, codigo, { nombre: NOMBRE_HOST, ahora: ahora() });
+  empezar('HOST', sala);
+  Object.assign(O, {
+    cola: new ColaInputs(),
+    snaps: new EmisorSnaps(),
+    selRival: null,
+    listo: false,
+    incl: [0, 0],
+    especial: false,
+  });
+  sala.on('mensaje', alMensajeHost);
+  ganchos.pulsar = pulsarHost;
+  ganchos.update = pasoHost;
+  ganchos.rival = { inclinacion: () => O.incl, especial: () => O.especial && !(O.especial = false) };
+  const enlace = enlaceSala(location.href, codigo);
+  ui.panel('Creando sala…', 'Conectando con el servidor de salas.', { boton: 'Cancelar' });
+  sala.abrir().then(() => {
+    if (O?.sala === sala && sala.estado === ESTADO.ESPERANDO)
+      ui.panel(
+        'Sala creada',
+        'Envía este enlace a tu rival. La partida empieza en cuanto lo abra. Si cierras esta pestaña, la sala desaparece.',
+        { enlace },
+      );
+  });
+}
+
+function alMensajeHost(m) {
+  if (m.t === 'INPUT') O.cola.meter(m);
+  else if (m.t === 'SELECCION') {
+    O.selRival = m.sel;
+    intentarEmpezar();
+  } else if (m.t === 'LANZ' && G.fase === 'LANZAMIENTO') G.lanzIA = [m.pot, m.ang];
+}
+
+function intentarEmpezar() {
+  if (!O.listo || !O.selRival || G.fase !== 'GARAJE') {
+    O.esperando = O.listo;
+    return;
+  }
+  O.sala.enviar(msg.partida(EST.tipo, G.sel, O.selRival));
+  const rival = { bey: beyDe(NOMBRE_INV, O.selRival), nombre: NOMBRE_INV + ' · online' };
+  O.listo = O.esperando = false;
+  O.selRival = null;
+  empezarPartida(construir(), rival);
+  G.lanzIA = [0.5, 0]; // hasta que llegue el lanzamiento del invitado
+}
+
+function pulsarHost(a) {
+  if (a === 'SALIR') {
+    terminar();
+    return true;
+  }
+  if (O.sala.estado !== ESTADO.CONECTADO) return true; // esperando: el juego no responde
+  if (G.fase === 'GARAJE') {
+    if (O.listo) return true; // ya eligió: no se cambia mientras espera
+    if (a === 'CONFIRMAR' || a === 'ACCION') {
+      SND.play('UI');
+      O.listo = true;
+      intentarEmpezar();
+      return true;
+    }
+    return false;
+  }
+  if (G.fase === 'COMBATE' && a === 'REINICIAR') return true; // reiniciar la ronda no vale online
+  return false;
+}
+
+/** Antes de cada paso del host: red, mandos del invitado y foto del paso anterior. */
+function pasoHost() {
+  const sala = O.sala;
+  sala.tick(ahora());
+  if (!O || sala.estado !== ESTADO.CONECTADO) return false;
+  const { incl, acciones } = O.cola.tomar();
+  O.incl = incl;
+  for (const a of acciones) {
+    if (a === 'ACCION' && G.fase === 'COMBATE') O.especial = true;
+    else if ((a === 'CONFIRMAR' || a === 'ACCION') && (G.fase === 'FIN_RONDA' || G.fase === 'FIN_PARTIDA'))
+      pulsar('CONFIRMAR');
+  }
+  if (G.j && G.r && G.fase !== 'MENU') {
+    const fin = G.fase === 'FIN_RONDA' || G.fase === 'FIN_PARTIDA';
+    const s = O.snaps.paso(
+      {
+        fase: G.fase,
+        tf: G.tf,
+        pj: G.pj,
+        pr: G.pr,
+        ronda: G.ronda,
+        j: G.j,
+        r: G.r,
+        fin: fin ? G.fin : null,
+        gana: fin && G.ganoJ !== null ? (G.ganoJ ? 'j' : 'r') : null,
+      },
+      G.evs,
+      O.cola.ack,
+    );
+    if (s) sala.enviar(s);
+  }
+  return false; // la partida sigue con su update normal
+}
+
+// ---- Invitado -------------------------------------------------------------------------------
+
+export function unirse(codigo, transporte = crearTransportePeerJS()) {
+  if (O) return;
+  const sala = new SalaInvitado(transporte, codigo, { nombre: NOMBRE_INV, ahora: ahora() });
+  empezar('INVITADO', sala);
+  Object.assign(O, { buffer: new BufferSnaps(), inputs: new EmisorInputs(), ultLanz: 0 });
+  sala.on('mensaje', alMensajeInvitado);
+  ganchos.pulsar = pulsarInvitado;
+  ganchos.update = pasoInvitado;
+  ui.panel('Uniéndote a la sala…', 'Conectando con tu rival. Puede tardar unos segundos.');
+  sala.unirse();
+}
+
+function alMensajeInvitado(m) {
+  if (m.t === 'SNAP') O.buffer.meter(m, ahora());
+  else if (m.t === 'PARTIDA') {
+    usarEstadio(m.est);
+    G.j = beyDe(construir().nombre, m.sr);
+    G.r = beyDe(NOMBRE_HOST, m.sj);
+    G.nombreRival = NOMBRE_HOST + ' · online';
+    G.pj = G.pr = 0;
+    O.enPartida = true;
+    O.esperando = false;
+  }
+}
+
+function pulsarInvitado(a) {
+  if (a === 'SALIR') {
+    terminar();
+    return true;
+  }
+  if (O.sala.estado !== ESTADO.CONECTADO) return true;
+  switch (G.fase) {
+    case 'GARAJE':
+      if (O.esperando) return true;
+      if (a === 'CONFIRMAR' || a === 'ACCION') {
+        SND.play('UI');
+        O.sala.enviar(msg.seleccion(G.sel));
+        O.esperando = true;
+        return true;
+      }
+      return false; // moverse por el garaje es local
+    case 'LANZAMIENTO':
+      if (a === 'ACCION' && !G.fijada) {
+        G.fijada = true;
+        SND.play('UI');
+        O.sala.enviar(msg.lanzamiento(G.angL, G.pot));
+      }
+      return true;
+    case 'COMBATE':
+      if (a === 'ACCION') O.inputs.pulsar('ACCION');
+      return true;
+    case 'FIN_RONDA':
+    case 'FIN_PARTIDA':
+      if (a === 'CONFIRMAR' || a === 'ACCION' || a === 'REINICIAR') O.inputs.pulsar('CONFIRMAR');
+      return true;
+  }
+  return true;
+}
+
+/** Sustituye a update(dt) en el invitado: aquí no hay física, solo lo que manda el host. */
+function pasoInvitado(dt) {
+  const t = ahora();
+  O.sala.tick(t);
+  if (!O) return true; // la sala se cerró en este tick
+  G.tg += dt;
+  G.tf += dt;
+  G.banner = Math.max(0, G.banner - dt);
+  FX.update(dt);
+  const m = O.enPartida ? O.buffer.muestra(t) : null;
+  if (m) aplicar(m, dt, t);
+  else if (G.fase === 'GARAJE' && G.preview) G.preview.ang += dt * 30;
+  if (O.sala.estado === ESTADO.CONECTADO) {
+    G.ctl = G.fase === 'COMBATE' ? controlJugador() : [0, 0];
+    O.inputs.inclinar(G.ctl);
+    const im = O.inputs.sacar(t);
+    if (im) O.sala.enviar(im);
+  }
+  const comb = G.fase === 'COMBATE' || G.fase === 'FIN_RONDA';
+  if (G.j && G.r)
+    SND.giro(
+      comb && enJuego(G.j) ? ratio(G.j) : 0,
+      comb && enJuego(G.r) ? ratio(G.r) : 0,
+      comb ? ampT(G.j) : 0,
+      G.tg,
+    );
+  return true;
+}
+
+/** Copia una peonza de la foto. El invitado es G.j aquí y `r` en el host. */
+function copiar(b, f, conEstela) {
+  const antes = b.esp;
+  Object.assign(b, {
+    x: f.x,
+    y: f.y,
+    vx: f.vx,
+    vy: f.vy,
+    ang: f.ang,
+    rpm: f.rpm,
+    rpmMax: f.rpmMax,
+    integridad: f.int,
+    espiritu: f.esp,
+    esp: f.hab,
+    estado: f.estado,
+  });
+  if (antes <= 0 && f.hab > 0) efEsp(b); // el host activó una habilidad
+  if (conEstela && f.estado === 'GIRANDO') {
+    b.estela.push(b.x, b.y);
+    if (b.estela.length > 40) b.estela.splice(0, 2);
+  }
+}
+
+function aplicar(m, dt, t) {
+  if (m.fase !== O.faseHost) {
+    const previa = O.faseHost;
+    O.faseHost = m.fase;
+    if (m.fase === 'GARAJE') {
+      // Fin de la partida en el host: cada uno vuelve a su garaje
+      O.enPartida = O.esperando = false;
+      if (previa) garaje();
+      return;
+    }
+    cambiar(m.fase);
+    if (m.fase === 'LANZAMIENTO') {
+      FX.limpiar();
+      Object.assign(G, { fijada: false, pot: 0, angL: 0, cuenta: 0 });
+      G.j.estela = [];
+      G.r.estela = [];
+    } else if (m.fase === 'COMBATE') {
+      G.banner = 1.3;
+      SND.play('LANZAR');
+    } else if (m.fase === 'FIN_RONDA') {
+      G.fin = m.fin;
+      G.ganoJ = m.gana === 'r' ? true : m.gana === 'j' ? false : null;
+      G.repVista = true;
+      if (G.ganoJ !== null) SND.play(G.ganoJ ? 'PUNTO' : 'FALLO');
+    } else if (m.fase === 'FIN_PARTIDA') {
+      SND.play(m.pr >= PTS_VICT && m.pr > m.pj ? 'VICTORIA' : 'DERROTA');
+    }
+  }
+  G.tf = m.tf;
+  G.pj = m.pr;
+  G.pr = m.pj;
+  G.ronda = m.ronda;
+  const combate = m.fase === 'COMBATE' || m.fase === 'FIN_RONDA';
+  copiar(G.j, m.r, combate);
+  copiar(G.r, m.j, combate);
+  if (m.fase === 'LANZAMIENTO') lanzamientoInvitado(dt, t);
+  for (const e of O.buffer.eventosNuevos()) {
+    if (!combate) continue;
+    e.origen = e.origen === 'j' ? G.r : G.j;
+    procesarEvento(e, false);
+  }
+}
+
+/** El invitado apunta y fija su lanzamiento en local y se lo manda al host. */
+function lanzamientoInvitado(dt, t) {
+  if (!G.fijada) {
+    G.pot = 0.5 + 0.5 * Math.sin(G.tf * 4.4 - Math.PI / 2);
+    const dir = (G.held.DERECHA ? 1 : 0) - (G.held.IZQUIERDA ? 1 : 0);
+    G.angL = clamp(G.angL + dir * 1.4 * dt, -1, 1);
+    if (t - O.ultLanz > LANZ_CADA_MS) {
+      O.ultLanz = t;
+      O.sala.enviar(msg.lanzamiento(G.angL, G.pot));
+    }
+  }
+  const cta = Math.ceil(DUR_LANZ - G.tf);
+  if (cta !== G.cuenta && cta > 0) {
+    G.cuenta = cta;
+    SND.play('CUENTA');
+  }
+}
+
+// ---- Arranque -------------------------------------------------------------------------------
+
+/** Botones y panel. Si la URL trae ?sala=, se une directamente. */
+export function instalarOnline() {
+  $('btn-online').addEventListener('click', () => {
+    SND.init();
+    crearSala();
+  });
+  $('op-cerrar').addEventListener('click', () => (O ? terminar() : ui.ocultar()));
+  $('op-copiar').addEventListener('click', async () => {
+    const url = $('op-url').value;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      $('op-url').select();
+      document.execCommand?.('copy');
+    }
+    $('op-copiar').textContent = '¡Copiado!';
+  });
+  setInterval(refrescarUI, 250);
+  refrescarUI();
+  const codigo = salaDeUrl(location.href);
+  if (codigo) unirse(codigo);
+  else if (new URL(location.href).searchParams.has('sala'))
+    ui.panel('Partida online', 'El enlace de la sala no es válido. Pide a tu amigo que te lo envíe otra vez.', {
+      boton: 'Volver al menú',
+    });
+}

@@ -1,0 +1,71 @@
+# Multijugador online
+
+Partidas 1 contra 1 entre dos ordenadores, desde GitHub Pages y sin servidor propio.
+
+## Cómo funciona
+
+```mermaid
+sequenceDiagram
+  participant H as Host (simula)
+  participant S as Servidor de señalización PeerJS
+  participant I as Invitado
+  H->>S: registra vortex-arena-<código>
+  I->>S: quiero conectar con vortex-arena-<código>
+  S-->>H: oferta WebRTC
+  H-->>I: canal de datos directo (o vía TURN)
+  I->>H: HOLA (versión, nombre)
+  H->>I: BIENVENIDA
+  loop cada frame
+    I->>H: INPUT (secuencia, inclinación, acciones)
+    H->>I: SNAP x30/s (peonzas, fase, marcador, eventos)
+  end
+```
+
+- **Host autoritativo.** Solo el host ejecuta la física (60 UPS) y el azar. El invitado manda sus
+  mandos y dibuja lo que recibe, 100 ms por detrás e interpolando entre fotos. No hay dos físicas
+  que se puedan desincronizar.
+- **Todo lo que llega se valida** (`red/protocolo.js`): tipos conocidos, números finitos y en rango,
+  inclinación de módulo ≤ 1, acciones de una lista cerrada. Lo inválido se descarta en silencio.
+- **Latidos** cada segundo: miden el ping y, si en 5 s no llega nada, la partida se da por perdida.
+
+## Código
+
+| Fichero | Qué hace | Tests |
+|---|---|---|
+| `docs/js/red/protocolo.js` | Mensajes, validación, versión, códigos y enlaces de sala | `red-protocolo.test.mjs` |
+| `docs/js/red/host.js` | Cola de inputs del invitado (orden, duplicados) y emisión de fotos | `red-host-invitado.test.mjs` |
+| `docs/js/red/invitado.js` | Búfer de fotos con interpolación y envío de inputs | `red-host-invitado.test.mjs` |
+| `docs/js/red/sala.js` | Sala: saludo, sala llena, versión, latidos, errores con texto claro | `red-sala.test.mjs` (red falsa) |
+| `docs/js/red/transporte-peerjs.js` | Adaptador de PeerJS (solo navegador) | prueba manual / Playwright |
+| `docs/vendor/peerjs-1.5.4.min.js` | PeerJS 1.5.4 tal cual de npm (MIT, licencia al lado) | — |
+
+`sala.js` no conoce PeerJS: recibe un "transporte". En los tests se usa uno en memoria
+(`test/web/red-falsa.mjs`) que decide cuándo y en qué orden llegan los mensajes.
+
+## Riesgos conocidos
+
+1. **Redes que bloquean WebRTC.** Con NAT simétrico o firewalls que cortan UDP (institutos,
+   empresas, algunos datos móviles) la conexión directa falla. PeerJS trae por defecto un TURN
+   público suyo (`eu-0` / `us-0.turn.peerjs.com`) que lo arregla a veces, pero no tiene garantías.
+   Si falla, el juego lo dice ("probad otra red"). Arreglo de verdad: un TURN propio o de pago
+   (Metered, Cloudflare), que necesita credenciales y queda para más adelante.
+2. **Servidor de señalización sin SLA.** `0.peerjs.com` es gratuito. Si se cae no se pueden crear
+   salas; las partidas ya conectadas siguen. Alternativa: desplegar `peer` (npm) en un hosting gratis.
+3. **Privacidad.** WebRTC enseña la IP pública de cada uno al otro jugador. Jugad con gente conocida.
+4. **Trampas.** El host manda: podría modificar su física. Entre amigos no importa.
+5. **Latencia del invitado.** Ve el juego ~100 ms + ping por detrás. Sin predicción en cliente (v1).
+6. **Ids compartidos.** El servidor cloud lo usan otras webs; por eso los ids llevan el prefijo
+   `vortex-arena-` y el código tiene 10 caracteres aleatorios (31^10 combinaciones).
+
+## Probarlo en local
+
+```bash
+python3 -m http.server -d docs     # http://localhost:8000
+```
+
+Para probar sin internet, levanta un servidor de señalización local (`npx peer --port 9000`) y, antes
+de que cargue la página, define en la consola o con `page.addInitScript` de Playwright:
+
+```js
+globalThis.VORTEX_PEERJS = { host: 'localhost', port: 9000, path: '/', secure: false };
+```
