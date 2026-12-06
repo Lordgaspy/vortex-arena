@@ -1,6 +1,6 @@
 /**
  * La versión web replica a mano la física de Java. Este test lee el código Java y comprueba que
- * catálogo, estadios y constantes físicas coinciden: si alguien cambia el equilibrio en un lado
+ * catálogo, estadios, constantes físicas y duración del paso fijo coinciden: si alguien cambia el equilibrio en un lado
  * y olvida el otro, la CI falla.
  *
  * Java está congelado como motor original (ver ROADMAP.md): todo lo nuevo va solo en la web.
@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CATALOGO, TIPOS } from '../../docs/js/modelo.js';
 import { F } from '../../docs/js/fisica.js';
+import { UPS, DT } from '../../docs/js/pasoFijo.js';
 
 const java = ruta => readFileSync(new URL('../../src/' + ruta, import.meta.url), 'utf8');
 
@@ -61,4 +62,13 @@ test('las constantes físicas coinciden con MotorFisico.java', () => {
   for (const [web, nombreJava] of Object.entries(mapa)) {
     assert.ok(Math.abs(F[web] - cte(nombreJava)) < 1e-9, `${web} (${F[web]}) ≠ ${nombreJava} (${cte(nombreJava)})`);
   }
+});
+
+test('el paso fijo de la web (UPS) es el mismo que el del game loop de app/Main.java', () => {
+  // Java está congelado: su bucle no tiene interpolación ni F3, solo se compara la duración del paso.
+  const m = java('app/Main.java').match(/static final double DT = ([^;]+);/);
+  assert.ok(m, 'no encuentro DT en app/Main.java');
+  const dtJava = Function(`return (${m[1]});`)();
+  assert.ok(Math.abs(dtJava - DT) < 1e-15, `DT web ${DT} ≠ DT Java ${dtJava}`);
+  assert.equal(Math.round(1 / dtJava), UPS);
 });
