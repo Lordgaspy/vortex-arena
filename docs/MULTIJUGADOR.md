@@ -13,7 +13,7 @@ sequenceDiagram
   I->>S: quiero conectar con vortex-arena-<código>
   S-->>H: oferta WebRTC
   H-->>I: canal de datos directo (o vía TURN)
-  I->>H: HOLA (versión, nombre)
+  I->>H: HOLA (versión, nombre, token)
   H->>I: BIENVENIDA
   loop cada frame
     I->>H: INPUT (secuencia, inclinación, acciones)
@@ -26,7 +26,16 @@ sequenceDiagram
   que se puedan desincronizar.
 - **Todo lo que llega se valida** (`red/protocolo.js`): tipos conocidos, números finitos y en rango,
   inclinación de módulo ≤ 1, acciones de una lista cerrada. Lo inválido se descarta en silencio.
-- **Latidos** cada segundo: miden el ping y, si en 5 s no llega nada, la partida se da por perdida.
+- **Latidos** cada segundo: miden el ping y, si en 5 s no llega nada, se da la conexión por caída.
+- **Nombres.** Cada jugador escribe su nombre al crear la sala o al abrir el enlace (se guarda en
+  `localStorage`). Viaja en HOLA y BIENVENIDA, limpio de caracteres de control y con 16 letras como
+  mucho (`limpiarNombre`), y se ve en el marcador y en la barra de estado.
+- **Reconexión tras un corte.** Si la conexión se cae en plena partida (no al salir a propósito),
+  los dos pasan a `RECONECTANDO` y el host congela la partida. El invitado reintenta cada 2 s con
+  el mismo `token` que mandó en su primer HOLA; el host solo acepta ese token (cualquier otro recibe
+  "sala llena") y la conexión nueva sustituye a la vieja aunque el host aún no haya notado el corte.
+  Si en 30 s no vuelve, la sala se cierra como antes. Los números de input y de foto siguen, así
+  que la partida continúa donde estaba. Si el que se cae es el host, la sala desaparece con él.
 
 ## Código
 

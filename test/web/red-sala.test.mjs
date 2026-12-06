@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ESTADO, LATIDO_MS, SalaHost, SalaInvitado, TIMEOUT_MS, textoError } from '../../docs/js/red/sala.js';
+import { ESTADO, LATIDO_MS, RECONEXION_MS, SalaHost, SalaInvitado, TIMEOUT_MS, textoError } from '../../docs/js/red/sala.js';
 import { escribir, msg } from '../../docs/js/red/protocolo.js';
 import { crearRed } from './red-falsa.mjs';
 
@@ -106,37 +106,91 @@ test('salir avisa al otro con el motivo', async () => {
   assert.match(textoError(host.error), /ha salido/);
 });
 
-test('cerrar la pestaña (la conexión se cierra) desconecta al otro', async () => {
-  const { red, host, inv } = await conectados();
-  host.enlace.con.cerrar();
-  red.entregar();
-  assert.equal(inv.estado, ESTADO.CERRADO);
-  assert.equal(inv.error, 'desconexion');
-});
-
-test('latidos: mantienen viva la sala, miden el ping y detectan un corte silencioso', async () => {
-  const { red, host, inv } = await conectados();
-  let t = 0;
-  // 10 s con latidos ida y vuelta: nadie se desconecta
-  for (; t <= 10000; t += 100) {
-    host.tick(t);
-    inv.tick(t);
+/** Avanza el reloj de las dos salas de `desde` a `hasta` ms, dejando pasar la red y las promesas. */
+async function correr(red, salas, desde, hasta, paso = 100) {
+  let t = desde;
+  for (; t <= hasta; t += paso) {
+    for (const s of salas) s.tick(t);
+    await new Promise(r => setImmediate(r));
     red.entregar();
   }
+  return t;
+}
+
+test('un corte en plena partida no cierra: los dos esperan y el invitado vuelve solo', async () => {
+  const { red, host, inv } = await conectados();
+  host.enlace.con.cerrar(); // la conexión se cae (no es un ADIOS); el host aún no lo sabe
+  red.entregar();
+  assert.equal(inv.estado, ESTADO.RECONECTANDO);
+  await correr(red, [host, inv], 0, 3000);
+  assert.equal(host.estado, ESTADO.CONECTADO);
+  assert.equal(inv.estado, ESTADO.CONECTADO);
+  assert.equal(host.reconexiones, 1);
+  assert.equal(inv.reconexiones, 1);
+  assert.equal(host.rival, 'Leo');
+  // Y la partida sigue: los mensajes vuelven a pasar
+  const recibidos = [];
+  host.on('mensaje', m => recibidos.push(m.t));
+  inv.enviar(msg.seleccion([0, 1, 2, 0]));
+  red.entregar();
+  assert.deepEqual(recibidos, ['SELECCION']);
+});
+
+test('latidos: mantienen viva la sala, miden el ping y un corte silencioso pasa a reconectar', async () => {
+  const { red, host, inv } = await conectados();
+  // 10 s con latidos ida y vuelta: nadie se desconecta
+  let t = await correr(red, [host, inv], 0, 10000);
   assert.equal(host.estado, ESTADO.CONECTADO);
   assert.equal(inv.estado, ESTADO.CONECTADO);
   assert.ok(host.ping !== null && host.ping <= LATIDO_MS, 'ping medido: ' + host.ping);
   // Cable cortado: no llega nada más y nadie cierra la conexión
   host.enlace.con.cortar();
   const corte = t;
-  for (; t <= corte + TIMEOUT_MS + 200; t += 100) {
-    host.tick(t);
-    inv.tick(t);
-    red.entregar();
-  }
+  t = await correr(red, [host, inv], t, corte + TIMEOUT_MS + 3000);
+  // Los dos lo detectan por los latidos y el invitado se vuelve a conectar por otra conexión
+  assert.equal(host.estado, ESTADO.CONECTADO);
+  assert.equal(inv.estado, ESTADO.CONECTADO);
+  assert.equal(host.reconexiones, 1);
+});
+
+test('si el invitado no vuelve en RECONEXION_MS, la sala se cierra', async () => {
+  const { red, host, inv } = await conectados();
+  inv.t.cerrar(); // el invitado desaparece del todo (sin ADIOS)
+  red.entregar();
+  assert.equal(host.estado, ESTADO.RECONECTANDO);
+  await correr(red, [host], 0, RECONEXION_MS + 500, 500);
   assert.equal(host.estado, ESTADO.CERRADO);
   assert.equal(host.error, 'desconexion');
-  assert.equal(inv.estado, ESTADO.CERRADO);
+});
+
+test('durante un corte, otro jugador con el enlace no puede ocupar el sitio', async () => {
+  const { red, host, inv } = await conectados();
+  inv.enlace.con.cerrar(); // el host ve caerse la conexión
+  red.entregar();
+  assert.equal(host.estado, ESTADO.RECONECTANDO);
+  const intruso = new SalaInvitado(red.transporte(), CODIGO, { nombre: 'Intruso' });
+  await intruso.unirse();
+  red.entregar();
+  assert.equal(intruso.estado, ESTADO.CERRADO);
+  assert.equal(intruso.error, 'LLENA');
+  assert.equal(host.estado, ESTADO.RECONECTANDO);
+});
+
+test('salir a propósito sí cierra la sala del otro al momento', async () => {
+  const { red, host, inv } = await conectados();
+  inv.salir();
+  red.entregar();
+  assert.equal(host.estado, ESTADO.CERRADO);
+});
+
+test('los nombres llegan limpios al otro lado', async () => {
+  const red = crearRed();
+  const host = await new SalaHost(red.transporte(), CODIGO, { nombre: '  Ana   la  Grande\u0007 ' }).abrir();
+  const inv = new SalaInvitado(red.transporte(), CODIGO, { nombre: '' });
+  await inv.unirse();
+  red.entregar();
+  assert.equal(inv.rival, 'Ana la Grande');
+  assert.equal(host.rival, 'Jugador');
 });
 
 test('el host que nunca contesta al saludo: sin respuesta', async () => {

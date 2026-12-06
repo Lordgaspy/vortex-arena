@@ -12,7 +12,7 @@
  */
 
 /** Sube este número si cambia el formato: un host y un invitado de versiones distintas no juegan. */
-export const VERSION = 1;
+export const VERSION = 2; // 2: nombre limpio y token de reconexión en HOLA
 
 /** Acciones discretas que el invitado puede mandar. Cualquier otra se ignora. */
 export const ACCIONES_RED = ['ACCION', 'CONFIRMAR', 'REINICIAR', 'SALIR'];
@@ -97,13 +97,28 @@ export function fotoEvento(e, j, r) {
   return o;
 }
 
+/** Largo máximo de un nombre de jugador. */
+export const MAX_NOMBRE = 16;
+/**
+ * Nombre de jugador presentable: sin caracteres de control, espacios juntados y recortado. Se
+ * dibuja en el canvas o con textContent, así que no hace falta escapar HTML.
+ */
+export function limpiarNombre(n) {
+  const s = String(n ?? '')
+    .replace(/[\u0000-\u001f\u007f-\u009f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, MAX_NOMBRE);
+  return s || 'Jugador';
+}
+
 // ---- Constructores ---------------------------------------------------------------------------
 
 export const msg = {
   /** Invitado → host, nada más abrir la conexión. */
-  hola: nombre => ({ t: 'HOLA', v: VERSION, nombre: String(nombre).slice(0, MAX_TEXTO) }),
+  hola: (nombre, token) => ({ t: 'HOLA', v: VERSION, nombre: limpiarNombre(nombre), token: String(token).slice(0, MAX_TEXTO) }),
   /** Host → invitado: aceptado. El invitado es siempre el lado derecho (el "rival"). */
-  bienvenida: nombre => ({ t: 'BIENVENIDA', v: VERSION, nombre: String(nombre).slice(0, MAX_TEXTO) }),
+  bienvenida: nombre => ({ t: 'BIENVENIDA', v: VERSION, nombre: limpiarNombre(nombre) }),
   /** Cualquiera → el otro: cierro y por qué. */
   adios: motivo => ({ t: 'ADIOS', motivo }),
   /** Latido para medir el ping y detectar desconexiones. `eco` es el `ms` del latido que se responde. */
@@ -154,7 +169,7 @@ const ESTADIOS = ['CLASICO', 'PLANO', 'PROFUNDO'];
 const esSeleccion = sel => Array.isArray(sel) && sel.length === 4 && sel.every(i => esEntero(i, 0, 2));
 
 const VALIDAR = {
-  HOLA: m => esEntero(m.v, 0, 1e6) && esTexto(m.nombre),
+  HOLA: m => esEntero(m.v, 0, 1e6) && esTexto(m.nombre) && esTexto(m.token),
   BIENVENIDA: m => esEntero(m.v, 0, 1e6) && esTexto(m.nombre),
   ADIOS: m => Object.values(MOTIVO).includes(m.motivo),
   LATIDO: m => enRango(m.ms, 0, Number.MAX_SAFE_INTEGER) && (m.eco === null || enRango(m.eco, 0, Number.MAX_SAFE_INTEGER)),

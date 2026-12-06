@@ -14,19 +14,24 @@
  * El tiempo no se lee del reloj: `tick(ahoraMs)` se llama desde el bucle del juego. Así los
  * latidos y los tiempos de espera se prueban sin esperar de verdad.
  */
-import { MOTIVO, VERSION, escribir, idPeer, leer, msg } from './protocolo.js';
+import { MOTIVO, VERSION, crearCodigoSala, escribir, idPeer, leer, limpiarNombre, msg } from './protocolo.js';
 
 export const LATIDO_MS = 1000;
 /** Sin recibir nada durante este tiempo, se da al otro por desconectado. */
 export const TIMEOUT_MS = 5000;
 /** Tiempo máximo para que el host conteste al saludo. */
 export const ESPERA_SALUDO_MS = 10000;
+/** Tras un corte, tiempo que se espera a que el invitado vuelva antes de dar la partida por perdida. */
+export const RECONEXION_MS = 30000;
+/** Cada cuánto reintenta conectar el invitado durante la reconexión. */
+export const REINTENTO_MS = 2000;
 
 export const ESTADO = {
   ABRIENDO: 'ABRIENDO',
   ESPERANDO: 'ESPERANDO', // host: sala creada, falta el invitado
   CONECTANDO: 'CONECTANDO', // invitado: conectado al host, esperando su bienvenida
   CONECTADO: 'CONECTADO',
+  RECONECTANDO: 'RECONECTANDO', // corte en plena partida: se espera al mismo invitado (token)
   CERRADO: 'CERRADO',
 };
 
@@ -51,6 +56,12 @@ export const MENSAJES_ERROR = {
   desconexion: 'Se ha perdido la conexión con el otro jugador.',
 };
 export const textoError = tipo => MENSAJES_ERROR[tipo] || 'Error de conexión (' + tipo + ').';
+
+/** Avisa del motivo y cierra (con un margen para que salga el aviso). Vale para Conexion y Enlace. */
+function rechazar(c, motivo) {
+  c.enviar(c instanceof Enlace ? msg.adios(motivo) : escribir(msg.adios(motivo)));
+  setTimeout(() => c.cerrar(), 300);
+}
 
 /** Envoltorio de una conexión: valida lo que entra y vigila los latidos. */
 class Enlace {
@@ -104,8 +115,10 @@ class Enlace {
 class Sala {
   constructor(transporte, nombre, ahora) {
     this.t = transporte;
-    this.nombre = nombre;
+    this.nombre = limpiarNombre(nombre);
     this.ahora = ahora;
+    /** Veces que la sala ha vuelto de un corte (online.js lo usa para no reiniciar la partida). */
+    this.reconexiones = 0;
     this.estado = ESTADO.ABRIENDO;
     this.error = null;
     this.rival = null; // nombre del otro jugador
@@ -149,6 +162,16 @@ class Sala {
   tick(ahora) {
     this.ahora = ahora;
     if (this.enlace && !this.enlace.tick(ahora)) this.perdido(this.estado === ESTADO.CONECTADO ? 'desconexion' : 'sin-respuesta');
+    if (this.estado === ESTADO.RECONECTANDO && ahora - this.desdeCorte > RECONEXION_MS) this.fallar('desconexion');
+  }
+  /** Segundos que quedan para dar por perdida la reconexión (0 si no está reconectando). */
+  get quedaReconexion() {
+    return this.estado === ESTADO.RECONECTANDO ? Math.max(0, (RECONEXION_MS - (this.ahora - this.desdeCorte)) / 1000) : 0;
+  }
+  /** Pasa a esperar la vuelta del otro tras un corte. */
+  corte() {
+    this.desdeCorte = this.ahora;
+    this.cambiar(ESTADO.RECONECTANDO);
   }
   /** Salir a propósito: avisa al otro y cierra. */
   salir() {
@@ -176,11 +199,18 @@ export class SalaHost extends Sala {
     if (this.estado === ESTADO.ABRIENDO) this.cambiar(ESTADO.ESPERANDO);
     return this;
   }
+  /**
+   * Conexión entrante. Se escucha su saludo antes de decidir: en una sala en juego (o en un corte)
+   * solo se acepta al mismo invitado de antes (mismo token), que sustituye a la conexión vieja
+   * aunque el host aún no se haya dado cuenta de que se cayó. Al resto: sala llena.
+   */
   entrante(con) {
-    if (this.enlace || this.estado !== ESTADO.ESPERANDO) {
-      // Sala llena: se avisa y se cierra esa conexión. La partida en curso no se toca.
-      con.enviar(escribir(msg.adios(MOTIVO.LLENA)));
-      setTimeout(() => con.cerrar(), 300); // deja salir el aviso antes de cerrar
+    if (this.estado === ESTADO.CERRADO || this.estado === ESTADO.ABRIENDO) {
+      con.cerrar();
+      return;
+    }
+    if (this.estado === ESTADO.ESPERANDO && this.enlace) {
+      rechazar(con, MOTIVO.LLENA); // ya hay alguien saludando
       return;
     }
     const enlace = new Enlace(con, this.ahora, {
@@ -188,19 +218,30 @@ export class SalaHost extends Sala {
       alCerrar: () => this.perdido('desconexion', enlace),
     });
     enlace.pendiente = true;
-    this.enlace = enlace;
+    if (this.estado === ESTADO.ESPERANDO) this.enlace = enlace;
   }
   recibir(enlace, m) {
     if (enlace.pendiente) {
       if (m.t !== 'HOLA') return;
-      if (m.v !== VERSION) {
-        enlace.enviar(msg.adios(MOTIVO.VERSION));
-        setTimeout(() => enlace.cerrar(), 300);
-        this.enlace = null;
+      const vuelve = this.estado === ESTADO.CONECTADO || this.estado === ESTADO.RECONECTANDO;
+      if (m.v !== VERSION || (vuelve && m.token !== this.token)) {
+        rechazar(enlace, m.v !== VERSION ? MOTIVO.VERSION : MOTIVO.LLENA);
+        if (this.enlace === enlace) this.enlace = null;
         return;
       }
+      if (vuelve) {
+        // Es el mismo invitado tras un corte: la conexión nueva sustituye a la vieja
+        if (this.enlace && this.enlace !== enlace) {
+          const viejo = this.enlace;
+          this.enlace = null;
+          viejo.cerrar();
+        }
+        this.reconexiones++;
+      }
       enlace.pendiente = false;
-      this.rival = m.nombre;
+      this.enlace = enlace;
+      this.token = m.token;
+      this.rival = limpiarNombre(m.nombre);
       enlace.enviar(msg.bienvenida(this.nombre));
       this.cambiar(ESTADO.CONECTADO);
       return;
@@ -212,15 +253,17 @@ export class SalaHost extends Sala {
     this.emitir('mensaje', m);
   }
   /**
-   * El invitado se fue. Si aún no había saludado, la sala sigue esperando a otro. Si estaba
-   * jugando, la sala se cierra con el motivo.
+   * El invitado se fue. Si aún no había saludado, la sala sigue como estaba (esperando o
+   * reconectando). Si salió a propósito, se cierra. Si fue un corte, se le espera RECONEXION_MS.
    */
   perdido(motivo, enlace = this.enlace) {
     if (enlace !== this.enlace || !enlace) return;
     const jugando = !enlace.pendiente;
     enlace.cerrar();
     this.enlace = null;
-    if (jugando) this.fallar(motivo);
+    if (!jugando) return;
+    if (motivo === 'desconexion' && this.estado === ESTADO.CONECTADO) this.corte();
+    else this.fallar(motivo);
   }
 }
 
@@ -229,6 +272,8 @@ export class SalaInvitado extends Sala {
   constructor(transporte, codigo, { nombre = 'Invitado', ahora = 0 } = {}) {
     super(transporte, nombre, ahora);
     this.codigo = codigo;
+    /** Identifica a este invitado ante el host para poder volver tras un corte. */
+    this.token = crearCodigoSala();
   }
   async unirse() {
     let con;
@@ -241,26 +286,45 @@ export class SalaInvitado extends Sala {
     }
     if (this.estado === ESTADO.CERRADO) return this;
     this.desde = this.ahora;
-    this.enlace = new Enlace(con, this.ahora, {
-      alMensaje: m => this.recibir(m),
-      alCerrar: () => this.perdido(this.estado === ESTADO.CONECTADO ? 'desconexion' : 'sin-respuesta'),
-    });
-    this.enlace.enviar(msg.hola(this.nombre));
+    this.engancharse(con);
     this.cambiar(ESTADO.CONECTANDO);
     return this;
+  }
+  /** Crea el enlace sobre una conexión nueva y saluda. */
+  engancharse(con) {
+    const enlace = new Enlace(con, this.ahora, {
+      alMensaje: m => this.recibir(m),
+      alCerrar: () => enlace === this.enlace && this.perdido(this.estado === ESTADO.CONECTANDO ? 'sin-respuesta' : 'desconexion'),
+    });
+    this.enlace = enlace;
+    enlace.enviar(msg.hola(this.nombre, this.token));
+  }
+  /** Un intento de volver a conectar durante RECONECTANDO. */
+  async reintentar() {
+    this.intentando = true;
+    try {
+      const con = await this.t.conectar(idPeer(this.codigo));
+      if (this.estado === ESTADO.RECONECTANDO) this.engancharse(con);
+      else con.cerrar();
+    } catch (e) {
+      // El host aún no está o la red sigue caída: se prueba otra vez en REINTENTO_MS
+    }
+    this.intentando = false;
+    this.proximoIntento = this.ahora + REINTENTO_MS;
   }
   recibir(m) {
     if (m.t === 'ADIOS') {
       this.fallar(m.motivo);
       return;
     }
-    if (this.estado === ESTADO.CONECTANDO) {
+    if (this.estado === ESTADO.CONECTANDO || this.estado === ESTADO.RECONECTANDO) {
       if (m.t !== 'BIENVENIDA') return;
       if (m.v !== VERSION) {
         this.fallar(MOTIVO.VERSION);
         return;
       }
-      this.rival = m.nombre;
+      if (this.estado === ESTADO.RECONECTANDO) this.reconexiones++;
+      this.rival = limpiarNombre(m.nombre);
       this.cambiar(ESTADO.CONECTADO);
       return;
     }
@@ -269,8 +333,19 @@ export class SalaInvitado extends Sala {
   tick(ahora) {
     super.tick(ahora);
     if (this.estado === ESTADO.CONECTANDO && ahora - this.desde > ESPERA_SALUDO_MS) this.fallar('sin-respuesta');
+    if (this.estado === ESTADO.RECONECTANDO && !this.intentando && ahora >= this.proximoIntento) this.reintentar();
   }
+  /** Corte en plena partida: a reconectar. Antes de entrar, o en una reconexión, un fallo cierra. */
   perdido(motivo) {
-    this.fallar(motivo);
+    if (motivo === 'desconexion' && this.estado === ESTADO.CONECTADO) {
+      this.enlace?.cerrar();
+      this.enlace = null;
+      this.proximoIntento = this.ahora;
+      this.corte();
+    } else if (this.estado === ESTADO.RECONECTANDO) {
+      // El intento se cayó: se sigue probando hasta agotar RECONEXION_MS
+      this.enlace?.cerrar();
+      this.enlace = null;
+    } else this.fallar(motivo);
   }
 }
