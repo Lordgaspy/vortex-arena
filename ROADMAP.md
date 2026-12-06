@@ -14,7 +14,7 @@ criterios de "terminado".
 | 2 | Física de Desgaste / Integridad más creíble, parámetros en un único catálogo | Pendiente | #3 |
 | 3 | Tipos de peonza con stats y pantalla de selección | Pendiente | #4 |
 | 4 | IA con máquina de estados, 3 dificultades, IA contra IA con semilla | Pendiente | #5 |
-| 5 | Multijugador online: salas privadas con enlace (PeerJS / WebRTC) | 🚧 En curso | #6 |
+| 5 | Multijugador online: salas privadas con enlace (PeerJS / WebRTC) | 🔍 En revisión (PR #20) | #6 |
 | 6 | Game feel activable desde opciones | Pendiente | #7 |
 | 7 | README de portfolio ES / EN | Pendiente | #8 |
 | 8 | Ranking mundial con Supabase (opcional) | Pendiente | #9 |
