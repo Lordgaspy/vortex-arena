@@ -2,7 +2,7 @@
  * Pantallas completas: menú, garaje, torneo, lanzamiento, fin de ronda/partida y repetición.
  */
 import { CAT, CATALOGO, CAT_ETQ, EST, EST_ETQ, HAB, TIPOS, TIPO_IDS, habilidad, stats } from '../modelo.js';
-import { ESTRAT, IA } from '../ia.js';
+import { DIFICULTADES, DIF_IDS, ESTRAT, IA } from '../ia.js';
 import {
   CONSEJO,
   DUR_LANZ,
@@ -287,22 +287,42 @@ export function miniEstadio(cx, cy, r, col) {
 export function pantallaMenu() {
   neon('VORTEX ARENA', CX, 120, 76, C.cian);
   txt('Elige cómo quieres jugar', CX, 156, 20, C.suave);
-  const rap = G.menuOp === 0,
+  const rap = G.menuOp !== 2,
+    fEst = G.menuOp === 0,
+    fDif = G.menuOp === 1,
     x = 290,
     w = 700,
-    t = TIPOS[TIPO_IDS[G.menuEst]];
-  tarjeta(x, 200, w, 230, rap ? C.cian : '#2a2f55', rap ? 1 : 0.4);
-  txt('COMBATE RÁPIDO', x + 32, 246, 28, rap ? C.cian : C.txt, -1);
-  txt('Una partida a 3 puntos contra una IA al azar', x + 32, 276, 15, C.suave, -1, 500);
-  miniEstadio(x + 100, 350, 52, t.col);
-  txt((rap ? '◀  ' : '') + 'Estadio ' + t.nombre + (rap ? '  ▶' : ''), x + 180, 346, 28, C.txt, -1);
-  txt(t.desc, x + 180, 376, 15, t.col, -1, 500);
-  tarjeta(x, 460, w, 190, !rap ? C.ama : '#2a2f55', !rap ? 1 : 0.4);
-  txt('TORNEO', x + 32, 506, 28, !rap ? C.ama : C.txt, -1);
+    t = TIPOS[TIPO_IDS[G.menuEst]],
+    d = DIFICULTADES[G.dificultad];
+  tarjeta(x, 190, w, 280, rap ? C.cian : '#2a2f55', rap ? 1 : 0.4);
+  txt('COMBATE RÁPIDO', x + 32, 236, 28, rap ? C.cian : C.txt, -1);
+  txt('Una partida a 3 puntos contra una IA al azar', x + 32, 266, 15, C.suave, -1, 500);
+  miniEstadio(x + 100, 336, 46, t.col);
+  txt((fEst ? '◀  ' : '') + 'Estadio ' + t.nombre + (fEst ? '  ▶' : ''), x + 180, 332, 26, fEst ? C.txt : C.suave, -1);
+  txt(t.desc, x + 180, 360, 15, t.col, -1, 500);
+  txt('Dificultad', x + 32, 414, 15, C.suave, -1, 500);
+  DIF_IDS.forEach((k, i) => {
+    const D = DIFICULTADES[k],
+      sel = k === G.dificultad,
+      bx = x + 140 + i * 118;
+    ctx.save();
+    rrect(bx, 392, 108, 32, 8);
+    ctx.fillStyle = hex2(D.col, sel ? 0.22 : 0.05);
+    ctx.fill();
+    ctx.strokeStyle = hex2(D.col, sel ? 1 : fDif ? 0.45 : 0.2);
+    ctx.lineWidth = sel ? 2 : 1;
+    ctx.stroke();
+    ctx.restore();
+    txt(D.nombre, bx + 54, 414, 16, sel ? D.col : C.suave);
+  });
+  if (fDif) txt('◀ ▶', x + 520, 414, 18, C.txt, -1);
+  txt(d.desc, x + 32, 446, 15, d.col, -1, 500);
+  tarjeta(x, 490, w, 190, !rap ? C.ama : '#2a2f55', !rap ? 1 : 0.4);
+  txt('TORNEO', x + 32, 536, 28, !rap ? C.ama : C.txt, -1);
   txt(
     '4 rivales cada vez más duros, cada uno en su estadio. Tienes 3 vidas.',
     x + 32,
-    536,
+    566,
     15,
     C.suave,
     -1,
@@ -311,7 +331,7 @@ export function pantallaMenu() {
   txt(
     'Antes de cada combate ves su peonza: elige tus piezas para contrarrestarla.',
     x + 32,
-    558,
+    588,
     15,
     C.suave,
     -1,
@@ -323,12 +343,12 @@ export function pantallaMenu() {
       ? 'Aún no has jugado ningún torneo'
       : `Récord: ${rec.mejor} / 4 rivales   ·   Torneos ganados: ${rec.ganados}`,
     x + 32,
-    610,
+    640,
     15,
     rec.ganados > 0 ? C.ver : C.txt,
     -1,
   );
-  txt('↑ ↓  Modo      ← →  Estadio      ENTER  Jugar      (o toca las tarjetas)', CX, H - 40, 20, C.txt);
+  txt('↑ ↓  Elegir fila      ← →  Cambiar      ENTER  Jugar      (o toca las tarjetas)', CX, H - 40, 20, C.txt);
 }
 export function corazon(cx, cy, sz) {
   ctx.beginPath();
@@ -364,7 +384,8 @@ export function pantallaTorneo() {
     txt(r.nombre, x + 70, y + 42, 26, venc || act ? C.txt : C.suave, -1);
     txt(r.titulo + '  ·  ' + ESTRAT[r.estr], x + 70, y + 68, 15, C.suave, -1, 500);
     txt('Estadio ' + TIPOS[r.est].nombre, x + 70, y + 90, 14, TIPOS[r.est].col, -1);
-    barra(x + w - 170, y + 40, 140, 14, r.dif, mezcla(C.ver, C.rojo, r.dif), 'DIFICULTAD', '');
+    barra(x + w - 170, y + 40, 140, 14, r.nivel, mezcla(C.ver, C.rojo, r.nivel), 'DIFICULTAD', '');
+    txt('IA ' + DIFICULTADES[r.dificultad].nombre, x + w - 30, y + 68, 12, DIFICULTADES[r.dificultad].col, 1);
     if (venc) txt('VENCIDO', x + w - 30, y + 88, 12, C.ver, 1);
   });
   const fx = 620,
