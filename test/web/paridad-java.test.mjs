@@ -2,6 +2,10 @@
  * La versión web replica a mano la física de Java. Este test lee el código Java y comprueba que
  * catálogo, estadios y constantes físicas coinciden: si alguien cambia el equilibrio en un lado
  * y olvida el otro, la CI falla.
+ *
+ * Java está congelado como motor original (ver ROADMAP.md): todo lo nuevo va solo en la web.
+ * Por eso aquí solo se vigila lo que existe en las dos versiones. Cuando la web cambie a propósito
+ * algo de esta lista (por ejemplo, la física del paso 2), se saca del test y se explica en el PR.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
