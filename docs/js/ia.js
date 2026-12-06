@@ -36,6 +36,7 @@ export const ESTRAT = {
  *  - nervio: ganas extra de atacar aunque no convenga (la IA fácil va a por ti).
  *  - calma: fracción del radio hasta la que AGUANTAR no inclina nada (inclinar cuesta giro).
  *  - troneras: si apunta a empujar al rival hacia una tronera.
+ *  - guiado: cuánto corrige su propia velocidad al perseguir (0 = apunta sin más y pasa de largo).
  *  - cuida: cuánto se protege de sus propias troneras (0..1).
  *  - esquiva: si sabe esquivar (si no, la amenaza la deja en AGUANTAR).
  *  - potencia: rango de potencia del lanzamiento.
@@ -53,6 +54,7 @@ export const DIFICULTADES = {
     nervio: 0.3,
     calma: 0.15,
     troneras: false,
+    guiado: 0.3,
     cuida: 0.15,
     esquiva: false,
     potencia: [0.5, 0.8],
@@ -70,6 +72,7 @@ export const DIFICULTADES = {
     nervio: 0.15,
     calma: 0.35,
     troneras: true,
+    guiado: 0.7,
     cuida: 0.6,
     esquiva: true,
     potencia: [0.65, 0.92],
@@ -87,6 +90,7 @@ export const DIFICULTADES = {
     nervio: 0,
     calma: 0.5,
     troneras: true,
+    guiado: 1,
     cuida: 1,
     esquiva: true,
     potencia: [0.88, 1],
@@ -106,6 +110,8 @@ export const PERSONALIDAD = {
 
 /** Distancia y velocidad de acercamiento a partir de las que el rival es una amenaza. */
 const D_AMENAZA = 170,
+  /** Velocidad deseada al atacar (px/s) para el guiado. */
+  V_ATAQUE = 380,
   V_AMENAZA = 140,
   /** Tiempo mínimo en un estado antes de cambiar (histéresis), salvo para esquivar. */
   T_MIN_ESTADO = 0.35,
@@ -313,13 +319,21 @@ export function crearIA({ dificultad = 'NORMAL', estr = 'EQUILIBRADA', azar = Ma
           [dx, dy] = norm(px - yo.x, py - yo.y),
           alineado = dx * ux + dy * uy,
           d = Math.hypot(px - yo.x, py - yo.y);
-        if (alineado > 0.55 || d < contacto + 12) return norm(px + ux * 60 - yo.x, py + uy * 60 - yo.y);
+        if (alineado > 0.55 || d < contacto + 12) return this.ir(yo, px + ux * 60, py + uy * 60, dif.guiado);
         // Punto de ataque detrás del rival; se rodea por fuera de él para no chocar de lado
-        const ax = px - ux * (contacto + 30),
-          ay = py - uy * (contacto + 30);
-        return norm(ax - yo.x, ay - yo.y);
+        return this.ir(yo, px - ux * (contacto + 30), py - uy * (contacto + 30), dif.guiado);
       }
-      return norm(px - yo.x, py - yo.y);
+      return this.ir(yo, px, py, dif.guiado);
+    },
+    /**
+     * Inclinación para llegar a (x, y). Con `guiado` corrige la velocidad que ya lleva (pide la
+     * velocidad deseada menos la actual) en vez de apuntar sin más: a 400 px/s apuntar al rival
+     * hace pasar de largo, porque la órbita la arrastra de lado.
+     */
+    ir(yo, x, y, guiado) {
+      const [dx, dy] = norm(x - yo.x, y - yo.y);
+      if (!guiado) return [dx, dy];
+      return norm(dx * V_ATAQUE - yo.vx * guiado, dy * V_ATAQUE - yo.vy * guiado);
     },
     esquivar(yo, rv) {
       const [dx, dy] = norm(yo.x - rv.x, yo.y - rv.y);
