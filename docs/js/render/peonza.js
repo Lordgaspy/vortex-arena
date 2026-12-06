@@ -3,6 +3,7 @@
  */
 import { HAB, ampT, habilidad, ratio } from '../modelo.js';
 import { circ, ctx, hex2, mezcla, oscuro } from './lienzo.js';
+import { iang } from './interpolacion.js';
 
 export function aura(b, r, t, cB) {
   const h = habilidad(b),
@@ -138,7 +139,7 @@ export function dibujarBey(b, px, py, esc, alpha, t) {
   const est = b.piezas.ANILLO.estilo,
     cu = cuchilla(est, r),
     n = est === 'ATAQUE' ? 3 : est === 'DEFENSA' ? 6 : 4;
-  ctx.rotate(b.ang);
+  ctx.rotate(iang(b));
   for (let k = 2; k >= 1; k--) {
     const a = (0.22 / k) * rt;
     if (a < 0.02) continue;

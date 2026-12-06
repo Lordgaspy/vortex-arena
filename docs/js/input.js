@@ -5,6 +5,7 @@
 import { SND } from './audio.js';
 import { G, pulsar } from './partida.js';
 import { CX, CY, ESC_A, H, W, cv } from './render/lienzo.js';
+import { alternarDebug } from './render/debug.js';
 
 const TECLAS = {
   ArrowUp: 'ARRIBA',
@@ -31,6 +32,11 @@ const aArena = ([lx, ly]) => [(lx - CX) / ESC_A, (ly - CY) / ESC_A];
 export function instalarEntrada() {
   addEventListener('keydown', e => {
     SND.init();
+    if (e.code === 'F3') {
+      e.preventDefault();
+      alternarDebug();
+      return;
+    }
     if (e.code === 'KeyM') {
       SND.alternar();
       return;

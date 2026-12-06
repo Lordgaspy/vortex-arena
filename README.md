@@ -68,7 +68,7 @@ estilo gana siempre.
 | Menú | `↑ ↓` modo · `← →` estadio · `ENTER` jugar |
 | Garaje | `↑ ↓` categoría · `← →` pieza · `ENTER` combatir · `ESC` volver |
 | Lanzamiento | `ESPACIO` o clic: fijar potencia · `← →` ángulo |
-| Combate | `WASD`/flechas o mantener y arrastrar el ratón: mover la peonza · `ESPACIO` habilidad · `R` reiniciar ronda · `ESC` volver (en torneo, rendirse) · `M` silenciar |
+| Combate | `WASD`/flechas o mantener y arrastrar el ratón: mover la peonza · `ESPACIO` habilidad · `R` reiniciar ronda · `ESC` volver (en torneo, rendirse) · `M` silenciar · `F3` FPS/UPS (solo web) |
 | Repetición | `ENTER` saltar |
 
 En la versión web también se puede jugar con el dedo en el móvil.

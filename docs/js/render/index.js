@@ -15,8 +15,14 @@ import {
   pantallaRep,
   pantallaTorneo,
 } from './pantallas.js';
+import { dibujarDebug } from './debug.js';
 
 export function render() {
+  dibujar();
+  dibujarDebug();
+}
+
+function dibujar() {
   fondo();
   if (G.fase === 'MENU') {
     pantallaMenu();
