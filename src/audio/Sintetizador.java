@@ -30,7 +30,7 @@ public final class Sintetizador {
                 tono(0.35, 110, 55, 8, 0.9)));
         banco.put(Partida.Sonido.PARED, sumar(s.ruido(0.06, 70, 0.5), tono(0.08, 900, 700, 45, 0.3)));
         banco.put(Partida.Sonido.EXPULSION, sumar(s.ruido(0.55, 5, 0.35), tono(0.55, 600, 120, 4, 0.5)));
-        banco.put(Partida.Sonido.BURST, sumar(sumar(tono(0.9, 85, 40, 4, 1.0), s.ruido(0.7, 6, 0.6)),
+        banco.put(Partida.Sonido.ESTALLIDO, sumar(sumar(tono(0.9, 85, 40, 4, 1.0), s.ruido(0.7, 6, 0.6)),
                 s.metal(0.8, new double[]{1600, 2400, 3500}, 6, 0.3)));
         banco.put(Partida.Sonido.EMBESTIDA, sumar(sierra(0.32, 180, 950, 6, 0.35), s.ruido(0.25, 12, 0.2)));
         banco.put(Partida.Sonido.ESCUDO, sumar(tono(0.6, 520, 520, 4, 0.35), tono(0.6, 780, 780, 4, 0.25)));

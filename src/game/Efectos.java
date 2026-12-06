@@ -66,7 +66,7 @@ public final class Efectos {
         }
     }
 
-    /** Piezas saliendo despedidas tras un BURST. */
+    /** Piezas saliendo despedidas tras un ESTALLIDO. */
     public void fragmentos(double x, double y, int[] colores) {
         for (int c : colores) {
             for (int k = 0; k < 3; k++) {

@@ -123,7 +123,7 @@ public final class PeonzaRenderer {
 
     public void estela(Graphics2D g0, Peonza b) {
         int n = b.estelaTam();
-        if (n < 2 || b.estado() == Peonza.Estado.BURST) return;
+        if (n < 2 || b.estado() == Peonza.Estado.ESTALLADA) return;
         Graphics2D g = (Graphics2D) g0.create();
         Color c = color(b.pieza(Pieza.Categoria.ANILLO).colorRgb());
         double base = b.estado() == Peonza.Estado.FUERA ? Math.max(0, 1 - b.tiempoFuera()) : 1;

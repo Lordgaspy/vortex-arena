@@ -15,9 +15,9 @@ import java.util.Objects;
  * invariantes se cumplen siempre, haga lo que haga el resto del código:
  * <ul>
  *   <li>0 ≤ rpm ≤ rpmMax</li>
- *   <li>0 ≤ burstIntegrity ≤ 100 y 0 ≤ spiritCharge ≤ 100</li>
- *   <li>con el Escudo activo no se recibe daño de Burst</li>
- *   <li>fuera de juego (parada, fuera o burst) no se recibe daño ni se carga espíritu</li>
+ *   <li>0 ≤ integridad ≤ 100 y 0 ≤ spiritCharge ≤ 100</li>
+ *   <li>con el Escudo activo no se recibe daño a la integridad</li>
+ *   <li>fuera de juego (parada, fuera o estallada) no se recibe daño ni se carga espíritu</li>
  * </ul>
  * Los métodos son diminutos: la JVM los inlinea, así que encapsular no cuesta rendimiento.
  */
@@ -31,12 +31,12 @@ public class Peonza {
     /** Fracción de la pérdida de RPM que se sigue recibiendo con el Escudo activo. */
     public static final double RPM_CON_ESCUDO = 0.4;
 
-    public enum Estado { GIRANDO, PARADA, FUERA, BURST }
+    public enum Estado { GIRANDO, PARADA, FUERA, ESTALLADA }
 
     /** Habilidad activa: la decide el estilo de la Núcleo. */
     public enum Habilidad {
         EMBESTIDA("Embestida", 0.7, "Impulso hacia el rival con x2 de impacto"),
-        ESCUDO("Escudo", 1.6, "1,6 s inmune al daño de Burst y mitad de retroceso"),
+        ESCUDO("Escudo", 1.6, "1,6 s inmune al daño a la integridad y mitad de retroceso"),
         RENACER("Renacer", 0.8, "Recupera un 25% de las RPM iniciales (1 vez por ronda)");
 
         public final String nombre;
@@ -65,7 +65,7 @@ public class Peonza {
     private double x, y, vx, vy;
     private double anguloRotacion;
     private double rpm, rpmMax = 1;
-    private double burstIntegrity = 100;
+    private double integridad = 100;
     private double spiritCharge;
     private double especialTimer;
     private double fasePrecesion;
@@ -116,7 +116,7 @@ public class Peonza {
         this.vy = vy;
         this.rpm = rpmInicial;
         this.rpmMax = Math.max(1, rpmInicial);
-        this.burstIntegrity = 100;
+        this.integridad = 100;
         this.spiritCharge = 0;
         this.especialTimer = 0;
         this.tiempoFuera = 0;
@@ -196,13 +196,13 @@ public class Peonza {
     // =====================================================================================
 
     /** Aplica un golpe. Aquí vive la regla del Escudo: nadie puede saltársela. */
-    public void recibirGolpe(double danoBurst, double perdidaRpm) {
+    public void recibirGolpe(double danoIntegridad, double perdidaRpm) {
         if (!enJuego()) return;
         if (habilidadActiva(Habilidad.ESCUDO)) {
             perderRpm(perdidaRpm * RPM_CON_ESCUDO);
             return;
         }
-        burstIntegrity = Math.max(0, burstIntegrity - Math.max(0, danoBurst));
+        integridad = Math.max(0, integridad - Math.max(0, danoIntegridad));
         perderRpm(perdidaRpm);
     }
 
@@ -228,10 +228,10 @@ public class Peonza {
 
     public void avanzarTemporizadores(double dt) {
         especialTimer = Math.max(0, especialTimer - dt);
-        if (estado == Estado.FUERA || estado == Estado.BURST) tiempoFuera += dt;
+        if (estado == Estado.FUERA || estado == Estado.ESTALLADA) tiempoFuera += dt;
     }
 
-    /** OVER FINISH: sale por una tronera. */
+    /** EXPULSIÓN: sale por una tronera. */
     public void expulsar() {
         if (estado != Estado.GIRANDO) return;
         estado = Estado.FUERA;
@@ -239,13 +239,13 @@ public class Peonza {
     }
 
     /**
-     * Aplica las transiciones de fin (BURST si la integridad llegó a 0, PARADA si no quedan RPM).
+     * Aplica las transiciones de fin (ESTALLADA si la integridad llegó a 0, PARADA si no quedan RPM).
      * @return el estado resultante
      */
     public Estado evaluarEstado() {
         if (estado == Estado.GIRANDO) {
-            if (burstIntegrity <= 0) {
-                estado = Estado.BURST;
+            if (integridad <= 0) {
+                estado = Estado.ESTALLADA;
                 tiempoFuera = 0;
             } else if (rpm <= 0) {
                 estado = Estado.PARADA;
@@ -263,14 +263,14 @@ public class Peonza {
      * sin exponer los campos ni romper las invariantes.
      */
     public record Instantanea(double x, double y, double anguloRotacion, double rpm, double rpmMax,
-                              double burstIntegrity, double spiritCharge, double especialTimer,
+                              double integridad, double spiritCharge, double especialTimer,
                               double fasePrecesion, double tiempoFuera, Estado estado, boolean renacerUsado) {
 
         /** Interpolación lineal entre dos fotos (t en 0..1); lo discreto se toma de la más cercana. */
         public static Instantanea interpolar(Instantanea a, Instantanea b, double t) {
             Instantanea discreta = t < 0.5 ? a : b;
             return new Instantanea(lerp(a.x, b.x, t), lerp(a.y, b.y, t), lerp(a.anguloRotacion, b.anguloRotacion, t),
-                    lerp(a.rpm, b.rpm, t), b.rpmMax, lerp(a.burstIntegrity, b.burstIntegrity, t),
+                    lerp(a.rpm, b.rpm, t), b.rpmMax, lerp(a.integridad, b.integridad, t),
                     lerp(a.spiritCharge, b.spiritCharge, t), lerp(a.especialTimer, b.especialTimer, t),
                     lerp(a.fasePrecesion, b.fasePrecesion, t), lerp(a.tiempoFuera, b.tiempoFuera, t),
                     discreta.estado, discreta.renacerUsado);
@@ -282,7 +282,7 @@ public class Peonza {
     }
 
     public Instantanea instantanea() {
-        return new Instantanea(x, y, anguloRotacion, rpm, rpmMax, burstIntegrity, spiritCharge,
+        return new Instantanea(x, y, anguloRotacion, rpm, rpmMax, integridad, spiritCharge,
                 especialTimer, fasePrecesion, tiempoFuera, estado, renacerUsado);
     }
 
@@ -295,7 +295,7 @@ public class Peonza {
         anguloRotacion = f.anguloRotacion();
         rpmMax = Math.max(1, f.rpmMax());
         rpm = clamp(f.rpm(), 0, rpmMax);
-        burstIntegrity = clamp(f.burstIntegrity(), 0, 100);
+        integridad = clamp(f.integridad(), 0, 100);
         spiritCharge = clamp(f.spiritCharge(), 0, 100);
         especialTimer = Math.max(0, f.especialTimer());
         fasePrecesion = f.fasePrecesion();
@@ -404,7 +404,7 @@ public class Peonza {
     public double anguloRotacion() { return anguloRotacion; }
     public double rpm() { return rpm; }
     public double rpmMax() { return rpmMax; }
-    public double burstIntegrity() { return burstIntegrity; }
+    public double integridad() { return integridad; }
     public double spiritCharge() { return spiritCharge; }
     public double especialTimer() { return especialTimer; }
     public double fasePrecesion() { return fasePrecesion; }

@@ -49,7 +49,7 @@ class MementoTest {
                 Peonza.Estado.GIRANDO, false);
         b.restaurar(mala);
         assertEquals(0.0, b.rpm(), 0);
-        assertEquals(100.0, b.burstIntegrity(), 0);
+        assertEquals(100.0, b.integridad(), 0);
         assertEquals(0.0, b.spiritCharge(), 0);
     }
 }

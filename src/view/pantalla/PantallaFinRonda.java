@@ -11,7 +11,7 @@ import static view.Dibujo.*;
 import static view.Lienzo.*;
 import static view.Paleta.*;
 
-/** Banner del finish (Spin / Over / Burst) con los puntos ganados. */
+/** Banner del desenlace (desgaste / expulsión / estallido) con los puntos ganados. */
 public final class PantallaFinRonda implements Renderer {
     private final Partida partida;
 
@@ -21,7 +21,7 @@ public final class PantallaFinRonda implements Renderer {
 
     @Override
     public void dibujar(Graphics2D g) {
-        Partida.Finish f = partida.ultimoFinish();
+        Partida.Desenlace f = partida.ultimoDesenlace();
         if (f == null) return;
         double t = partida.tiempoFase();
         float alpha = (float) Math.min(1, t / 0.35);
@@ -31,9 +31,9 @@ public final class PantallaFinRonda implements Renderer {
         g2.fillRect(0, (int) (CY - 110), ANCHO, 220);
 
         Color c = switch (f) {
-            case BURST -> MAGENTA;
-            case OVER -> NARANJA;
-            case SPIN -> CIAN;
+            case ESTALLIDO -> MAGENTA;
+            case EXPULSION -> NARANJA;
+            case DESGASTE -> CIAN;
             case EMPATE -> TEXTO_SUAVE;
         };
         double esc = 1 + Math.max(0, 0.3 - t) * 1.5;

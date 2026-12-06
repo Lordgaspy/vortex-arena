@@ -11,7 +11,7 @@ import static view.Dibujo.*;
 import static view.Lienzo.*;
 import static view.Paleta.*;
 
-/** Marcador central y paneles de RPM / Burst / Espíritu de cada peonza. */
+/** Marcador central y paneles de RPM / Integridad / Espíritu de cada peonza. */
 public final class HudRenderer implements Renderer {
     private final Partida partida;
 
@@ -60,12 +60,12 @@ public final class HudRenderer implements Renderer {
                     : b.tambaleando() ? "¡TAMBALEO!" : String.format("%,d rpm", Math.round(b.rpm()));
             case PARADA -> "PARADA";
             case FUERA -> "FUERA";
-            case BURST -> "BURST";
+            case ESTALLADA -> "ESTALLADA";
         };
         Color cRpm = b.tambaleando() ? AMARILLO : CIAN;
         barra(g, bx, y + 38, bw, 14, b.ratioRpm(), cRpm, "RPM", estado);
-        double burst = b.burstIntegrity() / 100.0;
-        barra(g, bx, y + 66, bw, 14, burst, mezclar(ROJO, VERDE, burst), "BURST", Math.round(b.burstIntegrity()) + "%");
+        double integ = b.integridad() / 100.0;
+        barra(g, bx, y + 66, bw, 14, integ, mezclar(ROJO, VERDE, integ), "INTEGRIDAD", Math.round(b.integridad()) + "%");
         Peonza.Habilidad hab = b.habilidad();
         boolean lleno = b.habilidadDisponible();
         double parpadeo = lleno ? 0.5 + 0.5 * Math.sin(partida.tiempoGlobal() * 10) : 0;

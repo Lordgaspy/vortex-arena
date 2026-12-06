@@ -38,15 +38,15 @@ cada versión, los fallos que encontré y cómo los resolví.
 | ![Combate](docs/img/05-combate.png) | ![Habilidad](docs/img/06-habilidad.png) |
 | **Combate**: guías tu peonza mientras pierde giro | **Habilidades**: cada núcleo tiene la suya (aquí, el Escudo) |
 | ![Repetición](docs/img/07-repeticion.png) | ![Victoria](docs/img/08-victoria.png) |
-| **Repetición** a cámara lenta tras un Burst u Over | **Victoria**: y a por el siguiente rival |
+| **Repetición** a cámara lenta tras un estallido o una expulsión | **Victoria**: y a por el siguiente rival |
 
 **Objetivo:** el primero en llegar a 3 puntos gana la partida.
 
 | Final | Cómo se consigue | Puntos |
 |---|---|---|
-| **Spin Finish** | La peonza rival se queda sin giro | 1 |
-| **Over Finish** | La sacas por una de las 3 troneras del borde | 1 |
-| **Burst Finish** | Su integridad llega a 0 tras los choques y salta en pedazos | 2 |
+| **Desgaste** | La peonza rival se queda sin giro | 1 |
+| **Expulsión** | La sacas por una de las 3 troneras del borde | 1 |
+| **Estallido** | Su integridad llega a 0 tras los choques y salta en pedazos | 2 |
 
 **Piezas.** Cada peonza se monta con un *Núcleo*, un *Anillo de Ataque*, un *Disco de Peso* y una
 *Punta*, en tres estilos: **ataque**, **defensa** y **resistencia**. Las puntas planas orbitan rápido por
@@ -55,7 +55,7 @@ estilo gana siempre.
 
 **Habilidades** (al llenar la barra de espíritu chocando):
 - **Embestida** (núcleo Dragón): impulso hacia el rival con el doble de impacto.
-- **Escudo** (Tortuga): 1,6 s sin daño de Burst y con la mitad de retroceso.
+- **Escudo** (Tortuga): 1,6 s sin daño a la integridad y con la mitad de retroceso.
 - **Renacer** (Fénix): recupera el 25 % del giro, una vez por ronda.
 
 **Estadios:** **Clásico** (equilibrado), **Plano** (poca pendiente y troneras anchas: más Over Finish) y
