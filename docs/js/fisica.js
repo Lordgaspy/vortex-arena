@@ -1,7 +1,10 @@
 /**
  * Física: integración del movimiento, colisiones, contención en el estadio y transiciones de estado.
- * Mismas constantes y fórmulas que physics/MotorFisico.java (paso fijo de 1/60 s).
+ * Parte del motor de physics/MotorFisico.java (paso fijo de 1/60 s); desde el paso 2 (Issue #3) la
+ * web añade inercia, arrastre de la punta, restitución según la velocidad del golpe, transferencia
+ * según masa y velocidad relativa y borde cóncavo. Todos los parámetros están en parametros.js.
  */
+import { F, MASA_REF, RADIO_REF } from './parametros.js';
 import {
   EST,
   HAB,
@@ -14,42 +17,7 @@ import {
   ratio,
 } from './modelo.js';
 
-export const F = {
-  MB: 300,
-  MA: 220,
-  CESION: 0.6,
-  CCTRL: 50,
-  EMPUJE: 0.55,
-  VBASE: 100,
-  VAGI: 220,
-  TRAC: 1.6,
-  AMB: 0.25,
-  AMP: 1.4,
-  TAMBF: 220,
-  VVIS: Math.PI * 14,
-  DEC: 0.05,
-  DECF: 25,
-  MULT_T: 2.4,
-  REST: 0.75,
-  CLASH: 11500,
-  TANG: 0.35,
-  ESC: 1000,
-  DANO: 0.74,
-  PRPM: 22,
-  CD: 0.09,
-  UCRIT: 14,
-  PCRIT: 0.18,
-  MCRIT: 1.8,
-  CARGA: 1.9,
-  REBOTE: 0.55,
-  PRPM_PARED: 0.5,
-  IMP_ESP: 620,
-  COSTE_ESP: 0.06,
-  COSTE_ESCUDO: 0.03,
-  RENACER: 0.25,
-  RETRO_ESCUDO: 0.5,
-  RPM_ESCUDO: 0.4,
-};
+export { F };
 export const gauss = () => {
   let u = 0,
     v = 0;
@@ -58,6 +26,21 @@ export const gauss = () => {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 };
 export let cooldown = 0;
+/** Inercia relativa (masa · radio²) frente a una peonza media: con más inercia cuesta más frenar el giro. */
+export const inercia = b => ((b.masa * b.radio * b.radio) / (MASA_REF * RADIO_REF * RADIO_REF)) ** F.EXP_INERCIA;
+/**
+ * Pendiente extra del borde cóncavo: a partir de F.LABIO · radio el suelo sube cada vez más rápido
+ * (cuadrático) hasta la pared, salvo delante de las troneras, que son rampas de salida.
+ * Devuelve la aceleración extra hacia el centro (px/s²) para una peonza a distancia r del centro.
+ */
+export function labio(r, ang) {
+  const r0 = EST.radio * F.LABIO;
+  if (r <= r0 || enSalida(ang)) return 0;
+  const u = Math.min(1, (r - r0) / (EST.radio - r0));
+  return F.LABIO_K * EST.k * EST.radio * u * u;
+}
+/** Restitución que baja con la velocidad del golpe: de e0 (golpe suave) a eMin (golpe muy rápido). */
+export const restitucion = (v, e0, eMin, vMedia) => eMin + (e0 - eMin) / (1 + Math.abs(v) / vMedia);
 export function pasoFisica(dt, a, ia, b, ib) {
   const ev = [];
   cooldown = Math.max(0, cooldown - dt);
@@ -81,11 +64,12 @@ export function mover(b, [ix, iy], dt) {
     if (r > 1e-3) {
       const ux = b.x / r,
         uy = b.y / r,
+        lb = labio(r, Math.atan2(b.y, b.x)),
         tx = -uy,
         ty = ux,
         emp = k * r * F.EMPUJE * b.agi * rt;
-      ax += ux * emp;
-      ay += uy * emp;
+      ax += ux * (emp - lb);
+      ay += uy * (emp - lb);
       const vt = b.vx * tx + b.vy * ty,
         obj = (F.VBASE + F.VAGI * b.agi) * Math.sqrt(rt),
         tr = (obj - vt) * F.TRAC * b.agi * (1 - F.CESION * ctl);
@@ -107,16 +91,21 @@ export function mover(b, [ix, iy], dt) {
     b.vy *= f;
     b.x += b.vx * dt;
     b.y += b.vy * dt;
-    let perd = b.rpm * b.fric * F.DEC + F.DECF;
+    // Rozamiento de la punta (viscoso + seco) frenado por la inercia, y arrastre al desplazarse:
+    // una punta agresiva que corre mucho quema giro.
+    let perd = (b.rpm * b.fric * F.DEC + F.DECF) / inercia(b);
+    perd += F.ARRASTRE * Math.hypot(b.vx, b.vy) * b.piezas.PUNTA.fric;
     if (amp > 0) perd *= F.MULT_T;
     perd += F.CCTRL * ctl;
-    b.rpm -= perd * dt;
+    b.rpm = Math.max(0, b.rpm - perd * dt);
     b.ang += rt * F.VVIS * dt;
     b.prec += dt * (5 + 9 * amp);
   } else if (b.estado === 'PARADA') {
-    b.vx += -EST.k * 0.35 * b.x * dt;
-    b.vy += -EST.k * 0.35 * b.y * dt;
-    const f = Math.exp(-3.5 * dt);
+    const r = Math.hypot(b.x, b.y),
+      lb = r > 1e-3 ? labio(r, Math.atan2(b.y, b.x)) / r : 0;
+    b.vx += -(EST.k * F.K_PARADA + lb) * b.x * dt;
+    b.vy += -(EST.k * F.K_PARADA + lb) * b.y * dt;
+    const f = Math.exp(-F.AMORT_PARADA * dt);
     b.vx *= f;
     b.vy *= f;
     b.x += b.vx * dt;
@@ -124,7 +113,7 @@ export function mover(b, [ix, iy], dt) {
   } else if (b.estado === 'FUERA') {
     b.x += b.vx * dt;
     b.y += b.vy * dt;
-    const f = Math.exp(-0.6 * dt);
+    const f = Math.exp(-F.AMORT_FUERA * dt);
     b.vx *= f;
     b.vy *= f;
     b.tFuera += dt;
@@ -141,12 +130,14 @@ export const fuerzaGiro = b => (b.estado === 'GIRANDO' ? ratio(b) * (0.3 + b.pie
 export function dano(v, at, int, m) {
   if (v.estado !== 'GIRANDO') return;
   const f = ((int * at.impacto) / v.defensa) * m;
+  // La pérdida de giro de un golpe se reparte en la inercia: a una peonza pesada le cuesta más frenarla.
+  const rpm = (f * F.PRPM) / inercia(v);
   if (habActiva(v, 'ESCUDO')) {
-    v.rpm -= f * F.PRPM * F.RPM_ESCUDO;
+    v.rpm = Math.max(0, v.rpm - rpm * F.RPM_ESCUDO);
     return;
   }
-  v.integridad -= f * F.DANO;
-  v.rpm -= f * F.PRPM;
+  v.integridad = Math.max(0, v.integridad - f * F.DANO);
+  v.rpm = Math.max(0, v.rpm - rpm);
 }
 export function colisionar(a, b, ev) {
   if (!colisionable(a) || !colisionable(b) || (a.estado === 'PARADA' && b.estado === 'PARADA')) return;
@@ -180,8 +171,14 @@ export function colisionar(a, b, ev) {
     }
     return;
   }
-  const jn = vrel < 0 ? (-(1 + F.REST) * vrel) / (ima + imb) : 0,
-    clash = F.CLASH * (fuerzaGiro(a) + fuerzaGiro(b)),
+  // Impulso normal clásico con masa reducida mu = 1/(1/ma + 1/mb) y restitución según la velocidad.
+  // El clash (roce de los bordes girando) también escala con mu y con la velocidad de acercamiento:
+  // un roce lento entre peonzas ligeras apenas las separa; un choque frontal entre pesadas, mucho.
+  const mu = 1 / (ima + imb),
+    acerc = Math.max(0, -vrel),
+    jn = acerc * (1 + restitucion(acerc, F.REST, F.REST_MIN, F.V_REST)) * mu,
+    fv = F.CLASH_MIN + (1 - F.CLASH_MIN) * Math.min(1, acerc / F.V_CLASH),
+    clash = F.CLASH * (fuerzaGiro(a) + fuerzaGiro(b)) * (mu / F.MU_REF) * fv,
     jb = jn + clash;
   const jB = jb * (habActiva(a, 'EMBESTIDA') ? 2 : 1) * (habActiva(b, 'ESCUDO') ? F.RETRO_ESCUDO : 1),
     jA = jb * (habActiva(b, 'EMBESTIDA') ? 2 : 1) * (habActiva(a, 'ESCUDO') ? F.RETRO_ESCUDO : 1);
@@ -217,17 +214,18 @@ export function contener(b, ev) {
   if (b.estado === 'GIRANDO' && enSalida(Math.atan2(b.y, b.x)) && vr > EST.velExp) {
     b.estado = 'FUERA';
     b.tFuera = 0;
-    b.vx += ux * 80;
-    b.vy += uy * 80;
+    b.vx += ux * F.EMPUJE_SALIDA;
+    b.vy += uy * F.EMPUJE_SALIDA;
     ev.push({ t: 'EXPULSION', x: b.x + ux * b.radio, y: b.y + uy * b.radio, nx: ux, ny: uy, int: vr / 50 });
     return;
   }
   b.x = ux * lim;
   b.y = uy * lim;
   if (vr > 0) {
-    b.vx -= (1 + F.REBOTE) * vr * ux;
-    b.vy -= (1 + F.REBOTE) * vr * uy;
-    if (b.estado === 'GIRANDO') b.rpm -= vr * F.PRPM_PARED;
+    const e = restitucion(vr, F.REBOTE, F.REBOTE_MIN, F.V_REBOTE);
+    b.vx -= (1 + e) * vr * ux;
+    b.vy -= (1 + e) * vr * uy;
+    if (b.estado === 'GIRANDO') b.rpm = Math.max(0, b.rpm - (vr * F.PRPM_PARED) / inercia(b));
     if (vr > 60)
       ev.push({ t: 'PARED', x: b.x + ux * b.radio, y: b.y + uy * b.radio, nx: ux, ny: uy, int: vr / 100 });
   }

@@ -11,7 +11,7 @@ criterios de "terminado".
 | 0 | Nombres propios (Desgaste / Expulsión / Estallido), web en módulos ES y tests JS en la CI | ✅ Hecho (PR #1) | — |
 | 1 | Game loop con fixed timestep, interpolación y overlay F3 | ⏳ Siguiente | #2 |
 | 1b | Controles táctiles para móvil: joystick virtual y botones solo en pantallas táctiles (prioridad alta) | Pendiente | #11 |
-| 2 | Física de Desgaste / Integridad más creíble, parámetros en un único catálogo | Pendiente | #3 |
+| 2 | Física de Desgaste / Integridad más creíble, parámetros en un único catálogo | En PR | #3 |
 | 3 | Tipos de peonza con stats y pantalla de selección | Pendiente | #4 |
 | 4 | IA con máquina de estados, 3 dificultades, IA contra IA con semilla | Pendiente | #5 |
 | 5 | Multijugador online: salas privadas con enlace (PeerJS / WebRTC) | 🔍 En revisión (PR #20) | #6 |
