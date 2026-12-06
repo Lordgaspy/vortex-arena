@@ -48,8 +48,12 @@ function envolver(dc) {
   };
 }
 
-/** Crea el transporte. `opciones` se pasan a new Peer() (por ejemplo `config.iceServers`). */
-export function crearTransportePeerJS(opciones = {}) {
+/**
+ * Crea el transporte. `opciones` se pasan a new Peer() (por ejemplo `config.iceServers`).
+ * Por defecto toma `globalThis.VORTEX_PEERJS` si existe: así las pruebas con Playwright apuntan a
+ * un servidor de señalización local sin tocar el código (ver docs/MULTIJUGADOR.md).
+ */
+export function crearTransportePeerJS(opciones = globalThis.VORTEX_PEERJS ?? {}) {
   let peer = null;
   const cbs = { entrante: () => {}, error: () => {} };
 
