@@ -446,6 +446,9 @@ export function efEsp(b) {
   }
   SND.play(h);
 }
+/** Peonzas que el render puede dibujar ahora mismo (para interpolar su movimiento entre pasos). */
+export const peonzasVisibles = () => [G.j, G.r, G.preview, G.prevRival].filter(Boolean);
+
 export function update(dt) {
   G.tg += dt;
   G.tf += dt;
