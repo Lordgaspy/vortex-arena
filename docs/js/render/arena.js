@@ -5,6 +5,7 @@ import { EST, enJuego } from '../modelo.js';
 import { FX, G } from '../partida.js';
 import { C, CX, CY, ESC_A, circ, ctx, hex2, txt } from './lienzo.js';
 import { dibujarBey } from './peonza.js';
+import { ix, iy } from './interpolacion.js';
 
 export let cacheEst = null,
   cacheDe = null; // EST con el que se pintó la caché
@@ -151,7 +152,7 @@ export function indicador(j) {
     ctx.strokeStyle = hex2(C.cian, 0.28);
     ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(CX + j.x, CY + j.y);
+    ctx.moveTo(CX + ix(j), CY + iy(j));
     ctx.lineTo(ox, oy);
     ctx.stroke();
     ctx.setLineDash([]);
@@ -176,8 +177,8 @@ export function indicador(j) {
     const a = Math.atan2(G.ctl[1], G.ctl[0]),
       r0 = j.radio + 8,
       r1 = r0 + 14 + 22 * m,
-      x = CX + j.x,
-      y = CY + j.y;
+      x = CX + ix(j),
+      y = CY + iy(j);
     ctx.strokeStyle = ctx.fillStyle = hex2(C.cian, (90 + 140 * m) / 255);
     ctx.lineWidth = 3;
     ctx.lineCap = 'round';
@@ -211,13 +212,13 @@ export function arena() {
       if (b.estado === 'ESTALLADA') continue;
       if (b.estado === 'FUERA') {
         const a = Math.max(0, 1 - b.tFuera / 1.1);
-        if (a > 0) dibujarBey(b, CX + b.x, CY + b.y, 1 + b.tFuera * 0.5, a, G.tg);
-      } else dibujarBey(b, CX + b.x, CY + b.y, 1, 1, G.tg);
+        if (a > 0) dibujarBey(b, CX + ix(b), CY + iy(b), 1 + b.tFuera * 0.5, a, G.tg);
+      } else dibujarBey(b, CX + ix(b), CY + iy(b), 1, 1, G.tg);
     }
     indicador(j);
     if (j.estado !== 'ESTALLADA' && !(j.estado === 'FUERA' && j.tFuera > 1)) {
-      const x = CX + j.x,
-        y = CY + j.y - j.radio - 16;
+      const x = CX + ix(j),
+        y = CY + iy(j) - j.radio - 16;
       ctx.fillStyle = C.cian;
       ctx.beginPath();
       ctx.moveTo(x - 7, y - 8);

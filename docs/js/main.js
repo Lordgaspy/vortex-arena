@@ -1,31 +1,49 @@
 /**
- * Punto de entrada: instala la entrada y arranca el bucle de paso fijo (update) + dibujo (render).
+ * Punto de entrada: instala la entrada y arranca el bucle de juego.
+ * La lógica avanza a paso fijo (PasoFijo: 60 UPS, el mismo paso que app/Main.java) y el render va al ritmo
+ * de requestAnimationFrame, interpolando las peonzas entre pasos para que en 120/144 Hz se vea fluido.
  */
 import { instalarEntrada } from './input.js';
-import { update } from './partida.js';
+import { PasoFijo, DT } from './pasoFijo.js';
+import { peonzasVisibles, update } from './partida.js';
+import { capturar, fijarAlpha } from './render/interpolacion.js';
+import { debug } from './render/debug.js';
 import { cv } from './render/lienzo.js';
 import { render } from './render/index.js';
 
 instalarEntrada();
 
-// Paso fijo 1/60 s, igual que el game loop de Java
-const DT = 1 / 60;
-let prev = performance.now(),
-  acc = 0;
+const paso = new PasoFijo();
+let prev = performance.now();
+let inicioSegundo = prev,
+  frames = 0,
+  updates = 0;
+
 function frame(now) {
-  acc += Math.min(0.25, (now - prev) / 1000);
+  const pasos = paso.avanzar((now - prev) / 1000);
   prev = now;
-  while (acc >= DT) {
+  for (let i = 0; i < pasos; i++) {
+    capturar(peonzasVisibles());
     update(DT);
-    acc -= DT;
   }
+  fijarAlpha(paso.alpha);
   render();
+
+  frames++;
+  updates += pasos;
+  if (now - inicioSegundo >= 1000) {
+    debug.fps = frames;
+    debug.ups = updates;
+    frames = updates = 0;
+    inicioSegundo = now;
+  }
   requestAnimationFrame(frame);
 }
+
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
   cv.focus();
   requestAnimationFrame(t => {
-    prev = t;
+    prev = inicioSegundo = t;
     frame(t);
   });
 });
