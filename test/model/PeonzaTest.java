@@ -44,10 +44,10 @@ class PeonzaTest {
     }
 
     @Test
-    @DisplayName("La integridad de Burst queda entre 0 y 100")
+    @DisplayName("La integridad queda entre 0 y 100")
     void integridadAcotada() {
         b.recibirGolpe(1e9, 0);
-        assertEquals(0.0, b.burstIntegrity(), 0);
+        assertEquals(0.0, b.integridad(), 0);
     }
 
     @Test
@@ -58,14 +58,14 @@ class PeonzaTest {
     }
 
     @Test
-    @DisplayName("Con el escudo activo no hay daño de Burst y se pierde menos RPM")
+    @DisplayName("Con el escudo activo no hay daño a la integridad y se pierde menos RPM")
     void escudoProtege() {
         Peonza t = crear(1);                       // Tortuga → Escudo
         t.lanzar(0, 0, 0, 0, 5000);
         t.cargarEspiritu(100);
         assertTrue(t.consumirHabilidad());
         t.recibirGolpe(50, 1000);
-        assertEquals(100.0, t.burstIntegrity(), 0);
+        assertEquals(100.0, t.integridad(), 0);
         assertEquals(5000 - 1000 * Peonza.RPM_CON_ESCUDO, t.rpm(), 1e-9);
     }
 
@@ -82,7 +82,7 @@ class PeonzaTest {
     @DisplayName("Una peonza fuera de juego no recibe daño")
     void fueraDeJuegoInmune() {
         b.recibirGolpe(1e9, 0);
-        assertEquals(Peonza.Estado.BURST, b.evaluarEstado());
+        assertEquals(Peonza.Estado.ESTALLADA, b.evaluarEstado());
         b.recibirGolpe(10, 10);
         b.cargarEspiritu(100);
         assertEquals(0.0, b.spiritCharge(), 0);

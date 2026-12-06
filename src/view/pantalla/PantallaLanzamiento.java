@@ -79,7 +79,7 @@ public final class PantallaLanzamiento implements Renderer {
         // Panel de ángulo / instrucciones
         double a = partida.anguloLanzamiento();
         String tipo = Math.abs(a) < 0.15 ? "Recto al centro"
-                : a < 0 ? "Inclinado · a favor del giro (flower)" : "Inclinado · contra el giro";
+                : a < 0 ? "Inclinado · a favor del giro" : "Inclinado · contra el giro";
         double ix = ANCHO - 370, iy = 560;
         tarjeta(g, ix, iy, 340, 150, AMARILLO, 0.45);
         texto(g, "LANZAMIENTO", ix + 20, iy + 30, F_PEQ_B, AMARILLO, -1);

@@ -38,15 +38,15 @@ cada versión, los fallos que encontré y cómo los resolví.
 | ![Combate](docs/img/05-combate.png) | ![Habilidad](docs/img/06-habilidad.png) |
 | **Combate**: guías tu peonza mientras pierde giro | **Habilidades**: cada núcleo tiene la suya (aquí, el Escudo) |
 | ![Repetición](docs/img/07-repeticion.png) | ![Victoria](docs/img/08-victoria.png) |
-| **Repetición** a cámara lenta tras un Burst u Over | **Victoria**: y a por el siguiente rival |
+| **Repetición** a cámara lenta tras un estallido o una expulsión | **Victoria**: y a por el siguiente rival |
 
 **Objetivo:** el primero en llegar a 3 puntos gana la partida.
 
 | Final | Cómo se consigue | Puntos |
 |---|---|---|
-| **Spin Finish** | La peonza rival se queda sin giro | 1 |
-| **Over Finish** | La sacas por una de las 3 troneras del borde | 1 |
-| **Burst Finish** | Su integridad llega a 0 tras los choques y salta en pedazos | 2 |
+| **Desgaste** | La peonza rival se queda sin giro | 1 |
+| **Expulsión** | La sacas por una de las 3 troneras del borde | 1 |
+| **Estallido** | Su integridad llega a 0 tras los choques y salta en pedazos | 2 |
 
 **Piezas.** Cada peonza se monta con un *Núcleo*, un *Anillo de Ataque*, un *Disco de Peso* y una
 *Punta*, en tres estilos: **ataque**, **defensa** y **resistencia**. Las puntas planas orbitan rápido por
@@ -55,7 +55,7 @@ estilo gana siempre.
 
 **Habilidades** (al llenar la barra de espíritu chocando):
 - **Embestida** (núcleo Dragón): impulso hacia el rival con el doble de impacto.
-- **Escudo** (Tortuga): 1,6 s sin daño de Burst y con la mitad de retroceso.
+- **Escudo** (Tortuga): 1,6 s sin daño a la integridad y con la mitad de retroceso.
 - **Renacer** (Fénix): recupera el 25 % del giro, una vez por ronda.
 
 **Estadios:** **Clásico** (equilibrado), **Plano** (poca pendiente y troneras anchas: más Over Finish) y
@@ -82,6 +82,8 @@ git clone https://github.com/Lordgaspy/vortex-arena.git
 cd vortex-arena
 ./run.sh          # compila y abre el juego
 ./test.sh         # compila y pasa los 61 tests (descarga JUnit 5 la primera vez)
+node --test test/web/*.test.mjs   # tests de la versión web (Node 22, sin instalar nada)
+python3 -m http.server -d docs    # versión web en local: http://localhost:8000 (los módulos ES no cargan con file://)
 ```
 
 Sin scripts: `javac -d bin $(find src -name '*.java') && java -cp bin app.Main`
@@ -94,8 +96,10 @@ Sin scripts: `javac -d bin $(find src -name '*.java') && java -cp bin app.Main`
 - **JUnit 5** solo para los tests.
 - **GitHub Actions**: en cada *push* compila con `-Xlint:all -Werror`, pasa los tests y ejecuta el
   simulador de equilibrio en los tres estadios.
-- La [demo web](docs/index.html) es una versión en JavaScript (Canvas + Web Audio) con la misma física,
-  IA y equilibrio, para poder probarlo sin instalar nada.
+- La [versión web](docs/index.html) es una versión en JavaScript (Canvas + Web Audio) con la misma física,
+  IA y equilibrio, para poder probarlo sin instalar nada. Está dividida en **módulos ES** (`docs/js/`), sin
+  *bundler* ni dependencias, y tiene sus propios tests con `node --test` (`test/web/`), incluido uno que
+  **lee el código Java y comprueba que catálogo, estadios y constantes físicas coinciden** con la web.
 
 ### Arquitectura
 
@@ -110,7 +114,9 @@ src/
 └── view/       ArenaPanel (coordinador) + render/ y pantalla/ (una clase por cosa que se dibuja)
 test/           61 tests JUnit 5: física, modelo, IA, torneo y reglas de la partida
 tools/          SimulacionIA (combates IA contra IA para equilibrar) y ExportarSonidos (WAV)
-docs/           demo web jugable, capturas e historia del proyecto
+test/web/       tests de la versión web (node --test): física, IA, partida y paridad con Java
+docs/           versión web jugable (index.html + js/), capturas e historia del proyecto
+docs/js/        modelo, fisica, ia, partida, audio, efectos, input, main y render/ (módulos ES)
 ```
 
 Las dependencias van en un solo sentido: `view → game → physics / ai → model`. La lógica del juego no

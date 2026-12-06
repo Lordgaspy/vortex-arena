@@ -1,10 +1,10 @@
 package game;
 
 import game.Partida.Accion;
-import game.Partida.Finish;
+import game.Partida.Desenlace;
 import model.Peonza;
 
-/** Combate: control del jugador, IA, habilidades y detección del finish. */
+/** Combate: control del jugador, IA, habilidades y detección del desenlace. */
 final class FaseCombate implements EstadoFase {
 
     private static final double[] SIN_CONTROL = {0, 0};
@@ -69,16 +69,16 @@ final class FaseCombate implements EstadoFase {
         boolean caeJugador = !jugador.enJuego();
         boolean caeRival = !rival.enJuego();
         if (!caeJugador && !caeRival) return;
-        if (caeJugador && caeRival) p.terminarRonda(Finish.EMPATE, null);
-        else if (caeRival) p.terminarRonda(finishDe(rival), true);
-        else p.terminarRonda(finishDe(jugador), false);
+        if (caeJugador && caeRival) p.terminarRonda(Desenlace.EMPATE, null);
+        else if (caeRival) p.terminarRonda(desenlaceDe(rival), true);
+        else p.terminarRonda(desenlaceDe(jugador), false);
     }
 
-    private static Finish finishDe(Peonza perdedor) {
+    private static Desenlace desenlaceDe(Peonza perdedor) {
         return switch (perdedor.estado()) {
-            case BURST -> Finish.BURST;
-            case FUERA -> Finish.OVER;
-            default -> Finish.SPIN;
+            case ESTALLADA -> Desenlace.ESTALLIDO;
+            case FUERA -> Desenlace.EXPULSION;
+            default -> Desenlace.DESGASTE;
         };
     }
 }

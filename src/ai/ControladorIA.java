@@ -80,7 +80,7 @@ public final class ControladorIA {
     public double[] decidirLanzamiento() {
         double potencia = Math.min(1, (0.55 + rng.nextDouble() * 0.4) * (0.85 + 0.25 * dificultad));
         double angulo = switch (estrategia) {
-            case ATAQUE -> -(0.5 + rng.nextDouble() * 0.4);         // inclinado a favor del giro: flower
+            case ATAQUE -> -(0.5 + rng.nextDouble() * 0.4);         // inclinado a favor del giro
             case RESISTENCIA, DEFENSA -> (rng.nextDouble() - 0.5) * 0.3; // casi recto al centro
             case EQUILIBRADA -> (rng.nextDouble() * 2 - 1) * 0.7;
         };
@@ -171,7 +171,7 @@ public final class ControladorIA {
         boolean oportunidad = switch (yo.habilidad()) {
             case EMBESTIDA -> d < 260 && (estrategia == Estrategia.ATAQUE
                     || rival.tambaleando()
-                    || rival.burstIntegrity() < 35
+                    || rival.integridad() < 35
                     || rng.nextDouble() < 0.03);
             case ESCUDO -> {
                 // Se acerca rápido, viene con Embestida o tengo poca integridad
@@ -179,7 +179,7 @@ public final class ControladorIA {
                 double acercamiento = -((rival.vx() - yo.vx()) * dx + (rival.vy() - yo.vy()) * dy) / dd;
                 yield d < 150 && (acercamiento > 160
                         || rival.habilidadActiva(Peonza.Habilidad.EMBESTIDA)
-                        || yo.burstIntegrity() < 45);
+                        || yo.integridad() < 45);
             }
             case RENACER -> yo.tambaleando() || yo.rpm() < yo.rpmMax() * 0.35;
         };

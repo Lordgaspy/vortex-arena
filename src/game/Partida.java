@@ -30,13 +30,13 @@ public final class Partida {
 
     public enum Accion { ARRIBA, ABAJO, IZQUIERDA, DERECHA, ACCION, CONFIRMAR, REINICIAR, SALIR }
 
-    public enum Finish {
-        SPIN("SPIN FINISH", 1), OVER("OVER FINISH", 1), BURST("BURST FINISH", 2), EMPATE("EMPATE", 0);
+    public enum Desenlace {
+        DESGASTE("DESGASTE", 1), EXPULSION("EXPULSIÓN", 1), ESTALLIDO("ESTALLIDO", 2), EMPATE("EMPATE", 0);
 
         public final String titulo;
         public final int puntos;
 
-        Finish(String titulo, int puntos) {
+        Desenlace(String titulo, int puntos) {
             this.titulo = titulo;
             this.puntos = puntos;
         }
@@ -45,7 +45,7 @@ public final class Partida {
     private record Entrada(Accion accion, boolean pulsada) { }
 
     /** Sonidos que la partida pide reproducir; la implementación vive fuera (audio). */
-    public enum Sonido { CHOQUE, CRITICO, PARED, EXPULSION, BURST, EMBESTIDA, ESCUDO, RENACER,
+    public enum Sonido { CHOQUE, CRITICO, PARED, EXPULSION, ESTALLIDO, EMBESTIDA, ESCUDO, RENACER,
         CUENTA, LANZAR, PUNTO, FALLO, VICTORIA, DERROTA, UI }
 
     /**
@@ -107,7 +107,7 @@ public final class Partida {
     private Peonza jugador, rival;
     private int puntosJugador, puntosRival, ronda;
     private double banner;
-    private Finish ultimoFinish;
+    private Desenlace ultimoDesenlace;
     private Boolean ganadorRondaJugador; // null = empate
     private boolean repeticionVista;
 
@@ -296,23 +296,23 @@ public final class Partida {
         cambiarA(combate);
     }
 
-    void terminarRonda(Finish finish, Boolean ganoJugador) {
+    void terminarRonda(Desenlace desenlace, Boolean ganoJugador) {
         repeticionVista = false;
-        ultimoFinish = finish;
+        ultimoDesenlace = desenlace;
         ganadorRondaJugador = ganoJugador;
         if (Boolean.TRUE.equals(ganoJugador)) {
-            puntosJugador += finish.puntos;
+            puntosJugador += desenlace.puntos;
             oyente.sonido(Sonido.PUNTO, 1);
         } else if (Boolean.FALSE.equals(ganoJugador)) {
-            puntosRival += finish.puntos;
+            puntosRival += desenlace.puntos;
             oyente.sonido(Sonido.FALLO, 1);
         }
         cambiarA(finRonda);
     }
 
-    /** Los finales espectaculares (BURST y OVER) merecen repetición, una vez por ronda. */
+    /** Los finales espectaculares (ESTALLIDO y EXPULSIÓN) merecen repetición, una vez por ronda. */
     boolean tocaRepeticion() {
-        return !repeticionVista && (ultimoFinish == Finish.BURST || ultimoFinish == Finish.OVER);
+        return !repeticionVista && (ultimoDesenlace == Desenlace.ESTALLIDO || ultimoDesenlace == Desenlace.EXPULSION);
     }
 
     void iniciarRepeticion() {
@@ -395,7 +395,7 @@ public final class Partida {
     public int puntosRival() { return puntosRival; }
     public int ronda() { return ronda; }
     public double banner() { return banner; }
-    public Finish ultimoFinish() { return ultimoFinish; }
+    public Desenlace ultimoDesenlace() { return ultimoDesenlace; }
     public Boolean ganadorRondaJugador() { return ganadorRondaJugador; }
     public ControladorIA.Estrategia estrategiaIA() { return ia.estrategia(); }
     public Modo modo() { return modo; }

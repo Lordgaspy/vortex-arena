@@ -16,13 +16,13 @@ import java.util.Random;
  *   <li>Tracción de la punta: las puntas agresivas (planas) empujan tangencialmente y hacia fuera
  *       → órbita exterior rápida / patrón en flor. Las afiladas apenas traccionan y caen al centro.</li>
  *   <li>Pérdida de RPM exponencial (proporcional a RPM·fricción) + término fijo; x2.4 al tambalearse.</li>
- *   <li>Colisiones con impulso elástico ponderado por masa + "spin clash" por el giro de los anillos.</li>
+ *   <li>Colisiones con impulso elástico ponderado por masa + "choque de giro" por el giro de los anillos.</li>
  * </ul>
  * Integración semi-implícita de Euler con dt fijo (1/60 s): estable y determinista para este caso.
  */
 public final class MotorFisico {
 
-    public enum TipoEvento { CHOQUE, PARED, EXPULSION, BURST }
+    public enum TipoEvento { CHOQUE, PARED, EXPULSION, ESTALLIDO }
 
     /** Evento físico para que la capa de juego genere feedback (chispas, shake, hit-stop...). */
     public record Evento(TipoEvento tipo, double x, double y, double nx, double ny,
@@ -53,7 +53,7 @@ public final class MotorFisico {
     private static final double FACTOR_CLASH = 11500;
     private static final double TANGENCIAL = 0.35;
     private static final double ESCALA_INTENSIDAD = 1000;
-    private static final double FACTOR_DANO_BURST = 0.74;
+    private static final double FACTOR_DANO_INTEGRIDAD = 0.74;
     private static final double FACTOR_PERDIDA_RPM = 22;
     private static final double COOLDOWN_CHOQUE = 0.09;
     private static final double UMBRAL_CRITICO = 14;
@@ -99,7 +99,7 @@ public final class MotorFisico {
      * Activa la habilidad de la Núcleo (requiere espíritu al 100%).
      * <ul>
      *   <li>EMBESTIDA: impulso hacia el rival, x2 de impacto.</li>
-     *   <li>ESCUDO: sin daño de Burst (regla en {@link Peonza#recibirGolpe}) y mitad de retroceso.</li>
+     *   <li>ESCUDO: sin daño a la integridad (regla en {@link Peonza#recibirGolpe}) y mitad de retroceso.</li>
      *   <li>RENACER: recupera RPM, una vez por ronda.</li>
      * </ul>
      * @return true si se activó.
@@ -147,7 +147,7 @@ public final class MotorFisico {
                 b.amortiguar(Math.exp(-0.6 * dt));
                 b.girar(b.ratioRpm() * VEL_VISUAL * dt);
             }
-            case BURST -> { }
+            case ESTALLADA -> { }
         }
         b.avanzarTemporizadores(dt);
         if (b.estado() == Estado.GIRANDO || b.estado() == Estado.FUERA) b.registrarEstela();
@@ -294,7 +294,7 @@ public final class MotorFisico {
 
     private static void aplicarDano(Peonza victima, Peonza atacante, double intensidad, double mult) {
         double factor = intensidad * atacante.impactoTotal() / victima.defensa() * mult;
-        victima.recibirGolpe(factor * FACTOR_DANO_BURST, factor * FACTOR_PERDIDA_RPM);
+        victima.recibirGolpe(factor * FACTOR_DANO_INTEGRIDAD, factor * FACTOR_PERDIDA_RPM);
     }
 
     private void contenerEnEstadio(Peonza b) {
@@ -307,7 +307,7 @@ public final class MotorFisico {
         double vr = b.vx() * ux + b.vy() * uy;
         double ang = Math.atan2(b.y(), b.x());
 
-        // OVER FINISH: llega rápido a una tronera
+        // EXPULSIÓN: llega rápido a una tronera
         if (b.estado() == Estado.GIRANDO && estadio.enSalida(ang) && vr > estadio.velocidadExpulsion()) {
             b.expulsar();
             b.sumarVelocidad(ux * 80, uy * 80);
@@ -330,8 +330,8 @@ public final class MotorFisico {
 
     private void actualizarEstado(Peonza b) {
         if (b.estado() != Estado.GIRANDO) return;
-        if (b.evaluarEstado() == Estado.BURST) {
-            eventos.add(new Evento(TipoEvento.BURST, b.x(), b.y(), 0, 0, 20, b, null, true));
+        if (b.evaluarEstado() == Estado.ESTALLADA) {
+            eventos.add(new Evento(TipoEvento.ESTALLIDO, b.x(), b.y(), 0, 0, 20, b, null, true));
         }
     }
 }
