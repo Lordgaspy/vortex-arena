@@ -87,7 +87,10 @@ button:focus-visible{outline:2px solid var(--cian);outline-offset:2px}
 #online-panel p{margin:0;color:var(--ink)}
 #op-enlace{display:flex;gap:8px}
 #op-url{flex:1;font:600 16px Rajdhani,sans-serif;color:var(--ink);background:#07070d;border:1.5px solid #2a2f55;border-radius:10px;padding:0 10px;min-height:44px}
-#online-panel .fila{display:flex;justify-content:flex-end}
+#online-panel .fila{display:flex;justify-content:flex-end;gap:8px}
+#op-nombre-fila{display:flex;align-items:center;gap:10px}
+#op-nombre{flex:1;font:600 18px Rajdhani,sans-serif;color:var(--ink);background:#07070d;border:1.5px solid #2a2f55;border-radius:10px;padding:0 10px;min-height:44px}
+#op-ok{border-color:var(--cian);color:var(--cian)}
 #online-estado{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2;font-weight:700;font-size:14px;color:var(--soft);background:#0d1024e0;border:1px solid #2a2f55;border-radius:999px;padding:3px 14px;pointer-events:none;white-space:nowrap;max-width:96vw;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
@@ -124,7 +127,11 @@ button:focus-visible{outline:2px solid var(--cian);outline-offset:2px}
       <input id="op-url" readonly aria-label="Enlace de la sala">
       <button id="op-copiar">Copiar enlace</button>
     </div>
-    <div class="fila"><button id="op-cerrar">Cancelar</button></div>
+    <div id="op-nombre-fila" hidden>
+      <label for="op-nombre">Tu nombre</label>
+      <input id="op-nombre" maxlength="16" autocomplete="nickname" spellcheck="false">
+    </div>
+    <div class="fila"><button id="op-cerrar">Cancelar</button><button id="op-ok" hidden>Aceptar</button></div>
   </div>
 </div>
 <script type="module" src="js/main.js"></script>
