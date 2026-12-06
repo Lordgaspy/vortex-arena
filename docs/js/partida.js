@@ -113,6 +113,8 @@ export const G = {
   ganoJ: null,
   held: {},
   obj: null,
+  /** Joystick táctil: vector analógico [x, y] con módulo 0..1, o null si no se está tocando. */
+  stick: null,
   ctl: [0, 0],
   /** Modo online: null, 'HOST' o 'INVITADO' (lo pone online.js). */
   online: null,
@@ -308,6 +310,7 @@ export function pulsar(a) {
   }
 }
 export function controlJugador() {
+  if (G.stick && enJuego(G.j)) return [G.stick[0], G.stick[1]];
   if (G.obj && enJuego(G.j)) {
     const dx = G.obj[0] - G.j.x,
       dy = G.obj[1] - G.j.y,
