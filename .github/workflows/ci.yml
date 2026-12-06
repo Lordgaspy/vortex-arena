@@ -21,6 +21,13 @@ jobs:
       - name: Tests (JUnit 5)
         run: bash test.sh
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Tests de la versión web (node --test, sin dependencias)
+        run: node --test test/web/*.test.mjs
+
       - name: Simulación de equilibrio (humo)
         run: |
           javac -cp bin -d bin tools/*.java
