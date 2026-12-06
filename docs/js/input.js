@@ -4,7 +4,8 @@
  * joystick además a un vector analógico en `G.stick`.
  */
 import { SND } from './audio.js';
-import { G, PREF_DIF, pulsar } from './partida.js';
+import { G, PREF_DIF, elegirTipo, pulsar } from './partida.js';
+import { TIPO_PEONZA_IDS } from './modelo.js';
 import { DIF_IDS } from './ia.js';
 import { CX, CY, ESC_A, H, W, cv } from './render/lienzo.js';
 import { alternarDebug } from './render/debug.js';
@@ -101,6 +102,11 @@ export function instalarEntrada() {
           else G.cat = i;
           return;
         }
+      }
+      if (lx >= 712 && lx < 1224 && ly >= 140 && ly <= 174) {
+        G.cat = 4;
+        elegirTipo(TIPO_PEONZA_IDS[Math.min(3, Math.floor((lx - 712) / 128))]);
+        return;
       }
       if (lx > 700) pulsar('CONFIRMAR');
       return;
