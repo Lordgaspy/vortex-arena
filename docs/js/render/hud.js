@@ -77,7 +77,9 @@ export function ayuda() {
     'WASD / Flechas   mover tu peonza',
     'Ratón o dedo: mantén y arrastra',
     'ESPACIO   habilidad (espíritu 100%)',
-    G.modo === 'TORNEO'
+    G.online
+      ? 'ESC  salir de la sala   M  sonido'
+      : G.modo === 'TORNEO'
       ? 'R  reiniciar   ESC  rendirse   M  sonido'
       : 'R  reiniciar   ESC  garaje   M  sonido',
   ];

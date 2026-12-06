@@ -4,6 +4,7 @@
  * de requestAnimationFrame, interpolando las peonzas entre pasos para que en 120/144 Hz se vea fluido.
  */
 import { instalarEntrada } from './input.js';
+import { instalarOnline } from './online.js';
 import { PasoFijo, DT } from './pasoFijo.js';
 import { peonzasVisibles, update } from './partida.js';
 import { capturar, fijarAlpha } from './render/interpolacion.js';
@@ -12,6 +13,7 @@ import { cv } from './render/lienzo.js';
 import { render } from './render/index.js';
 
 instalarEntrada();
+instalarOnline();
 
 const paso = new PasoFijo();
 let prev = performance.now();
