@@ -7,6 +7,9 @@ Instrucciones para trabajar en este repositorio (personas y asistentes de IA).
   que rompa la CI. Es el motor original y la referencia.
 - **Todo lo nuevo, solo en la web:** `docs/index.html` + módulos ES en `docs/js/`, sin bundler ni
   dependencias en el juego. Tests en `test/web/` con `node --test`.
+- **Única excepción: PeerJS** para el modo online. Va copiado tal cual de npm en `docs/vendor/`
+  con la versión en el nombre y su licencia, y se carga solo al entrar en el online (nada de CDN).
+  Ver [docs/MULTIJUGADOR.md](docs/MULTIJUGADOR.md).
 - La web debe seguir funcionando en GitHub Pages: rutas relativas y nada que necesite servidor.
 
 ## Forma de trabajar
