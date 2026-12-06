@@ -34,8 +34,8 @@ PR; las grandes, en el suyo.
 | Etiquetas Open Graph con imagen de vista previa 1200×630 | ✅ Hecho (PR #19) | #12 |
 | Favicon y título de pestaña | ✅ Hecho (PR #19) | #13 |
 | Licencia MIT visible también en la web (`LICENSE` ya existía) | ✅ Hecho (PR #19) | #14 |
-| Pantalla de inicio con instrucciones y botones *Jugar contra IA* / *Crear sala online* (este último depende del paso 5) | Pendiente | #15 |
-| Idioma ES / EN (mejor después de los pasos que cambian pantallas) | Pendiente | #16 |
+| Pantalla de inicio con instrucciones y botones *Jugar contra IA* / *Crear sala online* | ✅ Hecho (PR #27) | #15 |
+| Idioma ES / EN | ✅ Hecho (PR #27) | #16 |
 | Botón de silencio visible siempre y preferencia guardada (el sonido ya existe) | Pendiente | #17 |
 
 ## Decisiones

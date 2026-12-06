@@ -5,6 +5,7 @@
  */
 import { actualizarTactil, instalarEntrada, pausado } from './input.js';
 import { instalarOnline } from './online.js';
+import { instalarInicio } from './inicio.js';
 import { PasoFijo, DT } from './pasoFijo.js';
 import { peonzasVisibles, update } from './partida.js';
 import { capturar, fijarAlpha } from './render/interpolacion.js';
@@ -14,6 +15,7 @@ import { render } from './render/index.js';
 
 instalarEntrada();
 instalarOnline();
+instalarInicio();
 
 const paso = new PasoFijo();
 let prev = performance.now();
