@@ -1,8 +1,12 @@
 /**
  * Modelo: catálogo de piezas, construcción de peonzas, habilidades y estadios.
  * Datos puros: no toca el DOM, así que se puede probar en Node.
- * Espejo de model/Pieza.java, model/Peonza.java y model/Estadio.java.
+ * Espejo de model/Pieza.java, model/Peonza.java y model/Estadio.java. Los parámetros físicos
+ * (giro de referencia, pendientes, troneras...) viven en parametros.js.
  */
+import { ESTADIOS, RADIO_ESTADIO, RPM_REF, TRONERAS, UMBRAL_TAMB } from './parametros.js';
+
+export { RPM_REF, UMBRAL_TAMB };
 export const CAT = ['NUCLEO', 'ANILLO', 'DISCO', 'PUNTA'];
 export const CAT_ETQ = {
   NUCLEO: 'Núcleo',
@@ -68,9 +72,7 @@ export const habilidad = b =>
 export const habActiva = (b, h) => b.esp > 0 && habilidad(b) === h;
 export const habDisponible = b =>
   b.estado === 'GIRANDO' && b.espiritu >= 100 && !(habilidad(b) === 'RENACER' && b.renacerUsado);
-export const RPM_REF = 6000,
-  UMBRAL_TAMB = 0.25,
-  LEN_ESTELA = 22;
+export const LEN_ESTELA = 22;
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export function crearBey(nombre, [b, a, d, p]) {
   const masa = b.peso + a.peso + d.peso + p.peso;
@@ -130,40 +132,19 @@ export const stats = b => [
 ];
 
 export const TIPOS = {
-  CLASICO: {
-    nombre: 'Clásico',
-    desc: 'El equilibrado de siempre',
-    k: 2.6,
-    semi: 15,
-    velExp: 90,
-    col: '#00f0ff',
-  },
-  PLANO: {
-    nombre: 'Plano',
-    desc: 'Poca pendiente y troneras anchas: más expulsiones',
-    k: 1.7,
-    semi: 19,
-    velExp: 75,
-    col: '#ff7a3d',
-  },
-  PROFUNDO: {
-    nombre: 'Profundo',
-    desc: 'Mucha pendiente: todo cae al centro, premia la resistencia',
-    k: 3.6,
-    semi: 11,
-    velExp: 125,
-    col: '#8a5cff',
-  },
+  CLASICO: { nombre: 'Clásico', desc: 'El equilibrado de siempre', col: '#00f0ff', ...ESTADIOS.CLASICO },
+  PLANO: { nombre: 'Plano', desc: 'Poca pendiente y troneras anchas: más expulsiones', col: '#ff7a3d', ...ESTADIOS.PLANO },
+  PROFUNDO: { nombre: 'Profundo', desc: 'Mucha pendiente: todo cae al centro, premia la resistencia', col: '#8a5cff', ...ESTADIOS.PROFUNDO },
 };
 export const TIPO_IDS = Object.keys(TIPOS);
 export const crearEst = t => ({
   tipo: t,
-  radio: 330,
+  radio: RADIO_ESTADIO,
   k: TIPOS[t].k,
   semi: (TIPOS[t].semi * Math.PI) / 180,
   velExp: TIPOS[t].velExp,
   col: TIPOS[t].col,
-  salidas: [90, 210, 330].map(d => (d * Math.PI) / 180),
+  salidas: TRONERAS.map(d => (d * Math.PI) / 180),
 });
 /** Estadio activo. Es un binding vivo: quien lo importa ve siempre el actual, pero solo este módulo lo reasigna. */
 export let EST = crearEst('CLASICO');
