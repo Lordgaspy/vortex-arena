@@ -63,8 +63,10 @@ export function mover(b, [ix, iy], dt) {
       rt = ratio(b),
       k = EST.k,
       ctl = Math.min(1, Math.hypot(ix, iy));
-    let ax = -k * b.x,
-      ay = -k * b.y;
+    // Delante de una tronera, fuera del labio, el suelo es una rampa de salida: pendiente reducida
+    const kr = r > EST.radio * F.LABIO && enSalida(Math.atan2(b.y, b.x)) ? k * F.RAMPA : k;
+    let ax = -kr * b.x,
+      ay = -kr * b.y;
     if (r > 1e-3) {
       const ux = b.x / r,
         uy = b.y / r,
@@ -186,10 +188,13 @@ export function colisionar(a, b, ev) {
     jb = jn + clash;
   const jB = jb * (habActiva(a, 'EMBESTIDA') ? 2 : 1) * (habActiva(b, 'ESCUDO') ? F.RETRO_ESCUDO : 1),
     jA = jb * (habActiva(b, 'EMBESTIDA') ? 2 : 1) * (habActiva(a, 'ESCUDO') ? F.RETRO_ESCUDO : 1);
-  a.vx -= nx * jA * ima;
-  a.vy -= ny * jA * ima;
-  b.vx += nx * jB * imb;
-  b.vy += ny * jB * imb;
+  // El empuje del tipo (paso 3): un choque con una peonza de Ataque separa más a las dos (borde
+  // más afilado). Se aplica igual a ambas para conservar el momento y no cambia el daño.
+  const ke = a.empuje * b.empuje;
+  a.vx -= nx * jA * ima * ke;
+  a.vy -= ny * jA * ima * ke;
+  b.vx += nx * jB * imb * ke;
+  b.vy += ny * jB * imb * ke;
   const tx = -ny,
     ty = nx,
     jt = clash * F.TANG;

@@ -4,7 +4,7 @@
  * Espejo de model/Pieza.java, model/Peonza.java y model/Estadio.java. Los parámetros físicos
  * (giro de referencia, pendientes, troneras...) viven en parametros.js.
  */
-import { ESTADIOS, RADIO_ESTADIO, RPM_REF, TRONERAS, UMBRAL_TAMB } from './parametros.js';
+import { BONUS_TIPO, ESTADIOS, RADIO_ESTADIO, RPM_REF, TRONERAS, UMBRAL_TAMB } from './parametros.js';
 
 export { RPM_REF, UMBRAL_TAMB };
 export const CAT = ['NUCLEO', 'ANILLO', 'DISCO', 'PUNTA'];
@@ -74,16 +74,34 @@ export const habDisponible = b =>
   b.estado === 'GIRANDO' && b.espiritu >= 100 && !(habilidad(b) === 'RENACER' && b.renacerUsado);
 export const LEN_ESTELA = 22;
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+/** Tipos de peonza (paso 3). `preset` son los índices de pieza que pone el garaje al elegir el tipo. */
+export const TIPOS_PEONZA = {
+  ATAQUE: { nombre: 'Ataque', desc: 'Golpea más fuerte y empuja hacia las troneras', col: '#ff3b5c', preset: [0, 0, 0, 0] },
+  DEFENSA: { nombre: 'Defensa', desc: 'Aguanta los golpes y casi no se mueve', col: '#39ff9e', preset: [1, 1, 1, 1] },
+  RESISTENCIA: { nombre: 'Resistencia', desc: 'Gira más tiempo que nadie', col: '#ffd23f', preset: [2, 2, 2, 2] },
+  EQUILIBRIO: { nombre: 'Equilibrio', desc: 'Un poco de todo: sin puntos débiles', col: '#00f0ff', preset: [0, 1, 2, 1] },
+};
+export const TIPO_PEONZA_IDS = Object.keys(TIPOS_PEONZA);
+/** Tipo de una combinación de piezas: el estilo con 3 o más piezas, o Equilibrio. */
+export function tipoDe(piezas) {
+  const n = {};
+  for (const p of piezas) n[p.estilo] = (n[p.estilo] ?? 0) + 1;
+  return Object.keys(n).find(e => n[e] >= 3) ?? 'EQUILIBRIO';
+}
 export function crearBey(nombre, [b, a, d, p]) {
-  const masa = b.peso + a.peso + d.peso + p.peso;
+  const masa = b.peso + a.peso + d.peso + p.peso,
+    tipo = tipoDe([b, a, d, p]),
+    k = BONUS_TIPO[tipo];
   return {
     nombre,
     piezas: { NUCLEO: b, ANILLO: a, DISCO: d, PUNTA: p },
+    tipo,
+    empuje: k.empuje,
     masa,
-    fric: b.fric + a.fric + d.fric + p.fric,
-    agi: clamp(p.agr + a.agr * 0.3, 0, 1),
-    impacto: Math.pow(b.imp * a.imp * d.imp * p.imp, 0.6),
-    defensa: (masa / 55) * (1 + 0.35 * (1 - a.agr) + 0.25 * (1 - b.agr)),
+    fric: (b.fric + a.fric + d.fric + p.fric) * k.fric,
+    agi: clamp(p.agr + a.agr * 0.3 + k.agi, 0, 1),
+    impacto: Math.pow(b.imp * a.imp * d.imp * p.imp, 0.6) * k.impacto,
+    defensa: (masa / 55) * (1 + 0.35 * (1 - a.agr) + 0.25 * (1 - b.agr)) * k.defensa,
     radio: 20 + (a.peso + d.peso) * 0.13,
     x: 0,
     y: 0,

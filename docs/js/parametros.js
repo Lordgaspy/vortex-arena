@@ -73,7 +73,8 @@ export const F = {
   PRPM_PARED: 0.5, // RPM perdidas por px/s de golpe contra la pared
   LABIO: 0.78, // solo web: fracción del radio donde empieza el borde cóncavo (labio)
   LABIO_K: 1.6, // solo web: pendiente extra del labio en la pared, en múltiplos de la del cuenco
-  EMPUJE_SALIDA: 80, // solo web (en Java es un literal): empujón hacia fuera al ser expulsada
+  EMPUJE_SALIDA: 80,
+  RAMPA: 0.3, // solo web (paso 3): fracción de la pendiente del cuenco que queda delante de una tronera, fuera del labio // solo web (en Java es un literal): empujón hacia fuera al ser expulsada
 
   // ---- Peonzas paradas o fuera (solo web: en Java eran literales del motor)
   K_PARADA: 0.35, // fracción de la pendiente que aún nota una peonza parada (rueda, no orbita)
@@ -103,3 +104,17 @@ export const ESTADIOS = {
 /** Radio del estadio (px) y ángulos de las troneras (grados). */
 export const RADIO_ESTADIO = 330,
   TRONERAS = [90, 210, 330];
+
+/**
+ * Tipos de peonza (paso 3, solo web). El tipo sale de las piezas: con 3 o 4 piezas del mismo estilo
+ * la peonza es de ese tipo; si no, es Equilibrio. Cada tipo multiplica stats que usa la física:
+ * impacto y defensa (daño de los choques), fricción (pérdida de giro), agilidad (maniobra y órbita)
+ * y empuje (cuánto retrocede el rival al recibir su choque, sin cambiar el daño).
+ */
+export const BONUS_TIPO = {
+  // Ajustado con test/web/tipos.mjs para un piedra-papel-tijera: Ataque > Resistencia > Defensa > Ataque
+  ATAQUE: { impacto: 1, defensa: 1, fric: 1, agi: 0, empuje: 1.3 },
+  DEFENSA: { impacto: 1, defensa: 1.2, fric: 1, agi: 0, empuje: 1 },
+  RESISTENCIA: { impacto: 1, defensa: 1.3, fric: 0.85, agi: 0, empuje: 1 },
+  EQUILIBRIO: { impacto: 1, defensa: 1.12, fric: 0.94, agi: 0, empuje: 1 },
+};
