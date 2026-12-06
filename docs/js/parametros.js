@@ -1,0 +1,105 @@
+/**
+ * Catálogo único de parámetros físicos de la web. Todo lo que ajusta el equilibrio del combate
+ * está aquí: el resto del código (física, modelo, IA) lo lee de este módulo y no guarda números
+ * mágicos propios.
+ *
+ * Unidades: distancias en px, tiempo en s, velocidades en px/s, aceleraciones en px/s², giro en RPM.
+ *
+ * Los valores marcados "= Java" siguen siendo los de physics/MotorFisico.java y el test de paridad
+ * (test/web/paridad-java.test.mjs) los vigila. Los marcados "solo web" son del paso 2 (Issue #3):
+ * Java está congelado, así que no existen allí y no se comparan.
+ */
+
+/** Giro de referencia: con estas RPM una peonza va al 100 % de su "fuerza de giro". */
+export const RPM_REF = 6000;
+/** Por debajo de esta fracción de sus RPM iniciales la peonza empieza a tambalearse. */
+export const UMBRAL_TAMB = 0.25;
+
+/**
+ * Inercia de referencia (masa · radio²) de una peonza media (~62 de masa, ~27,5 px de radio).
+ * Las peonzas más pesadas o anchas tienen más inercia: pierden RPM más despacio. Solo web.
+ */
+export const MASA_REF = 62,
+  RADIO_REF = 27.5;
+
+export const F = {
+  // ---- Control del jugador (= Java)
+  MB: 300, // maniobra base (px/s²)
+  MA: 220, // maniobra extra por agilidad
+  CESION: 0.6, // cuánto cede la tracción orbital cuando el jugador inclina
+  CCTRL: 50, // RPM/s que cuesta inclinar a fondo
+
+  // ---- Órbita y rozamiento con el suelo (= Java)
+  EMPUJE: 0.55, // empuje centrífugo que compensa la pendiente al orbitar
+  VBASE: 100, // velocidad orbital objetivo base
+  VAGI: 220, // velocidad orbital extra por agilidad
+  TRAC: 1.6, // tracción de la punta hacia la velocidad orbital
+  AMB: 0.25, // amortiguación base de la velocidad (1/s)
+  AMP: 1.4, // amortiguación extra de las puntas poco agresivas
+  TAMBF: 220, // fuerza aleatoria del tambaleo
+  VVIS: Math.PI * 14, // giro visual (rad/s) a RPM_REF
+
+  // ---- Decaimiento del giro (DEC, DECF y MULT_T = Java; el resto solo web)
+  DEC: 0.05, // pérdida viscosa: RPM/s por RPM y por unidad de fricción
+  DECF: 25, // pérdida fija por rozamiento seco de la punta (RPM/s)
+  MULT_T: 2.4, // multiplicador de pérdida mientras se tambalea
+  EXP_INERCIA: 0.15, // solo web: cuánto pesa la inercia (0 = nada, 1 = proporcional a masa · radio²)
+  ARRASTRE: 0.03, // solo web: RPM/s perdidas por px/s de desplazamiento y unidad de fricción de la punta
+
+  // ---- Choques entre peonzas (REST, CLASH, TANG, ESC = Java; el resto solo web)
+  REST: 0.75, // restitución en choques lentos
+  REST_MIN: 0.45, // solo web: restitución en choques muy rápidos (se deforma y se disipa más)
+  V_REST: 500, // solo web: velocidad relativa (px/s) a la que la restitución está a medio camino
+  CLASH: 11500, // impulso extra por el roce de los bordes girando
+  CLASH_MIN: 0.6, // solo web: fracción del clash en un roce sin velocidad de acercamiento
+  V_CLASH: 250, // solo web: velocidad de acercamiento (px/s) a la que el clash es completo
+  MU_REF: MASA_REF / 2, // solo web: masa reducida de referencia (dos peonzas medias)
+  TANG: 0.35, // parte tangencial del clash (desvía en vez de empujar)
+  ESC: 1000, // escala del impulso a "intensidad" de choque
+
+  // ---- Daño (= Java)
+  DANO: 0.74, // integridad perdida por unidad de daño
+  PRPM: 22, // RPM perdidas por unidad de daño (se divide por la inercia relativa: solo web)
+  CD: 0.09, // enfriamiento entre choques (s)
+  UCRIT: 14, // intensidad mínima para un crítico
+  PCRIT: 0.18, // probabilidad de crítico
+  MCRIT: 1.8, // multiplicador del crítico
+  CARGA: 1.9, // espíritu ganado por unidad de intensidad
+
+  // ---- Borde del estadio (REBOTE y PRPM_PARED = Java; el resto solo web)
+  REBOTE: 0.55, // restitución contra la pared en golpes lentos
+  REBOTE_MIN: 0.3, // solo web: restitución contra la pared en golpes muy rápidos
+  V_REBOTE: 400, // solo web: velocidad radial a la que el rebote está a medio camino
+  PRPM_PARED: 0.5, // RPM perdidas por px/s de golpe contra la pared
+  LABIO: 0.78, // solo web: fracción del radio donde empieza el borde cóncavo (labio)
+  LABIO_K: 1.6, // solo web: pendiente extra del labio en la pared, en múltiplos de la del cuenco
+  EMPUJE_SALIDA: 80, // solo web (en Java es un literal): empujón hacia fuera al ser expulsada
+
+  // ---- Peonzas paradas o fuera (solo web: en Java eran literales del motor)
+  K_PARADA: 0.35, // fracción de la pendiente que aún nota una peonza parada (rueda, no orbita)
+  AMORT_PARADA: 3.5, // amortiguación de una peonza parada (1/s)
+  AMORT_FUERA: 0.6, // amortiguación de una peonza que ha salido del estadio (1/s)
+
+  // ---- Habilidades (= Java)
+  IMP_ESP: 620, // impulso de la Embestida (px/s)
+  COSTE_ESP: 0.06, // RPM (fracción de las iniciales) que cuesta la Embestida
+  COSTE_ESCUDO: 0.03, // RPM que cuesta el Escudo
+  RENACER: 0.25, // RPM que recupera Renacer
+  RETRO_ESCUDO: 0.5, // retroceso que recibe quien tiene el Escudo activo
+  RPM_ESCUDO: 0.4, // fracción de la pérdida de RPM que sí entra con el Escudo
+};
+
+/**
+ * Física de cada estadio (= Java: k, semi y velExp). k es la pendiente del cuenco (aceleración
+ * hacia el centro por px de distancia), semi el semiancho de cada tronera en grados y velExp la
+ * velocidad radial mínima para salir por una tronera. El nombre, la descripción y el color están
+ * en modelo.js, que los junta con estos.
+ */
+export const ESTADIOS = {
+  CLASICO: { k: 2.6, semi: 15, velExp: 90 },
+  PLANO: { k: 1.7, semi: 19, velExp: 75 },
+  PROFUNDO: { k: 3.6, semi: 11, velExp: 125 },
+};
+/** Radio del estadio (px) y ángulos de las troneras (grados). */
+export const RADIO_ESTADIO = 330,
+  TRONERAS = [90, 210, 330];
