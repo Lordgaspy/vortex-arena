@@ -11,7 +11,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CATALOGO, TIPOS } from '../../docs/js/modelo.js';
-import { F } from '../../docs/js/fisica.js';
+import { F } from '../../docs/js/parametros.js';
 import { UPS, DT } from '../../docs/js/pasoFijo.js';
 
 const java = ruta => readFileSync(new URL('../../src/' + ruta, import.meta.url), 'utf8');
@@ -41,7 +41,19 @@ test('los estadios tienen la misma pendiente, troneras y velocidad de expulsión
   }
 });
 
-test('las constantes físicas coinciden con MotorFisico.java', () => {
+/**
+ * Paso 2 (Issue #3): la web cambió a propósito el significado de estas constantes, así que ya no
+ * se comparan con Java aunque conserven el mismo valor:
+ * - DEC, DECF (DECAIMIENTO, DECAIMIENTO_FIJO): la pérdida de giro se divide por la inercia relativa.
+ * - PRPM, PRPM_PARED (FACTOR_PERDIDA_RPM, PERDIDA_RPM_PARED): la pérdida de RPM por golpe también.
+ * - REST, REBOTE (RESTITUCION, REBOTE_PARED): ahora son la restitución de un golpe lento; baja con
+ *   la velocidad hasta REST_MIN / REBOTE_MIN.
+ * - CLASH (FACTOR_CLASH): escala con la masa reducida y con la velocidad de acercamiento.
+ * Las constantes nuevas (ARRASTRE, LABIO, LABIO_K, ...) solo existen en la web.
+ */
+const SOLO_WEB_DESDE_PASO_2 = ['DEC', 'DECF', 'PRPM', 'PRPM_PARED', 'REST', 'REBOTE', 'CLASH'];
+
+test('las constantes físicas comunes coinciden con MotorFisico.java', () => {
   const src = java('physics/MotorFisico.java');
   const cte = nombre => {
     const m = src.match(new RegExp(`static final double ${nombre} = ([^;]+);`));
@@ -51,14 +63,14 @@ test('las constantes físicas coinciden con MotorFisico.java', () => {
   const mapa = {
     MB: 'MANIOBRA_BASE', MA: 'MANIOBRA_AGI', CESION: 'CESION_TRACCION', CCTRL: 'COSTE_RPM_CONTROL',
     EMPUJE: 'EMPUJE_CENTRIFUGO', VBASE: 'VEL_ORBITA_BASE', VAGI: 'VEL_ORBITA_AGI', TRAC: 'TRACCION',
-    AMB: 'AMORT_BASE', AMP: 'AMORT_PUNTA', TAMBF: 'TAMBALEO_FUERZA', VVIS: 'VEL_VISUAL', DEC: 'DECAIMIENTO',
-    DECF: 'DECAIMIENTO_FIJO', MULT_T: 'MULT_TAMBALEO', REST: 'RESTITUCION', CLASH: 'FACTOR_CLASH',
-    TANG: 'TANGENCIAL', ESC: 'ESCALA_INTENSIDAD', DANO: 'FACTOR_DANO_INTEGRIDAD', PRPM: 'FACTOR_PERDIDA_RPM',
+    AMB: 'AMORT_BASE', AMP: 'AMORT_PUNTA', TAMBF: 'TAMBALEO_FUERZA', VVIS: 'VEL_VISUAL',
+    MULT_T: 'MULT_TAMBALEO', TANG: 'TANGENCIAL', ESC: 'ESCALA_INTENSIDAD', DANO: 'FACTOR_DANO_INTEGRIDAD',
     CD: 'COOLDOWN_CHOQUE', UCRIT: 'UMBRAL_CRITICO', PCRIT: 'PROB_CRITICO', MCRIT: 'MULT_CRITICO',
-    CARGA: 'CARGA_ESPIRITU', REBOTE: 'REBOTE_PARED', PRPM_PARED: 'PERDIDA_RPM_PARED', IMP_ESP: 'IMPULSO_EMBESTIDA',
+    CARGA: 'CARGA_ESPIRITU', IMP_ESP: 'IMPULSO_EMBESTIDA',
     COSTE_ESP: 'COSTE_RPM_EMBESTIDA', COSTE_ESCUDO: 'COSTE_RPM_ESCUDO', RENACER: 'RECUPERACION_RENACER',
     RETRO_ESCUDO: 'RETROCESO_ESCUDO',
   };
+  for (const web of SOLO_WEB_DESDE_PASO_2) assert.ok(!(web in mapa), `${web} ya no es común con Java`);
   for (const [web, nombreJava] of Object.entries(mapa)) {
     assert.ok(Math.abs(F[web] - cte(nombreJava)) < 1e-9, `${web} (${F[web]}) ≠ ${nombreJava} (${cte(nombreJava)})`);
   }
