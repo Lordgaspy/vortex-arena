@@ -16,7 +16,7 @@ import java.util.List;
 final class SimulacionCombate {
 
     private static final double HIT_STOP = 0.035;
-    private static final double HIT_STOP_BURST = 0.09;
+    private static final double HIT_STOP_ESTALLIDO = 0.09;
 
     /** Segundos de simulación que se guardan para la repetición. */
     static final double SEGUNDOS_GRABADOS = 3.0;
@@ -97,8 +97,8 @@ final class SimulacionCombate {
                 efectos.chispas(ev.x(), ev.y(), ev.nx(), ev.ny(), 20, 0xff7a3d);
                 efectos.temblor(14);
             }
-            case BURST -> {
-                oyente.sonido(Partida.Sonido.BURST, 1);
+            case ESTALLIDO -> {
+                oyente.sonido(Partida.Sonido.ESTALLIDO, 1);
                 Peonza b = ev.origen();
                 int[] colores = new int[Pieza.Categoria.values().length];
                 for (Pieza.Categoria c : Pieza.Categoria.values()) colores[c.ordinal()] = b.pieza(c).colorRgb();
@@ -106,7 +106,7 @@ final class SimulacionCombate {
                 efectos.onda(ev.x(), ev.y(), 220, 0.7, 0xffffff);
                 efectos.onda(ev.x(), ev.y(), 150, 0.5, 0xff2e88);
                 efectos.temblor(22);
-                hitStop = HIT_STOP_BURST;
+                hitStop = HIT_STOP_ESTALLIDO;
             }
         }
         if (!conHitStop) hitStop = hitStopAntes;

@@ -47,7 +47,7 @@ class MotorFisicoTest {
     static Peonza defensa() { return bey(1, 1, 1, 1); }
     static Peonza resistencia() { return bey(2, 2, 2, 2); }
 
-    /** Rival ya eliminado: en el primer paso pasa a BURST y deja de interactuar. */
+    /** Rival ya eliminado: en el primer paso pasa a ESTALLADA y deja de interactuar. */
     private static Peonza fantasma(double x, double y) {
         Peonza f = ataque();
         f.lanzar(x, y, 0, 0, 3000);
@@ -82,7 +82,7 @@ class MotorFisicoTest {
     @DisplayName("Sin giro, el rebote invierte la velocidad relativa según la restitución")
     void reboteSinGiroUsaRestitucion() {
         Peonza a = ataque(), b = defensa();
-        a.lanzar(-20, 0, 300, 0, 0);   // 0 rpm → sin 'spin clash'
+        a.lanzar(-20, 0, 300, 0, 0);   // 0 rpm → sin 'choque de giro'
         b.lanzar(20, 0, -200, 0, 0);
         double vrelAntes = b.vx() - a.vx();
 
@@ -121,7 +121,7 @@ class MotorFisicoTest {
     }
 
     @Test
-    @DisplayName("Llegar rápido a una tronera es OVER FINISH")
+    @DisplayName("Llegar rápido a una tronera es EXPULSIÓN")
     void troneraRapidaExpulsa() {
         Peonza a = ataque();
         a.lanzar(0, estadio.radio() - a.radio() - 1, 0, 400, 5000); // 90º: tronera inferior
@@ -186,7 +186,7 @@ class MotorFisicoTest {
     }
 
     @Test
-    @DisplayName("Sin RPM la peonza se para (SPIN FINISH)")
+    @DisplayName("Sin RPM la peonza se para (DESGASTE)")
     void sinRpmSePara() {
         Peonza a = ataque();
         a.lanzar(0, 0, 0, 0, 10);
@@ -196,14 +196,14 @@ class MotorFisicoTest {
     }
 
     @Test
-    @DisplayName("Integridad a 0 → BURST con su evento")
-    void integridadCeroEsBurst() {
+    @DisplayName("Integridad a 0 → ESTALLADA con su evento")
+    void integridadCeroEsEstallido() {
         Peonza a = ataque();
         a.lanzar(0, 0, 0, 0, 5000);
         a.recibirGolpe(1e9, 0);
         List<MotorFisico.Evento> ev = motor.paso(DT, a, 0, 0, fantasma(0, 250), 0, 0);
-        assertEquals(Peonza.Estado.BURST, a.estado());
-        assertTrue(ev.stream().anyMatch(e -> e.tipo() == MotorFisico.TipoEvento.BURST && e.origen() == a));
+        assertEquals(Peonza.Estado.ESTALLADA, a.estado());
+        assertTrue(ev.stream().anyMatch(e -> e.tipo() == MotorFisico.TipoEvento.ESTALLIDO && e.origen() == a));
     }
 
     // ------------------------------------------------------------------ habilidades
@@ -233,14 +233,14 @@ class MotorFisicoTest {
     }
 
     @Test
-    @DisplayName("Escudo anula el daño de Burst")
-    void escudoAnulaBurst() {
+    @DisplayName("Escudo anula el daño a la integridad")
+    void escudoAnulaDano() {
         // Control: el mismo choque sin escudo sí hace daño
         Peonza defSin = defensa(), atq1 = ataque();
         atq1.lanzar(-20, 0, 400, 0, 6000);
         defSin.lanzar(20, 0, 0, 0, 6000);
         new MotorFisico(estadio, new Random(1)).paso(DT_COLISION, atq1, 0, 0, defSin, 0, 0);
-        assertTrue(defSin.burstIntegrity() < 100, "sin escudo debe haber daño");
+        assertTrue(defSin.integridad() < 100, "sin escudo debe haber daño");
 
         Peonza defCon = defensa(), atq2 = ataque();
         assertEquals(Peonza.Habilidad.ESCUDO, defCon.habilidad());
@@ -251,7 +251,7 @@ class MotorFisicoTest {
         assertTrue(m.activarEspecial(defCon, atq2));
         m.paso(DT_COLISION, atq2, 0, 0, defCon, 0, 0);
 
-        assertEquals(100.0, defCon.burstIntegrity(), 1e-9);
+        assertEquals(100.0, defCon.integridad(), 1e-9);
     }
 
     @Test

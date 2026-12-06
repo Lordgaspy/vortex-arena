@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [Sin publicar]
+### Cambiado
+- Versión web dividida en módulos ES (`docs/js/`): modelo, física, IA, partida, audio, efectos, entrada y render.
+  Mismo comportamiento (comprobado frame a frame con azar sembrado).
+- Los finales pasan a llamarse **Desgaste**, **Expulsión** y **Estallido**, y la barra "Burst" pasa a
+  **Integridad**, en Java y en la web: nombres propios en vez de términos de una franquicia comercial.
+### Añadido
+- Tests de la versión web con `node --test` (sin dependencias) en la CI, incluido un test de paridad que
+  lee el código Java y comprueba catálogo, estadios y constantes físicas.
+
 ## [1.0.0] - 2026-12-03
 ### Añadido
 - Menú principal: combate rápido (con elección de estadio) o torneo.
@@ -9,13 +19,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Modo torneo: 4 rivales fijos con dificultad creciente, 3 vidas y consejo antes de cada combate.
 - Dificultad de la IA (0..1) y rivales con piezas, estrategia y estadio propios.
 - Récords persistentes (Preferences API en Java, `localStorage` en la web).
-- Repetición a cámara lenta tras Burst u Over Finish (patrón Memento).
+- Repetición a cámara lenta tras un estallido o una expulsión (patrón Memento).
 - Integración continua con GitHub Actions. 61 tests.
 - Demo web jugable en `docs/` (GitHub Pages).
 
 ### Cambiado
 - Nombre del proyecto: JavaBlade Arena → **Vortex Arena**, con terminología propia.
-- Velocidad de expulsión por estadio (más Over Finish).
+- Velocidad de expulsión por estadio (más expulsiones).
 
 ### Corregido
 - La pantalla de victoria del torneo mostraba al siguiente rival.
@@ -49,5 +59,5 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [0.1.0]
 ### Añadido
-- Juego base: garaje, lanzamiento, física, IA con 4 estrategias, Spin / Over / Burst Finish y efectos.
+- Juego base: garaje, lanzamiento, física, IA con 4 estrategias, desgaste / expulsión / estallido y efectos.
 - Simulador de equilibrio IA contra IA.

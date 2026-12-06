@@ -59,7 +59,7 @@ final class FaseLanzamiento implements EstadoFase {
 
     /**
      * El ángulo -1..1 rota la dirección "hacia el centro" hasta ±70º.
-     * Negativo = a favor del giro → órbita por el borde (flower pattern). 0 = recto al centro.
+     * Negativo = a favor del giro → órbita por el borde. 0 = recto al centro.
      */
     private void lanzarBey(Peonza b, int lado, double ang, double pot) {
         double d = p.estadio().radio() * Partida.DISTANCIA_SALIDA;

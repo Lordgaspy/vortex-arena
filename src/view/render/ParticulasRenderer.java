@@ -14,7 +14,7 @@ import static view.Dibujo.*;
 import static view.Lienzo.*;
 import static view.Paleta.*;
 
-/** Chispas, destellos, fragmentos de Burst y ondas expansivas. */
+/** Chispas, destellos, fragmentos de estallido y ondas expansivas. */
 public final class ParticulasRenderer {
 
     public void dibujar(Graphics2D g0, Efectos fx) {

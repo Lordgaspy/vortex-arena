@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Repetición a cámara lenta de los últimos segundos antes de un BURST u OVER FINISH.
+ * Repetición a cámara lenta de los últimos segundos antes de un ESTALLIDO o una EXPULSIÓN.
  * Reproduce las fotos grabadas sobre copias de las peonzas y re-lanza los efectos de cada evento.
  */
 final class FaseRepeticion implements EstadoFase {
