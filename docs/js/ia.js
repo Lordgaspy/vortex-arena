@@ -1,19 +1,24 @@
 /**
- * IA del rival: 4 estrategias (agresiva, defensiva, resistencia y equilibrada), lanzamiento y uso de la habilidad.
- * Espejo de ai/ControladorIA.java.
+ * IA del rival (paso 4, solo web): máquina de estados ATACAR / ESQUIVAR / AGUANTAR y tres
+ * dificultades.
+ *
+ * Cada `reaccion` segundos la IA mira el combate y decide su estado:
+ *  - ATACAR: va a por el rival. En Normal y Difícil se coloca primero detrás de él para empujarlo
+ *    hacia la tronera más cercana, que es como se gana por expulsión.
+ *  - ESQUIVAR: el rival viene rápido y chocar no le conviene; se aparta en perpendicular hacia el centro.
+ *  - AGUANTAR: se queda cerca del centro inclinando poco, que inclinar cuesta giro.
+ *
+ * La decisión sale de comparar Integridad y giro propios con los del rival: quien tiene más vida
+ * de giro gana esperando (Desgaste), así que ataca quien va por detrás en giro o por delante en
+ * Integridad. La personalidad (estrategia) desplaza esos umbrales y la dificultad decide cuánto
+ * "lee" la IA el combate, lo rápido que reacciona, lo fina que apunta y si cuida sus troneras.
+ *
+ * Cada instancia tiene su propio estado; `IA` es la del rival en el juego. Todo el azar sale de
+ * `azar` (por defecto Math.random), así que con Math.random sembrado el combate es reproducible.
  */
-import {
-  CAT,
-  CATALOGO,
-  EST,
-  crearBey,
-  enJuego,
-  habActiva,
-  habDisponible,
-  habilidad,
-  ratio,
-  tamb,
-} from './modelo.js';
+import { CAT, CATALOGO, EST, crearBey, enJuego, enSalida, habActiva, habDisponible, habilidad, tamb } from './modelo.js';
+import { F } from './parametros.js';
+import { inercia } from './fisica.js';
 
 export const ESTRAT = {
   ATAQUE: 'Agresiva',
@@ -21,120 +26,348 @@ export const ESTRAT = {
   RESISTENCIA: 'Resistencia',
   EQUILIBRADA: 'Equilibrada',
 };
-export const IA = {
-  estr: 'EQUILIBRADA',
-  t: 0,
-  ox: 0,
-  oy: 0,
-  ret: -1,
-  dif: 0.6,
-  fr() {
-    return 1.6 - this.dif;
+
+/**
+ * Las tres dificultades. Todos los números de comportamiento de la IA están aquí.
+ *  - reaccion: segundos entre decisiones [mín, máx].
+ *  - ruido: error de puntería en radianes (± uniforme).
+ *  - anticipa: segundos que adelanta la posición del rival al apuntar.
+ *  - lectura: cuánto pesa la comparación de giro e Integridad (0 = solo personalidad).
+ *  - nervio: ganas extra de atacar aunque no convenga (la IA fácil va a por ti).
+ *  - calma: fracción del radio hasta la que AGUANTAR no inclina nada (inclinar cuesta giro).
+ *  - troneras: si apunta a empujar al rival hacia una tronera.
+ *  - cuida: cuánto se protege de sus propias troneras (0..1).
+ *  - esquiva: si sabe esquivar (si no, la amenaza la deja en AGUANTAR).
+ *  - potencia: rango de potencia del lanzamiento.
+ *  - habilidad: segundos de retraso al tener la habilidad lista [mín, máx]; `torpe` la gasta sin mirar.
+ */
+export const DIFICULTADES = {
+  FACIL: {
+    nombre: 'Fácil',
+    desc: 'Va a por ti sin pensar y se acerca demasiado a las troneras',
+    col: '#39ff9e',
+    reaccion: [0.32, 0.5],
+    ruido: 0.5,
+    anticipa: 0,
+    lectura: 0.2,
+    nervio: 0.3,
+    calma: 0.15,
+    troneras: false,
+    cuida: 0.15,
+    esquiva: false,
+    potencia: [0.5, 0.8],
+    habilidad: [0.8, 2.0],
+    torpe: true,
   },
-  generarRival(r) {
-    this.estr = r.estr;
-    this.dif = r.dif;
-    return crearBey(
-      r.nombre,
-      CAT.map((c, k) => CATALOGO[c][r.p[k]]),
-    );
+  NORMAL: {
+    nombre: 'Normal',
+    desc: 'Lee el combate a ratos e intenta echarte por una tronera',
+    col: '#ffd23f',
+    reaccion: [0.2, 0.32],
+    ruido: 0.3,
+    anticipa: 0.15,
+    lectura: 0.5,
+    nervio: 0.15,
+    calma: 0.35,
+    troneras: true,
+    cuida: 0.6,
+    esquiva: true,
+    potencia: [0.65, 0.92],
+    habilidad: [0.3, 0.8],
+    torpe: false,
   },
-  generar() {
-    this.dif = 0.6;
-    const ks = Object.keys(ESTRAT);
-    this.estr = ks[Math.floor(Math.random() * 4)];
-    const busc = this.estr === 'DEFENSA' ? 'DEFENSA' : this.estr === 'ATAQUE' ? 'ATAQUE' : 'RESISTENCIA';
-    const sel = CAT.map(c => {
-      const op = CATALOGO[c];
-      return this.estr !== 'EQUILIBRADA' && Math.random() < 0.75
-        ? op.find(p => p.estilo === busc)
-        : op[Math.floor(Math.random() * op.length)];
-    });
-    return crearBey(sel[0].nombre.split(' ')[0] + ' ' + sel[1].nombre.split(' ')[0], sel);
-  },
-  lanzamiento() {
-    const pot = Math.min(1, (0.55 + Math.random() * 0.4) * (0.85 + 0.25 * this.dif));
-    const a =
-      this.estr === 'ATAQUE'
-        ? -(0.5 + Math.random() * 0.4)
-        : this.estr === 'EQUILIBRADA'
-          ? (Math.random() * 2 - 1) * 0.7
-          : (Math.random() - 0.5) * 0.3;
-    this.ret = -1;
-    this.t = 0;
-    return [pot, a];
-  },
-  inclinacion(yo, rv, dt) {
-    this.t -= dt;
-    if (this.t > 0) return [this.ox, this.oy];
-    this.t = (0.12 + Math.random() * 0.1) * this.fr();
-    const r = Math.hypot(yo.x, yo.y),
-      dx = rv.x - yo.x,
-      dy = rv.y - yo.y,
-      d = Math.max(1e-6, Math.hypot(dx, dy));
-    const cx = r > 1e-6 ? -yo.x / r : 0,
-      cy = r > 1e-6 ? -yo.y / r : 0;
-    let e = this.estr;
-    if (e === 'EQUILIBRADA') e = ratio(yo) >= ratio(rv) ? 'ATAQUE' : 'RESISTENCIA';
-    let ix = 0,
-      iy = 0;
-    if (e === 'ATAQUE' && enJuego(rv)) {
-      const px = rv.x + rv.vx * 0.25 - yo.x,
-        py = rv.y + rv.vy * 0.25 - yo.y,
-        pd = Math.max(1e-6, Math.hypot(px, py));
-      const gan = (ratio(yo) > 0.45 ? 0.75 : 0.4) * (0.7 + 0.5 * this.dif);
-      ix = (px / pd) * gan;
-      iy = (py / pd) * gan;
-    } else if (e === 'DEFENSA') {
-      const f = r > 70 ? Math.min(1, r / 200) * 0.6 : 0;
-      ix = cx * f;
-      iy = cy * f;
-      if (d < 140) {
-        ix += (-dy / d) * 0.6;
-        iy += (dx / d) * 0.6;
-      }
-    } else if (e === 'RESISTENCIA') {
-      const f = r > 60 ? Math.min(1, r / 200) * 0.7 : 0;
-      ix = cx * f;
-      iy = cy * f;
-      if (d < 120) {
-        ix -= (dx / d) * 0.7;
-        iy -= (dy / d) * 0.7;
-      }
-    }
-    if (r > EST.radio * 0.78) {
-      ix += cx * 0.9;
-      iy += cy * 0.9;
-    }
-    const n = Math.hypot(ix, iy);
-    if (n > 1) {
-      ix /= n;
-      iy /= n;
-    }
-    this.ox = ix;
-    this.oy = iy;
-    return [ix, iy];
-  },
-  quiereEspecial(yo, rv, dt) {
-    if (!habDisponible(yo) || !enJuego(rv)) {
-      this.ret = -1;
-      return false;
-    }
-    if (this.ret < 0) this.ret = (0.3 + Math.random() * 0.6) * this.fr();
-    this.ret -= dt;
-    if (this.ret > 0) return false;
-    const dx = rv.x - yo.x,
-      dy = rv.y - yo.y,
-      d = Math.hypot(dx, dy),
-      h = habilidad(yo);
-    let ok;
-    if (h === 'EMBESTIDA')
-      ok = d < 260 && (this.estr === 'ATAQUE' || tamb(rv) || rv.integridad < 35 || Math.random() < 0.03);
-    else if (h === 'ESCUDO') {
-      const ac = -((rv.vx - yo.vx) * dx + (rv.vy - yo.vy) * dy) / Math.max(1e-6, d);
-      ok = d < 150 && (ac > 160 || habActiva(rv, 'EMBESTIDA') || yo.integridad < 45);
-    } else ok = tamb(yo) || yo.rpm < yo.rpmMax * 0.35;
-    if (ok) this.ret = -1;
-    return ok;
+  DIFICIL: {
+    nombre: 'Difícil',
+    desc: 'Reacciona rápido, apunta a las troneras y solo choca si le conviene',
+    col: '#ff3b5c',
+    reaccion: [0.07, 0.11],
+    ruido: 0.06,
+    anticipa: 0.28,
+    lectura: 1,
+    nervio: 0,
+    calma: 0.5,
+    troneras: true,
+    cuida: 1,
+    esquiva: true,
+    potencia: [0.88, 1],
+    habilidad: [0.1, 0.3],
+    torpe: false,
   },
 };
+export const DIF_IDS = Object.keys(DIFICULTADES);
+
+/** Personalidad: `sesgo` empuja hacia atacar (+) o esperar (-); `esquiva` es la presión por debajo de la que esquiva. */
+export const PERSONALIDAD = {
+  ATAQUE: { sesgo: 0.3, esquiva: -0.25 },
+  DEFENSA: { sesgo: -0.1, esquiva: 0.05 },
+  RESISTENCIA: { sesgo: -0.25, esquiva: 0.2 },
+  EQUILIBRADA: { sesgo: 0, esquiva: 0 },
+};
+
+/** Distancia y velocidad de acercamiento a partir de las que el rival es una amenaza. */
+const D_AMENAZA = 170,
+  V_AMENAZA = 140,
+  /** Tiempo mínimo en un estado antes de cambiar (histéresis), salvo para esquivar. */
+  T_MIN_ESTADO = 0.35,
+  /** Fracción del radio a partir de la que la IA se preocupa por salir por una tronera. */
+  R_PELIGRO = 0.62;
+
+/**
+ * Segundos de giro que le quedan a una peonza si nada la frena más: integra a ojo la pérdida
+ * viscosa + seca de la punta (la misma fórmula que fisica.js, sin choques ni arrastre).
+ */
+export function vidaGiro(b) {
+  if (!enJuego(b) || b.rpm <= 0) return 0;
+  const a = (b.fric * F.DEC) / inercia(b),
+    c = F.DECF / inercia(b);
+  // d(rpm)/dt = -(a·rpm + c)  →  t = ln(1 + a·rpm / c) / a
+  return a > 1e-9 ? Math.log(1 + (a * b.rpm) / c) / a : b.rpm / c;
+}
+
+/**
+ * Carrera al estallido: logaritmo de cuántos choques aguantaría yo frente a cuántos aguanta el
+ * rival. Cada choque reparte el mismo impulso a los dos, pero el daño escala con el impacto de
+ * quien golpea y la defensa de quien recibe (ver dano() en fisica.js). Positivo = choques a favor.
+ */
+export function carrera(yo, rv) {
+  const aguantoYo = (Math.max(1, yo.integridad) * yo.defensa) / rv.impacto,
+    aguantaRv = (Math.max(1, rv.integridad) * rv.defensa) / yo.impacto;
+  return Math.log(aguantoYo / aguantaRv);
+}
+
+/**
+ * Presión para atacar, en [-1, 1] aprox.: positivo = atacar compensa. Junta la personalidad con la
+ * lectura del combate: quien gana esperando (más vida de giro) no debería buscar choques, y quien
+ * gana la carrera al estallido sí.
+ */
+/**
+ * Pesos de la lectura del combate, ajustados con simulaciones (ver PR del paso 4): atacar de más
+ * pierde (un choque daña a los dos y perseguir cuesta giro), así que la base es negativa.
+ */
+export const LECTURA = { carrera: 1, giro: 1.5, base: -0.2 };
+export function presion(yo, rv, estr, dif) {
+  const vy = vidaGiro(yo),
+    vr = vidaGiro(rv),
+    giro = vy + vr > 0 ? (vy - vr) / (vy + vr) : 0;
+  let p = PERSONALIDAD[estr].sesgo * (1 - 0.5 * dif.lectura) + dif.lectura * (LECTURA.carrera * carrera(yo, rv) - LECTURA.giro * giro + LECTURA.base) + dif.nervio;
+  if (tamb(rv)) p += 0.3 * dif.lectura; // rematar al que se tambalea
+  if (tamb(yo)) p -= 0.2;
+  return p;
+}
+
+/** Velocidad con la que el rival se acerca a `yo` (px/s, positiva si se acerca). */
+export function acercamiento(yo, rv) {
+  const dx = rv.x - yo.x,
+    dy = rv.y - yo.y,
+    d = Math.max(1e-6, Math.hypot(dx, dy));
+  return -((rv.vx - yo.vx) * dx + (rv.vy - yo.vy) * dy) / d;
+}
+
+/** Ángulo de la tronera más cercana a la dirección (x, y) desde el centro. */
+export function troneraCercana(x, y) {
+  const a = Math.atan2(y, x);
+  let mejor = EST.salidas[0],
+    dm = Infinity;
+  for (const s of EST.salidas) {
+    const d = Math.abs(Math.atan2(Math.sin(a - s), Math.cos(a - s)));
+    if (d < dm) {
+      dm = d;
+      mejor = s;
+    }
+  }
+  return mejor;
+}
+
+const norm = (x, y, m = 1) => {
+  const n = Math.hypot(x, y);
+  return n > 1e-6 ? [(x / n) * m, (y / n) * m] : [0, 0];
+};
+
+/** Crea un controlador de IA con su propio estado. */
+export function crearIA({ dificultad = 'NORMAL', estr = 'EQUILIBRADA', azar = Math.random } = {}) {
+  return {
+    dificultad,
+    estr,
+    azar,
+    /** Estado de la máquina: 'ATACAR' | 'ESQUIVAR' | 'AGUANTAR'. */
+    estado: 'AGUANTAR',
+    tEstado: 0,
+    t: 0,
+    ox: 0,
+    oy: 0,
+    ret: -1,
+    get dif() {
+      return DIFICULTADES[this.dificultad];
+    },
+    rango([a, b]) {
+      return a + (b - a) * this.azar();
+    },
+    /** Peonza de un rival del torneo; fija su personalidad y dificultad. */
+    generarRival(r) {
+      this.estr = r.estr;
+      if (r.dificultad) this.dificultad = r.dificultad;
+      return crearBey(
+        r.nombre,
+        CAT.map((c, k) => CATALOGO[c][r.p[k]]),
+      );
+    },
+    /** Rival al azar para el combate rápido (la dificultad es la elegida, no se toca). */
+    generar() {
+      const ks = Object.keys(ESTRAT);
+      this.estr = ks[Math.floor(this.azar() * 4)];
+      const busc = this.estr === 'DEFENSA' ? 'DEFENSA' : this.estr === 'ATAQUE' ? 'ATAQUE' : 'RESISTENCIA';
+      const sel = CAT.map(c => {
+        const op = CATALOGO[c];
+        return this.estr !== 'EQUILIBRADA' && this.azar() < 0.75
+          ? op.find(p => p.estilo === busc)
+          : op[Math.floor(this.azar() * op.length)];
+      });
+      return crearBey(sel[0].nombre.split(' ')[0] + ' ' + sel[1].nombre.split(' ')[0], sel);
+    },
+    /** [potencia (0, 1], ángulo [-1, 1]] del lanzamiento. También reinicia la máquina de estados. */
+    lanzamiento() {
+      const pot = Math.min(1, this.rango(this.dif.potencia));
+      const a =
+        this.estr === 'ATAQUE'
+          ? -(0.5 + this.azar() * 0.4)
+          : this.estr === 'EQUILIBRADA'
+            ? (this.azar() * 2 - 1) * 0.7
+            : (this.azar() - 0.5) * 0.3;
+      this.ret = -1;
+      this.t = 0;
+      this.ox = this.oy = 0;
+      this.estado = 'AGUANTAR';
+      this.tEstado = 0;
+      return [pot, a];
+    },
+    /** Elige el estado según la presión y la amenaza, con histéresis para que no parpadee. */
+    decidir(yo, rv) {
+      const dif = this.dif,
+        p = presion(yo, rv, this.estr, dif),
+        d = Math.hypot(rv.x - yo.x, rv.y - yo.y),
+        amenaza =
+          enJuego(rv) &&
+          ((d < D_AMENAZA && acercamiento(yo, rv) > V_AMENAZA) || (d < 260 && habActiva(rv, 'EMBESTIDA')));
+      const margen = this.estado === 'ATACAR' ? -0.08 : 0.08;
+      let nuevo;
+      if (!enJuego(rv)) nuevo = 'AGUANTAR';
+      else if (dif.esquiva && amenaza && p < PERSONALIDAD[this.estr].esquiva) nuevo = 'ESQUIVAR';
+      else if (p > margen) nuevo = 'ATACAR';
+      else nuevo = 'AGUANTAR';
+      if (nuevo !== this.estado && (nuevo === 'ESQUIVAR' || this.tEstado >= T_MIN_ESTADO)) {
+        this.estado = nuevo;
+        this.tEstado = 0;
+      }
+    },
+    /** Inclinación (ix, iy) con módulo ≤ 1. Se recalcula cada `reaccion` segundos. */
+    inclinacion(yo, rv, dt) {
+      this.t -= dt;
+      this.tEstado += dt;
+      if (this.t > 0) return [this.ox, this.oy];
+      const dif = this.dif;
+      this.t = this.rango(dif.reaccion);
+      this.decidir(yo, rv);
+      let [ix, iy] =
+        this.estado === 'ATACAR' ? this.atacar(yo, rv) : this.estado === 'ESQUIVAR' ? this.esquivar(yo, rv) : this.aguantar(yo);
+      // Error de puntería
+      if (dif.ruido > 0 && (ix || iy)) {
+        const e = (this.azar() * 2 - 1) * dif.ruido,
+          c = Math.cos(e),
+          s = Math.sin(e);
+        [ix, iy] = [ix * c - iy * s, ix * s + iy * c];
+      }
+      // Cuidar las troneras propias: solo cerca de una y si se va hacia fuera. El resto del borde
+      // ya lo devuelve el labio del estadio, así que no hace falta huir de toda la pared.
+      const r = Math.hypot(yo.x, yo.y);
+      if (r > EST.radio * R_PELIGRO && dif.cuida > 0) {
+        const ux = yo.x / r,
+          uy = yo.y / r,
+          vr = yo.vx * ux + yo.vy * uy,
+          a = Math.atan2(yo.y, yo.x),
+          cerca = enSalida(a) || enSalida(a + 0.25) || enSalida(a - 0.25);
+        if (cerca && vr > 0) {
+          const f = dif.cuida * Math.min(1, (r / EST.radio - R_PELIGRO) / (1 - R_PELIGRO) + vr / (2 * EST.velExp));
+          ix -= ux * f * 1.5;
+          iy -= uy * f * 1.5;
+        }
+      }
+      const n = Math.hypot(ix, iy);
+      if (n > 1) {
+        ix /= n;
+        iy /= n;
+      }
+      this.ox = ix;
+      this.oy = iy;
+      return [ix, iy];
+    },
+    atacar(yo, rv) {
+      const dif = this.dif,
+        px = rv.x + rv.vx * dif.anticipa,
+        py = rv.y + rv.vy * dif.anticipa,
+        rr = Math.hypot(px, py),
+        contacto = yo.radio + rv.radio;
+      if (dif.troneras && rr > EST.radio * 0.3) {
+        // Colocarse detrás del rival respecto a su tronera más cercana y empujar en esa dirección
+        const s = troneraCercana(px, py),
+          [ux, uy] = norm(Math.cos(s) * EST.radio - px, Math.sin(s) * EST.radio - py),
+          [dx, dy] = norm(px - yo.x, py - yo.y),
+          alineado = dx * ux + dy * uy,
+          d = Math.hypot(px - yo.x, py - yo.y);
+        if (alineado > 0.55 || d < contacto + 12) return norm(px + ux * 60 - yo.x, py + uy * 60 - yo.y);
+        // Punto de ataque detrás del rival; se rodea por fuera de él para no chocar de lado
+        const ax = px - ux * (contacto + 30),
+          ay = py - uy * (contacto + 30);
+        return norm(ax - yo.x, ay - yo.y);
+      }
+      return norm(px - yo.x, py - yo.y);
+    },
+    esquivar(yo, rv) {
+      const [dx, dy] = norm(yo.x - rv.x, yo.y - rv.y);
+      // De las dos perpendiculares, la que va más hacia el centro
+      let [qx, qy] = [-dy, dx];
+      if (qx * -yo.x + qy * -yo.y < 0) [qx, qy] = [dy, -dx];
+      return norm(qx + dx * 0.35, qy + dy * 0.35);
+    },
+    aguantar(yo) {
+      const dif = this.dif;
+      // Dejarse llevar por la órbita: cada grado de inclinación cuesta RPM, así que solo corrige
+      // si se ha alejado mucho del centro (las troneras ya las vigila inclinacion()).
+      const r = Math.hypot(yo.x, yo.y);
+      if (r < EST.radio * dif.calma) return [0, 0];
+      return norm(-yo.x, -yo.y, 0.4);
+    },
+    /** true cuando quiere usar su habilidad ahora. */
+    quiereEspecial(yo, rv, dt) {
+      if (!habDisponible(yo) || !enJuego(rv)) {
+        this.ret = -1;
+        return false;
+      }
+      const dif = this.dif;
+      if (this.ret < 0) this.ret = this.rango(dif.habilidad);
+      this.ret -= dt;
+      if (this.ret > 0) return false;
+      const dx = rv.x - yo.x,
+        dy = rv.y - yo.y,
+        d = Math.hypot(dx, dy),
+        h = habilidad(yo);
+      let ok;
+      if (dif.torpe) ok = true; // la gasta en cuanto puede, aunque no sirva
+      else if (h === 'EMBESTIDA') {
+        // Solo atacando y cerca. Con lectura, la reserva para cuando el rival está en la zona
+        // exterior delante de una tronera y ella detrás: el golpe doble es lo que lo saca.
+        const rr = Math.hypot(rv.x, rv.y),
+          s = troneraCercana(rv.x, rv.y),
+          haciaFuera = (dx * Math.cos(s) + dy * Math.sin(s)) / Math.max(1e-6, d),
+          da = Math.abs(Math.atan2(Math.sin(Math.atan2(rv.y, rv.x) - s), Math.cos(Math.atan2(rv.y, rv.x) - s))),
+          tiro = dif.troneras && rr > EST.radio * 0.4 && da < EST.semi * 2.5 && haciaFuera > 0.3;
+        ok = this.estado === 'ATACAR' && d < 230 && (tiro || tamb(rv) || rv.integridad < 30 || (!dif.troneras && d < 150));
+      } else if (h === 'ESCUDO') ok = d < 150 && (acercamiento(yo, rv) > 160 || habActiva(rv, 'EMBESTIDA'));
+      else ok = tamb(yo) || yo.rpm < yo.rpmMax * 0.3;
+      if (ok) this.ret = -1;
+      return ok;
+    },
+  };
+}
+
+/** IA del rival en el juego. */
+export const IA = crearIA();

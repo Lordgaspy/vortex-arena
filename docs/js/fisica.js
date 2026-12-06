@@ -26,6 +26,10 @@ export const gauss = () => {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 };
 export let cooldown = 0;
+/** Pone a 0 el enfriamiento global entre choques (al empezar un combate, para que no dependa del anterior). */
+export function reiniciarFisica() {
+  cooldown = 0;
+}
 /** Inercia relativa (masa · radio²) frente a una peonza media: con más inercia cuesta más frenar el giro. */
 export const inercia = b => ((b.masa * b.radio * b.radio) / (MASA_REF * RADIO_REF * RADIO_REF)) ** F.EXP_INERCIA;
 /**

@@ -1,5 +1,7 @@
-/** Overlay de depuración (F3): FPS de render, UPS de lógica y factor de interpolación. */
+/** Overlay de depuración (F3): FPS de render, UPS de lógica, factor de interpolación y estado de la IA. */
 import { UPS } from '../pasoFijo.js';
+import { DIFICULTADES, IA } from '../ia.js';
+import { G } from '../partida.js';
 import { alphaActual } from './interpolacion.js';
 import { ctx, H, FONT } from './lienzo.js';
 
@@ -11,7 +13,8 @@ export function alternarDebug() {
 
 export function dibujarDebug() {
   if (!debug.activo) return;
-  const s = `FPS ${debug.fps}  ·  UPS ${debug.ups} / ${UPS}  ·  α ${alphaActual().toFixed(2)}`;
+  let s = `FPS ${debug.fps}  ·  UPS ${debug.ups} / ${UPS}  ·  α ${alphaActual().toFixed(2)}`;
+  if (G.fase === 'COMBATE') s += `  ·  IA ${DIFICULTADES[IA.dificultad].nombre}: ${IA.estado}`;
   ctx.save();
   ctx.font = `700 15px ${FONT}`;
   ctx.textAlign = 'left';

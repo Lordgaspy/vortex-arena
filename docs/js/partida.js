@@ -18,7 +18,7 @@ import {
   usarEstadio,
 } from './modelo.js';
 import { activarEspecial, pasoFisica } from './fisica.js';
-import { ESTRAT, IA } from './ia.js';
+import { DIF_IDS, DIFICULTADES, ESTRAT, IA } from './ia.js';
 import { crearFX } from './efectos.js';
 import { SND } from './audio.js';
 
@@ -33,16 +33,18 @@ export const FIN = {
 export const PTS_VICT = 3,
   DUR_LANZ = 3;
 export const RIVALES = [
-  { nombre: 'Nilo', titulo: 'El aprendiz', estr: 'EQUILIBRADA', p: [2, 2, 2, 1], est: 'CLASICO', dif: 0.25 },
-  { nombre: 'Brisa', titulo: 'La muralla', estr: 'DEFENSA', p: [1, 1, 1, 1], est: 'PROFUNDO', dif: 0.5 },
-  { nombre: 'Garfio', titulo: 'El cazador', estr: 'ATAQUE', p: [0, 0, 0, 0], est: 'PLANO', dif: 0.75 },
+  // nivel: solo para la barra de la pantalla del torneo; dificultad: la de la IA (ver ia.js)
+  { nombre: 'Nilo', titulo: 'El aprendiz', estr: 'EQUILIBRADA', p: [2, 2, 2, 1], est: 'CLASICO', nivel: 0.25, dificultad: 'FACIL' },
+  { nombre: 'Brisa', titulo: 'La muralla', estr: 'DEFENSA', p: [1, 1, 1, 1], est: 'PROFUNDO', nivel: 0.5, dificultad: 'NORMAL' },
+  { nombre: 'Garfio', titulo: 'El cazador', estr: 'ATAQUE', p: [0, 0, 0, 0], est: 'PLANO', nivel: 0.75, dificultad: 'NORMAL' },
   {
     nombre: 'Oráculo',
     titulo: 'Campeón invicto',
     estr: 'RESISTENCIA',
     p: [2, 1, 2, 2],
     est: 'CLASICO',
-    dif: 1.0,
+    nivel: 1.0,
+    dificultad: 'DIFICIL',
   },
 ];
 export const VIDAS = 3;
@@ -75,6 +77,22 @@ export const REC = {
     } catch (e) {}
   },
 };
+/** Dificultad del combate rápido, guardada entre visitas. */
+export const PREF_DIF = {
+  clave: 'vortex-arena-dificultad',
+  get() {
+    try {
+      const v = localStorage.getItem(this.clave);
+      if (DIF_IDS.includes(v)) return v;
+    } catch (e) {}
+    return 'NORMAL';
+  },
+  guardar(v) {
+    try {
+      localStorage.setItem(this.clave, v);
+    } catch (e) {}
+  },
+};
 export const CONSEJO = {
   ATAQUE: 'Consejo: aguanta en el centro con resistencia y deja que gaste sus RPM.',
   DEFENSA: 'Consejo: una defensa no sale fácil; gánale por resistencia o búscale el estallido.',
@@ -85,6 +103,8 @@ export const G = {
   fase: 'MENU',
   menuOp: 0,
   menuEst: 0,
+  /** Dificultad elegida para el combate rápido: 'FACIL' | 'NORMAL' | 'DIFICIL'. */
+  dificultad: PREF_DIF.get(),
   modo: 'RAPIDO',
   torneo: null,
   prevRival: null,
@@ -206,8 +226,9 @@ export function empezarPartida(j, rival = null) {
     G.r = IA.generarRival(r);
     G.nombreRival = r.nombre + ' · ' + r.titulo;
   } else {
+    IA.dificultad = G.dificultad;
     G.r = IA.generar();
-    G.nombreRival = 'IA · ' + ESTRAT[IA.estr];
+    G.nombreRival = 'IA ' + DIFICULTADES[G.dificultad].nombre + ' · ' + ESTRAT[IA.estr];
   }
   G.pj = G.pr = G.ronda = 0;
   prepLanz(true);
@@ -249,15 +270,20 @@ export function pulsar(a) {
   if (ganchos.pulsar?.(a)) return;
   switch (G.fase) {
     case 'MENU':
+      // menuOp: 0 = estadio y 1 = dificultad (combate rápido), 2 = torneo
       if (a === 'ARRIBA' || a === 'ABAJO') {
-        G.menuOp = 1 - G.menuOp;
+        G.menuOp = (G.menuOp + (a === 'ABAJO' ? 1 : 2)) % 3;
         SND.play('UI');
       } else if ((a === 'IZQUIERDA' || a === 'DERECHA') && G.menuOp === 0) {
         G.menuEst = (G.menuEst + (a === 'DERECHA' ? 1 : 2)) % 3;
         SND.play('UI');
+      } else if ((a === 'IZQUIERDA' || a === 'DERECHA') && G.menuOp === 1) {
+        G.dificultad = DIF_IDS[(DIF_IDS.indexOf(G.dificultad) + (a === 'DERECHA' ? 1 : 2)) % 3];
+        PREF_DIF.guardar(G.dificultad);
+        SND.play('UI');
       } else if (a === 'CONFIRMAR' || a === 'ACCION') {
         SND.play('UI');
-        if (G.menuOp === 0) empezarRapido(TIPO_IDS[G.menuEst]);
+        if (G.menuOp !== 2) empezarRapido(TIPO_IDS[G.menuEst]);
         else empezarTorneo();
       }
       break;

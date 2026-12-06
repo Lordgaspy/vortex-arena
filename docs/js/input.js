@@ -4,7 +4,8 @@
  * joystick además a un vector analógico en `G.stick`.
  */
 import { SND } from './audio.js';
-import { G, pulsar } from './partida.js';
+import { G, PREF_DIF, pulsar } from './partida.js';
+import { DIF_IDS } from './ia.js';
 import { CX, CY, ESC_A, H, W, cv } from './render/lienzo.js';
 import { alternarDebug } from './render/debug.js';
 import { botonesPara, direcciones, nuevas, pomoJoystick, sePuedePausar, vectorJoystick } from './tactil.js';
@@ -67,11 +68,23 @@ export function instalarEntrada() {
     e.preventDefault();
     const [lx, ly] = aLogico(e);
     if (G.fase === 'MENU') {
-      if (ly >= 200 && ly <= 430) {
+      if (ly >= 300 && ly <= 375) {
+        // Fila del estadio: tocar a los lados lo cambia, en el centro juega
         if (G.menuOp !== 0) G.menuOp = 0;
         else pulsar(lx < 520 ? 'IZQUIERDA' : lx > 800 ? 'DERECHA' : 'CONFIRMAR');
-      } else if (ly >= 460 && ly <= 650) {
-        if (G.menuOp !== 1) G.menuOp = 1;
+      } else if (ly >= 385 && ly <= 430 && lx >= 430 && lx < 784) {
+        // Botones de dificultad: el tocado queda elegido
+        G.menuOp = 1;
+        const i = Math.min(2, Math.floor((lx - 430) / 118));
+        if (G.dificultad !== DIF_IDS[i]) {
+          G.dificultad = DIF_IDS[i];
+          PREF_DIF.guardar(G.dificultad);
+        }
+      } else if (ly >= 190 && ly <= 470) {
+        if (G.menuOp === 2) G.menuOp = 0;
+        else pulsar('CONFIRMAR');
+      } else if (ly >= 490 && ly <= 680) {
+        if (G.menuOp !== 2) G.menuOp = 2;
         else pulsar('CONFIRMAR');
       }
       return;
