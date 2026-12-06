@@ -32,7 +32,9 @@ test('todos los mensajes sobreviven a escribir → leer', () => {
     msg.input(7, [0.6, -0.8], ['ACCION']),
     msg.seleccion([0, 1, 2, 0]),
     msg.lanzamiento(-0.25, 0.9),
+    msg.partida('PLANO', [0, 1, 2, 0], [2, 2, 2, 2]),
     msg.snap({ tick: 2, ack: 7, fase: 'COMBATE', tf: 1.5, pj: 1, pr: 0, ronda: 2, j, r }),
+    msg.snap({ tick: 3, ack: 7, fase: 'FIN_RONDA', tf: 0, pj: 2, pr: 0, ronda: 2, j, r, fin: 'ESTALLIDO', gana: 'j' }),
   ];
   for (const m of mensajes) assert.deepEqual(ida(m), m, m.t);
   assert.equal(msg.hola('x').v, VERSION);
@@ -76,6 +78,8 @@ test('un INPUT trucado no pasa la validación', () => {
     { t: 'SELECCION', sel: [0, 1, 2, 3] },
     { t: 'SELECCION', sel: [0, 1, 2] },
     { t: 'LANZ', ang: 2, pot: 0.5 },
+    { t: 'PARTIDA', est: 'LUNA', sj: [0, 0, 0, 0], sr: [0, 0, 0, 0] },
+    { t: 'PARTIDA', est: 'PLANO', sj: [0, 0, 0, 9], sr: [0, 0, 0, 0] },
     { t: 'ADIOS', motivo: 'porque sí' },
   ];
   for (const m of malos) assert.equal(ida(m), null, JSON.stringify(m));
@@ -89,6 +93,8 @@ test('una foto con peonzas imposibles se descarta', () => {
   assert.equal(ida({ ...base, j: { ...base.j, int: 500 } }), null);
   assert.equal(ida({ ...base, r: { ...base.r, estado: 'VOLANDO' } }), null);
   assert.equal(ida({ ...base, fase: 'MENU' }), null);
+  assert.equal(ida({ ...base, fin: 'GANO_YO' }), null);
+  assert.equal(ida({ ...base, gana: 'yo' }), null);
   assert.equal(ida({ ...base, ev: [{ t: 'CHOQUE', origen: 'yo' }] }), null);
 });
 

@@ -118,17 +118,24 @@ export const msg = {
   }),
   /** Invitado → host: piezas elegidas en el garaje (índice 0..2 por categoría). */
   seleccion: sel => ({ t: 'SELECCION', sel: [...sel] }),
+  /**
+   * Host → invitado: empieza una partida. Estadio y piezas de los dos (índices 0..2), para que el
+   * invitado construya las mismas peonzas (colores, radio) y solo reciba lo que cambia.
+   */
+  partida: (est, sj, sr) => ({ t: 'PARTIDA', est, sj: [...sj], sr: [...sr] }),
   /** Invitado → host: ángulo (-1..1) y potencia (0..1) fijados en el lanzamiento. */
   lanzamiento: (ang, pot) => ({ t: 'LANZ', ang: q(ang, 3), pot: q(pot, 3) }),
   /**
    * Host → invitado: foto del estado. `ack` es el último INPUT del invitado ya aplicado y `ev`
    * los eventos de este intervalo (choques, habilidades...) para que suene y se vea igual.
    */
-  snap: ({ tick, ack, fase, tf, pj, pr, ronda, j, r, ev = [] }) => ({
+  snap: ({ tick, ack, fase, tf, pj, pr, ronda, j, r, fin = null, gana = null, ev = [] }) => ({
     t: 'SNAP',
     tick,
     ack,
     fase,
+    fin,
+    gana,
     tf: q(tf, 2),
     pj,
     pr,
@@ -141,7 +148,10 @@ export const msg = {
 
 // ---- Validación ------------------------------------------------------------------------------
 
-const FASES = ['GARAJE', 'LANZAMIENTO', 'COMBATE', 'FIN_RONDA', 'FIN_PARTIDA', 'ESPERA'];
+const FASES = ['GARAJE', 'LANZAMIENTO', 'COMBATE', 'FIN_RONDA', 'FIN_PARTIDA'];
+const FINES = [null, 'DESGASTE', 'EXPULSION', 'ESTALLIDO', 'EMPATE'];
+const ESTADIOS = ['CLASICO', 'PLANO', 'PROFUNDO'];
+const esSeleccion = sel => Array.isArray(sel) && sel.length === 4 && sel.every(i => esEntero(i, 0, 2));
 
 const VALIDAR = {
   HOLA: m => esEntero(m.v, 0, 1e6) && esTexto(m.nombre),
@@ -156,12 +166,15 @@ const VALIDAR = {
     Array.isArray(m.a) &&
     m.a.length <= MAX_ACCIONES &&
     m.a.every(a => ACCIONES_RED.includes(a)),
-  SELECCION: m => Array.isArray(m.sel) && m.sel.length === 4 && m.sel.every(i => esEntero(i, 0, 2)),
+  SELECCION: m => esSeleccion(m.sel),
+  PARTIDA: m => ESTADIOS.includes(m.est) && esSeleccion(m.sj) && esSeleccion(m.sr),
   LANZ: m => enRango(m.ang, -1, 1) && enRango(m.pot, 0, 1),
   SNAP: m =>
     esEntero(m.tick, 0, Number.MAX_SAFE_INTEGER) &&
     esEntero(m.ack, -1, Number.MAX_SAFE_INTEGER) &&
     FASES.includes(m.fase) &&
+    FINES.includes(m.fin) &&
+    [null, 'j', 'r'].includes(m.gana) &&
     enRango(m.tf, 0, 1e6) &&
     esEntero(m.pj, 0, 99) &&
     esEntero(m.pr, 0, 99) &&
