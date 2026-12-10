@@ -20,11 +20,13 @@ import {
   usarEstadio,
 } from './modelo.js';
 import { activarEspecial, pasoFisica } from './fisica.js';
-import { LANZ } from './parametros.js';
 import { DIF_IDS, DIFICULTADES, ESTRAT, IA } from './ia.js';
 import { crearFX } from './efectos.js';
 import { SND } from './audio.js';
-import { potenciaEn } from './red/host.js';
+import { lanzarBey, potenciaEn } from './lanzamiento.js';
+
+/** Se re-exporta para quien lo importaba de aquí. */
+export { lanzarBey };
 
 /** Efectos activos. La repetición los cambia por unos propios y luego los restaura. */
 export let FX = crearFX();
@@ -268,19 +270,6 @@ export function prepLanz(nueva) {
   lanzarB(G.j, -d, 0, 0, 0, 0);
   lanzarB(G.r, d, 0, 0, 0, 0);
   cambiar('LANZAMIENTO');
-}
-export function lanzarBey(b, lado, ang, pot) {
-  const d = EST.radio * 0.62,
-    th = (ang * 70 * Math.PI) / 180,
-    v = LANZ.V_MIN + pot * (LANZ.V_MAX - LANZ.V_MIN);
-  lanzarB(
-    b,
-    lado * d,
-    (Math.random() - 0.5) * 20,
-    -lado * Math.cos(th) * v,
-    -lado * Math.sin(th) * v,
-    LANZ.RPM_MIN + pot * (LANZ.RPM_MAX - LANZ.RPM_MIN),
-  );
 }
 export function pulsar(a) {
   if (ganchos.pulsar?.(a)) return;

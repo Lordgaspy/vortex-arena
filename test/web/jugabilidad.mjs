@@ -15,7 +15,7 @@ import { CAT, CATALOGO, TIPO_IDS, crearBey, enJuego, tipoDe, usarEstadio } from 
 import { F } from '../../docs/js/parametros.js';
 import { activarEspecial, pasoFisica, reiniciarFisica } from '../../docs/js/fisica.js';
 import { crearIA } from '../../docs/js/ia.js';
-import { lanzarBey } from '../../docs/js/partida.js';
+import { lanzarBey } from '../../docs/js/lanzamiento.js';
 import { conSemilla, crearAzar } from '../../docs/js/azar.js';
 
 const DT = 1 / 60,

@@ -10,7 +10,7 @@ import { CAT, CATALOGO, TIPO_IDS, crearBey, enJuego, usarEstadio } from '../../d
 import { activarEspecial, pasoFisica, reiniciarFisica } from '../../docs/js/fisica.js';
 import { ESTRAT, crearIA } from '../../docs/js/ia.js';
 import { combateIA, DT, T_MAX } from '../../docs/js/iaVsIa.js';
-import { lanzarBey } from '../../docs/js/partida.js';
+import { lanzarBey } from '../../docs/js/lanzamiento.js';
 import { conSemilla, crearAzar } from '../../docs/js/azar.js';
 import { REGLAS } from '../../docs/js/reglasIA.js';
 
