@@ -112,9 +112,39 @@ export const RADIO_ESTADIO = 330,
  * y empuje (cuánto retrocede el rival al recibir su choque, sin cambiar el daño).
  */
 export const BONUS_TIPO = {
-  // Ajustado con test/web/tipos.mjs para un piedra-papel-tijera: Ataque > Resistencia > Defensa > Ataque
+  // Reajustado junto con AJUSTE_PIEZA con test/web/jugabilidad.mjs (garaje): con las piezas que de
+  // verdad monta la gente, ningún tipo gana más del ~57 % a otro. Antes (Defensa 1,2; Resistencia
+  // 1,3 y 0,85; Equilibrio 1,12 y 0,94) había piedra-papel-tijera solo entre las peonzas de
+  // referencia, y con piezas mezcladas el Ataque perdía contra todos.
   ATAQUE: { impacto: 1, defensa: 1, fric: 1, agi: 0, empuje: 1.3 },
-  DEFENSA: { impacto: 1, defensa: 1.2, fric: 1, agi: 0, empuje: 1 },
-  RESISTENCIA: { impacto: 1, defensa: 1.3, fric: 0.85, agi: 0, empuje: 1 },
-  EQUILIBRIO: { impacto: 1, defensa: 1.12, fric: 0.94, agi: 0, empuje: 1 },
+  DEFENSA: { impacto: 1, defensa: 1.05, fric: 1, agi: 0, empuje: 1 },
+  RESISTENCIA: { impacto: 1, defensa: 1.15, fric: 0.8, agi: 0, empuje: 1 },
+  EQUILIBRIO: { impacto: 1, defensa: 1, fric: 0.97, agi: 0, empuje: 1 },
 };
+
+/**
+ * Ajustes de equilibrio de piezas (solo web). El catálogo de modelo.js sigue idéntico al de Java
+ * (lo vigila el test de paridad); aquí se sustituyen campos de una pieza por su valor en la web.
+ * Ajustado con test/web/jugabilidad.mjs (garaje) para que ninguna pieza ni combinación domine.
+ */
+export const AJUSTE_PIEZA = {
+  // Núcleos: la Tortuga (Escudo) perdía el 66 % de sus combates y el Fénix (Renacer) ganaba el 63 %
+  'Tortuga Titán': { imp: 1.2, fric: 0.03 }, // Java: imp 0.9, fric 0.05
+  'Fénix Eterno': { fric: 0.04 }, // Java: 0.02
+  // Anillos y discos: el peso manda (más inercia y defensa); los ligeros reciben peso o golpe
+  'Halo Liso': { imp: 1.0, peso: 15 }, // Java: imp 0.85, peso 13
+  'Martillo 42': { imp: 1.2 }, // Java: 1.15
+  'Bastión 48': { fric: 0.05 }, // Java: 0.02 (el disco más pesado era además el que menos frenaba)
+  'Perímetro 38': { peso: 45 }, // Java: 38
+  // Puntas: la Bola (defensa) rozaba menos que la Aguja (resistencia) y ganaba el 62 %
+  'Plana Rush': { fric: 0.5 }, // Java: 0.55
+  'Bola Muro': { fric: 0.5 }, // Java: 0.36
+  'Aguja Eterna': { fric: 0.38 }, // Java: 0.5
+};
+
+/**
+ * Lanzamiento (solo web): la potencia (0..1) del medidor se convierte en RPM y velocidad iniciales.
+ * Un mal lanzamiento debe costar, pero no decidir el combate (ver jugabilidad.mjs, habilidad).
+ * Con 3000 RPM al 0 %, un lanzamiento al 100 % ganaba el 78 % a uno al 50 % sin mando; con 4500, el 67 %.
+ */
+export const LANZ = { RPM_MIN: 4500, RPM_MAX: 6000, V_MIN: 180, V_MAX: 420 };

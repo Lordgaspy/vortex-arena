@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CAT, CATALOGO, TIPOS_PEONZA, TIPO_PEONZA_IDS, crearBey, tipoDe } from '../../docs/js/modelo.js';
+import { CAT, CATALOGO, TIPOS_PEONZA, TIPO_PEONZA_IDS, crearBey, piezaWeb, tipoDe } from '../../docs/js/modelo.js';
 import { BONUS_TIPO } from '../../docs/js/parametros.js';
 import { duelo, enfrentar } from './tipos.mjs';
 
@@ -19,19 +19,20 @@ test('el preset de cada tipo da ese tipo', () => {
 
 test('el bonus del tipo entra en las stats que usa la física', () => {
   const r = crearBey('R', piezas([2, 2, 2, 2]));
-  const sinBonus = piezas([2, 2, 2, 2]).reduce((s, p) => s + p.fric, 0);
+  const sinBonus = piezas([2, 2, 2, 2]).map(piezaWeb).reduce((s, p) => s + p.fric, 0);
   assert.ok(Math.abs(r.fric - sinBonus * BONUS_TIPO.RESISTENCIA.fric) < 1e-12);
   assert.equal(crearBey('A', piezas([0, 0, 0, 0])).empuje, BONUS_TIPO.ATAQUE.empuje);
 });
 
-test('piedra, papel, tijera: cada tipo gana en su caso favorable (simulación con semilla)', () => {
-  const caso = (a, b) => {
-    const r = duelo(a, b, 10);
-    assert.ok(r.victorias > 0.55, `${a} debería ganar a ${b}: ${(100 * r.victorias).toFixed(0)} %`);
-    return r.expulsiones;
-  };
-  const exp = [caso('ATAQUE', 'RESISTENCIA'), caso('RESISTENCIA', 'DEFENSA'), caso('DEFENSA', 'ATAQUE')];
-  assert.ok(Math.max(...exp) > 0.05, 'el Ataque consigue expulsiones');
+test('con las piezas que monta la gente ningún tipo domina a otro (simulación con semilla)', () => {
+  // Antes se pedía piedra-papel-tijera entre las peonzas de referencia, pero con piezas mezcladas
+  // no se cumplía y un tipo arrasaba (ver test/web/jugabilidad.mjs). Ahora se pide equilibrio real.
+  const { gana } = enfrentar(60, 3);
+  for (const a of TIPO_PEONZA_IDS)
+    for (const b of TIPO_PEONZA_IDS)
+      if (a !== b) assert.ok(gana(a, b) < 0.7, `${a} gana demasiado a ${b}: ${(100 * gana(a, b)).toFixed(0)} %`);
+  const ataque = TIPO_PEONZA_IDS.filter(b => b !== 'ATAQUE').map(b => duelo('ATAQUE', b, 10).expulsiones);
+  assert.ok(Math.max(...ataque) > 0.05, 'el Ataque consigue expulsiones');
 });
 
 test('con piezas al azar ningún final desaparece', () => {

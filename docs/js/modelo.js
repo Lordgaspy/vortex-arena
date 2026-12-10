@@ -4,7 +4,7 @@
  * Espejo de model/Pieza.java, model/Peonza.java y model/Estadio.java. Los parámetros físicos
  * (giro de referencia, pendientes, troneras...) viven en parametros.js.
  */
-import { BONUS_TIPO, ESTADIOS, RADIO_ESTADIO, RPM_REF, TRONERAS, UMBRAL_TAMB } from './parametros.js';
+import { AJUSTE_PIEZA, BONUS_TIPO, ESTADIOS, RADIO_ESTADIO, RPM_REF, TRONERAS, UMBRAL_TAMB } from './parametros.js';
 
 export { RPM_REF, UMBRAL_TAMB };
 export const CAT = ['NUCLEO', 'ANILLO', 'DISCO', 'PUNTA'];
@@ -88,7 +88,10 @@ export function tipoDe(piezas) {
   for (const p of piezas) n[p.estilo] = (n[p.estilo] ?? 0) + 1;
   return Object.keys(n).find(e => n[e] >= 3) ?? 'EQUILIBRIO';
 }
-export function crearBey(nombre, [b, a, d, p]) {
+/** Pieza tal como la usa la web: la del catálogo (= Java) con sus ajustes de equilibrio. */
+export const piezaWeb = p => (AJUSTE_PIEZA[p.nombre] ? { ...p, ...AJUSTE_PIEZA[p.nombre] } : p);
+export function crearBey(nombre, piezas) {
+  const [b, a, d, p] = piezas.map(piezaWeb);
   const masa = b.peso + a.peso + d.peso + p.peso,
     tipo = tipoDe([b, a, d, p]),
     k = BONUS_TIPO[tipo];

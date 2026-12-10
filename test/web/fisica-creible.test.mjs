@@ -86,13 +86,16 @@ test('la restitución es configurable y baja con la velocidad del golpe', () => 
 });
 
 test('transferencia según masa: la peonza ligera sale despedida más que la pesada', () => {
-  const ligera = bey([0, 2, 2, 2]),
+  const ligera = bey([0, 0, 0, 2]), // la combinación más ligera del garaje
     pesada = bey([1, 1, 1, 1]);
   assert.ok(pesada.masa > ligera.masa + 10);
   lanzarB(ligera, -ligera.radio + 0.5, 0, 150, 0, 5000);
   lanzarB(pesada, pesada.radio - 0.5, 0, -150, 0, 5000);
   colisionar(ligera, pesada, []);
-  assert.ok(Math.abs(ligera.vx - 150) > Math.abs(pesada.vx + 150) * 1.2);
+  // Conservación del momento: el cambio de velocidad va en proporción inversa a la masa
+  const ratio = Math.abs(ligera.vx - 150) / Math.abs(pesada.vx + 150);
+  assert.ok(ratio > 1.15, `la ligera debería salir bastante más despedida (${ratio.toFixed(2)})`);
+  assert.ok(Math.abs(ratio - pesada.masa / ligera.masa) < 0.02);
 });
 
 test('transferencia según velocidad relativa: un choque rápido empuja más que un roce', () => {
