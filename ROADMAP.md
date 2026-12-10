@@ -66,9 +66,9 @@ global a un objeto `Mundo`, reconexión del online) queda para cuando se pueda r
 | Fuente Rajdhani propia y CSP sin orígenes externos ni `localhost` | ✅ Hecho (PR #42) | #40 |
 | Ventana de `potenciaCreible()` con tope: el invitado no la amplía inflando su ping | ✅ Hecho (PR #43) | #40 |
 | README, ROADMAP y CHANGELOG con los datos reales (tests, paridad, online, equilibrio) | ✅ Hecho | #40 |
-| Huellas guardadas de combates con semilla para detectar cambios silenciosos | Pendiente | — |
-| `potenciaEn` y `lanzarBey` al núcleo y test de arquitectura (el núcleo no importa de `red/`) | Pendiente | — |
-| Rasgo `carga` de `patrones.js`: medir la carga del rival, no la velocidad relativa | Pendiente | — |
+| Huellas guardadas de combates con semilla para detectar cambios silenciosos | ✅ Hecho | #45 |
+| `potenciaEn` y `lanzarBey` al núcleo y test de arquitectura (el núcleo no importa de `red/`) | Pendiente | #45 |
+| Rasgo `carga` de `patrones.js`: medir la carga del rival, no la velocidad relativa | Pendiente | #45 |
 | Estado global a un objeto `Mundo` (sin romper huellas ni paridad) | Pendiente (crítico) | — |
 | Reconexión: `LLENA` como reintento, identidad del host y errores de señalización no fatales | Pendiente (crítico) | — |
 
