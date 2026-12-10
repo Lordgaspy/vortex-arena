@@ -6,6 +6,11 @@ import { fotoEvento, msg } from './protocolo.js';
 
 /** Fotos por segundo que el host manda al invitado. La física sigue a 60 UPS. */
 export const SNAPS_POR_SEG = 30;
+/**
+ * Acciones del invitado guardadas a la espera del siguiente paso de física. Un humano no pulsa más
+ * de unas pocas por paso; un cliente trucado que inunde de INPUT no puede hacer crecer la cola.
+ */
+export const MAX_PENDIENTES = 16;
 
 /**
  * Cola de mandos del invitado.
@@ -28,7 +33,7 @@ export class ColaInputs {
     if (m.s <= this.ultimo) return false;
     this.ultimo = m.s;
     this.incl = [m.x, m.y];
-    this.pendientes.push(...m.a);
+    for (const a of m.a) if (this.pendientes.length < MAX_PENDIENTES) this.pendientes.push(a);
     return true;
   }
   /** Lo que se aplica en este paso de física: inclinación actual y acciones nuevas. */
@@ -65,4 +70,33 @@ export class EmisorSnaps {
     this.eventos = [];
     return m;
   }
+}
+
+/** Velocidad angular (rad/s) de la barra de potencia del lanzamiento. */
+export const VEL_BARRA = 4.4;
+/**
+ * Potencia del lanzamiento en el instante `tf` de la fase. Única fuente: la usan partida.js (local
+ * y host), online.js (invitado) y potenciaCreible().
+ */
+export const potenciaEn = tf => 0.5 + 0.5 * Math.sin(tf * VEL_BARRA - Math.PI / 2);
+
+/**
+ * El host no se fía de la potencia que manda el invitado (con la consola se podía mandar siempre
+ * 1.0): solo acepta potencias que la barra haya tenido de verdad en los últimos `margen` segundos
+ * de la fase (lo que tarda en llegar el mensaje + el retraso de dibujo del invitado). Si no
+ * cuadra, se queda con el valor alcanzable más cercano.
+ * @param pot potencia recibida (0..1, ya validada)
+ * @param tf tiempo de la fase en el host (s)
+ * @param margen ventana hacia atrás (s)
+ */
+export function potenciaCreible(pot, tf, margen) {
+  const desde = Math.max(0, tf - margen);
+  let lo = Math.min(potenciaEn(desde), potenciaEn(tf)),
+    hi = Math.max(potenciaEn(desde), potenciaEn(tf));
+  // Picos (potencia 1) en tf = (π + 2πk) / VEL_BARRA y valles (0) en tf = 2πk / VEL_BARRA
+  const hay = fase =>
+    Math.floor((tf * VEL_BARRA - fase) / (2 * Math.PI)) >= Math.ceil((desde * VEL_BARRA - fase) / (2 * Math.PI));
+  if (hay(Math.PI)) hi = 1;
+  if (hay(0)) lo = 0;
+  return Math.min(hi, Math.max(lo, pot));
 }
