@@ -45,6 +45,16 @@ PR; las grandes, en el suyo.
 |---|---|---|
 | IA basada en conocimiento: motor de inferencia, reglas por dificultad, patrones del rival y "explicar IA" en F3 (curso IFCT155PO) | 🔍 En revisión | #33 |
 
+## Mejoras de jugabilidad
+
+Medidas con `node test/web/jugabilidad.mjs` (IA contra IA con semilla).
+
+| Mejora | Estado | Issue |
+|---|---|---|
+| Script de medición de jugabilidad | ✅ Hecho (PR #35) | — |
+| Equilibrar piezas, tipos y lanzamiento | 🔍 En revisión | #37 |
+| Contrapesos reales entre tipos de peonza | Pendiente | #38 |
+
 ## Mejoras del online
 
 | Mejora | Estado | Issue |

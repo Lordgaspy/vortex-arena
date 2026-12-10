@@ -236,16 +236,20 @@ export function habilidad(n = 300, semilla = 7, tasas = null) {
     }
     lin.push(`Control: IA DIFICIL contra IA FACIL, misma peonza, gana ${pct(tasa(rs))}`);
   }
-  // c) Lanzamiento: misma peonza, mismo mando; un lado lanza al 100 % y el otro al 50 % (ángulo 0).
-  for (const mando of ['PASIVA', 'IA']) {
-    const rs = [];
-    for (let i = 0; i < nn; i++) {
-      const p = combo(),
-        base = { mando, dificultad: 'NORMAL', p };
-      rs.push(...duelo({ ...base, lanz: [1, 0] }, { ...base, lanz: [0.5, 0] }, 1, semilla * 9300 + i * 10).rs);
+  // c) Lanzamiento: mismo mando; un lado lanza al 100 % y el otro al 50 % (ángulo 0). Con la misma
+  //    peonza (espejo) cualquier ventaja de giro decide el Desgaste, así que se mide también con
+  //    peonzas distintas, que es lo que pasa en una partida de verdad.
+  for (const espejo of [true, false])
+    for (const mando of ['PASIVA', 'IA']) {
+      const rs = [];
+      for (let i = 0; i < nn; i++) {
+        const p = combo(),
+          q = espejo ? p : combo(),
+          base = { mando, dificultad: 'NORMAL' };
+        rs.push(...duelo({ ...base, p, lanz: [1, 0] }, { ...base, p: q, lanz: [0.5, 0] }, 1, semilla * 9300 + i * 10).rs);
+      }
+      lin.push(`Lanzamiento: potencia 100 % contra 50 % (${espejo ? 'misma peonza' : 'peonzas distintas'}, ${mando === 'IA' ? 'las dos con IA Normal' : 'sin mando'}) gana ${pct(tasa(rs))}`);
     }
-    lin.push(`Lanzamiento: potencia 100 % contra 50 % (${mando === 'IA' ? 'las dos con IA Normal' : 'sin mando'}) gana ${pct(tasa(rs))}`);
-  }
   // d) Habilidad contra piezas: la peor quinta parte del garaje con IA Difícil contra la mejor quinta parte con IA Fácil.
   if (tasas) {
     const q = Math.round(tasas.length / 5),

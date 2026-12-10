@@ -1,7 +1,7 @@
 /**
  * Pantallas completas: menú, garaje, torneo, lanzamiento, fin de ronda/partida y repetición.
  */
-import { CAT, CATALOGO, CAT_ETQ, EST, EST_ETQ, HAB, TIPOS, TIPO_IDS, TIPOS_PEONZA, TIPO_PEONZA_IDS, habilidad, stats } from '../modelo.js';
+import { CAT, CATALOGO, CAT_ETQ, EST, EST_ETQ, HAB, TIPOS, TIPO_IDS, TIPOS_PEONZA, TIPO_PEONZA_IDS, habilidad, piezaWeb, stats } from '../modelo.js';
 import { DIFICULTADES, DIF_IDS, ESTRAT, IA } from '../ia.js';
 import {
   CONSEJO,
@@ -177,7 +177,7 @@ export function pantallaGaraje() {
       y = 160 + i * 140,
       w = 600,
       h = 118,
-      p = CATALOGO[c][G.sel[i]];
+      p = piezaWeb(CATALOGO[c][G.sel[i]]); // los valores que usa de verdad la física web
     tarjeta(x, y, w, h, sel ? C.cian : '#2a2f55', sel ? 1 : 0.35);
     txt(CAT_ETQ[c].toUpperCase(), x + 22, y + 28, 15, sel ? C.cian : C.suave, -1);
     txt(`${G.sel[i] + 1} / 3`, x + w - 22, y + 28, 12, C.suave, 1);
