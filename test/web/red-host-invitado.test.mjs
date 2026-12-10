@@ -32,8 +32,8 @@ test('EmisorSnaps: una foto cada 2 pasos a 60 UPS y sin perder eventos intermedi
   const j = bey(), r = bey();
   const e = new EmisorSnaps(30, 60);
   const est = { fase: 'COMBATE', tf: 0, pj: 0, pr: 0, ronda: 1, j, r };
-  assert.equal(e.paso(est, [{ t: 'CHOQUE', origen: j }]), null);
-  const s = e.paso(est, [{ t: 'PARED', x: 1, y: 1 }], 5);
+  assert.equal(e.paso(est, [{ t: 'CHOQUE', x: 0, y: 0, nx: 1, ny: 0, int: 3, origen: j }]), null);
+  const s = e.paso(est, [{ t: 'PARED', x: 1, y: 1, nx: 1, ny: 0, int: 1 }], 5);
   assert.equal(s.tick, 2);
   assert.equal(s.ack, 5);
   assert.deepEqual(s.ev.map(x => x.t), ['CHOQUE', 'PARED']);
@@ -68,7 +68,7 @@ test('BufferSnaps: interpola con 100 ms de retraso', () => {
 
 test('BufferSnaps: descarta fotos fuera de orden y entrega los eventos una vez', () => {
   const b = new BufferSnaps(100);
-  assert.ok(b.meter(foto(4, 0, 0, { ev: [{ t: 'CHOQUE' }] }), 0));
+  assert.ok(b.meter(foto(4, 0, 0, { ev: [{ t: 'CHOQUE', x: 0, y: 0, nx: 1, ny: 0, int: 3, origen: 'j' }] }), 0));
   assert.equal(b.meter(foto(2, 999), 10), false);
   assert.equal(b.meter(foto(4, 999), 10), false);
   assert.equal(b.ultima.tick, 4);
