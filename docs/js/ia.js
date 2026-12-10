@@ -410,5 +410,32 @@ export function crearIA({ dificultad = 'NORMAL', estr = 'EQUILIBRADA', azar = Ma
   };
 }
 
+/**
+ * Explicación de la última decisión en frases cortas, para el modo "explicar IA" del overlay F3:
+ *  1. el estado elegido y la regla que lo quiso (con su "porque");
+ *  2. si la histéresis lo retuvo, que lo diga;
+ *  3. la cadena de reglas disparadas en orden (encadenamiento hacia delante);
+ *  4. las percepciones ciertas y el patrón del rival con sus rasgos.
+ * Devuelve [] si aún no ha decidido nada.
+ */
+export function explicarDecision(ia) {
+  if (!ia.razon) return [];
+  const { traza, memoria, hechos } = ia.razon,
+    deseo = traza.find(t => 'deseo' in t.nuevos)?.regla,
+    mantiene = traza.some(t => t.regla.id === 'mantener'),
+    lineas = [`IA ${DIFICULTADES[ia.dificultad].nombre}: ${memoria.get('accion')}  ←  regla «${deseo?.id}»: ${deseo?.porque}`];
+  if (mantiene && memoria.get('deseo') !== memoria.get('accion'))
+    lineas.push(`Quería ${memoria.get('deseo')}, pero la histéresis la retiene en ${memoria.get('accion')} (lleva poco en el estado)`);
+  lineas.push('Reglas disparadas: ' + traza.map(t => t.regla.id).join(' → '));
+  const ciertos = Object.entries(hechos)
+    .filter(([h, v]) => v === true)
+    .map(([h]) => h);
+  lineas.push('Hechos: ' + (ciertos.join(' · ') || '—'));
+  const r = ia.obs.rasgos;
+  if (ia.patrones)
+    lineas.push(`Patrón del rival: ${ia.obs.estilo ?? 'ninguno'}  (carga ${r.carga.toFixed(2)} · centro ${r.centro.toFixed(2)})`);
+  return lineas;
+}
+
 /** IA del rival en el juego. */
 export const IA = crearIA();

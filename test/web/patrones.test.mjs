@@ -89,3 +89,35 @@ test('contraataque: ante un campero, con más giro, Difícil espera aunque su pr
 test('los patrones no empeoran a Difícil ni a Normal contra sí mismas sin patrones', () => {
   for (const d of ['NORMAL', 'DIFICIL']) assert.ok(conVsSin(d, { n: 15 }) >= 0.5, d);
 });
+
+import { explicarDecision } from '../../docs/js/ia.js';
+
+test('explicar IA: dice qué regla decidió, por qué, la cadena, los hechos y el patrón', () => {
+  usarEstadio('CLASICO');
+  const ia = crearIA({ dificultad: 'DIFICIL', estr: 'RESISTENCIA', azar: crearAzar(1) }),
+    yo = bey(),
+    rv = bey();
+  assert.deepEqual(explicarDecision(ia), [], 'sin decisión aún, nada que explicar');
+  lanzarB(yo, 0, 0, 0, 0, 5500);
+  lanzarB(rv, 120, 0, -400, 0, 5500);
+  ia.tEstado = 1;
+  ia.decidir(yo, rv);
+  const [primera, ...resto] = explicarDecision(ia);
+  assert.match(primera, /^IA Difícil: ESQUIVAR {2}← {2}regla «esquivar»: /);
+  assert.ok(resto.some(l => l === 'Reglas disparadas: peligro_de_choque → esquivar → estado_asentado → cambiar'), resto.join('\n'));
+  assert.ok(resto.some(l => l.startsWith('Hechos: ') && l.includes('amenaza')));
+  assert.ok(resto.some(l => l.startsWith('Patrón del rival: ninguno')));
+});
+
+test('explicar IA: avisa cuando la histéresis retiene el estado', () => {
+  usarEstadio('CLASICO');
+  const ia = crearIA({ dificultad: 'DIFICIL', estr: 'EQUILIBRADA', azar: crearAzar(1) }),
+    yo = bey(),
+    rv = bey();
+  lanzarB(yo, 0, 0, 0, 0, 2000);
+  lanzarB(rv, 150, 0, 0, 0, 5500);
+  ia.tEstado = 0; // acaba de entrar en AGUANTAR y querría ATACAR
+  ia.decidir(yo, rv);
+  assert.equal(ia.estado, 'AGUANTAR');
+  assert.ok(explicarDecision(ia).some(l => l.startsWith('Quería ATACAR, pero la histéresis')));
+});
