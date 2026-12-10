@@ -31,8 +31,8 @@ import { SND } from './audio.js';
 import { t as tr } from './i18n.js';
 import { ESTADO, SalaHost, SalaInvitado, textoError } from './red/sala.js';
 import { crearTransportePeerJS } from './red/transporte-peerjs.js';
-import { ColaInputs, EmisorSnaps, potenciaCreible, potenciaEn } from './red/host.js';
-import { BufferSnaps, EmisorInputs, RETRASO_MS } from './red/invitado.js';
+import { ColaInputs, EmisorSnaps, margenLanzamiento, potenciaCreible, potenciaEn } from './red/host.js';
+import { BufferSnaps, EmisorInputs } from './red/invitado.js';
 import { crearCodigoSala, enlaceSala, limpiarNombre, msg, salaDeUrl } from './red/protocolo.js';
 
 const LANZ_CADA_MS = 150;
@@ -182,12 +182,11 @@ function alMensajeHost(m) {
 }
 
 /**
- * Ventana (s) en la que la potencia del invitado puede haber estado en su barra: ida y vuelta de la
- * red, su retraso de dibujo y algo de holgura para el jitter. Sin ping medido, una estimación generosa.
+ * Ventana (s) en la que la potencia del invitado puede haber estado en su barra. Con tope: ver
+ * margenLanzamiento() en red/host.js.
  */
 function margenLanz() {
-  const ping = O.sala.ping ?? 300;
-  return Math.min(1, (ping + RETRASO_MS) / 1000 + 0.15);
+  return margenLanzamiento(O.sala.ping);
 }
 
 function intentarEmpezar() {

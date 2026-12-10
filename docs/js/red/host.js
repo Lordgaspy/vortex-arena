@@ -3,6 +3,7 @@
  * Módulo puro (sin red ni DOM): `partida.js` le pasa lo que llega y le pide lo que hay que enviar.
  */
 import { fotoEvento, msg } from './protocolo.js';
+import { RETRASO_MS } from './invitado.js';
 
 /** Fotos por segundo que el host manda al invitado. La física sigue a 60 UPS. */
 export const SNAPS_POR_SEG = 30;
@@ -99,4 +100,21 @@ export function potenciaCreible(pot, tf, margen) {
   if (hay(Math.PI)) hi = 1;
   if (hay(0)) lo = 0;
   return Math.min(hi, Math.max(lo, pot));
+}
+
+/** Ventana mínima y máxima (s) que el host concede al lanzamiento del invitado en potenciaCreible(). */
+export const MARGEN_MIN_LANZ = 0.25,
+  MARGEN_MAX_LANZ = 0.45;
+
+/**
+ * Ventana (s) para potenciaCreible() a partir del ping medido (ms): ida y vuelta de la red, el
+ * retraso de dibujo del invitado y holgura para el jitter. El ping lo mide el host con los ecos del
+ * latido, y el invitado puede inflarlo retrasando sus ecos; sin tope, la ventana llegaba a 1 s (el
+ * 70 % de una vuelta de la barra) y casi siempre incluía el pico. Con 0,45 s cubre el 31 % y sigue
+ * bastando para un ping real de hasta unos 200 ms. Sin ping medido se supone uno alto.
+ * @param pingMs ping en ms, o null si aún no hay medida
+ */
+export function margenLanzamiento(pingMs) {
+  const p = Number.isFinite(pingMs) ? Math.max(0, pingMs) : 300;
+  return Math.min(MARGEN_MAX_LANZ, Math.max(MARGEN_MIN_LANZ, (p + RETRASO_MS) / 1000 + 0.1));
 }

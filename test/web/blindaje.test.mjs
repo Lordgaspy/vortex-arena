@@ -6,7 +6,14 @@ import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { escribir, fotoEvento, leer, limpiarNombre, msg } from '../../docs/js/red/protocolo.js';
-import { ColaInputs, MAX_PENDIENTES as MAX_ACC, potenciaCreible, potenciaEn } from '../../docs/js/red/host.js';
+import {
+  ColaInputs,
+  MARGEN_MAX_LANZ,
+  MAX_PENDIENTES as MAX_ACC,
+  margenLanzamiento,
+  potenciaCreible,
+  potenciaEn,
+} from '../../docs/js/red/host.js';
 import { BufferSnaps, MAX_EVENTOS_COLA } from '../../docs/js/red/invitado.js';
 import { ESPERA_SALUDO_MS, ESTADO, MAX_PENDIENTES, SalaHost, SalaInvitado } from '../../docs/js/red/sala.js';
 import { crearTransportePeerJS } from '../../docs/js/red/transporte-peerjs.js';
@@ -85,6 +92,17 @@ test('lanzamiento: el host no acepta una potencia que la barra no ha tenido', ()
   // Si en la ventana hubo un pico, 1.0 es legítimo
   const pico = Math.PI / 4.4;
   assert.equal(potenciaCreible(1, pico + 0.1, 0.35), 1);
+});
+
+test('lanzamiento: el invitado no puede ampliar la ventana de potencia inflando su ping (auditoría #40)', () => {
+  // Retrasando los ecos del latido, el ping medido sube; antes la ventana llegaba a 1 s
+  assert.equal(margenLanzamiento(5000), MARGEN_MAX_LANZ);
+  assert.ok(margenLanzamiento(null) <= MARGEN_MAX_LANZ);
+  assert.ok(margenLanzamiento(NaN) <= MARGEN_MAX_LANZ);
+  // A 1,4 s el último pico (0,71 s) queda fuera de 0,45 s: no se acepta un 1.0 (con 1 s de ventana, sí)
+  assert.ok(potenciaCreible(1, 1.4, margenLanzamiento(5000)) < 0.8);
+  // Un invitado honrado con 80 ms de ping que fijó en el pico 0,25 s antes sigue teniendo su 1.0
+  assert.equal(potenciaCreible(1, Math.PI / 4.4 + 0.25, margenLanzamiento(80)), 1);
 });
 
 // ---- Sala -------------------------------------------------------------------------------------

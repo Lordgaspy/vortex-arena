@@ -30,7 +30,9 @@ sequenceDiagram
 - **Blindaje contra clientes trucados** (auditoría dic. 2026, `test/web/blindaje.test.mjs`): quien
   conecta tiene 10 s para saludar o se le cierra, y como mucho se atienden 4 saludos a la vez; la
   cola de acciones del invitado tiene tope; la potencia del lanzamiento la acota el host a lo que la
-  barra ha marcado de verdad en la última fracción de segundo (`potenciaCreible`); solo se aceptan
+  barra ha marcado de verdad en la última fracción de segundo (`potenciaCreible`, con una ventana de
+  0,25 a 0,45 s según el ping: tiene tope porque el invitado puede inflar su ping retrasando los
+  ecos del latido; con más de unos 300 ms de ping real se le puede recortar algo de potencia); solo se aceptan
   mensajes de texto; los canales que no llegan a abrirse se cierran. La página lleva una CSP que
   solo deja ejecutar JS propio y conectar con el servidor de salas.
 - **Latidos** cada segundo: miden el ping y, si en 5 s no llega nada, se da la conexión por caída.
