@@ -4,6 +4,10 @@ on:
   push:
   pull_request:
 
+# La CI solo necesita leer el código: el token de GitHub no puede escribir en el repo.
+permissions:
+  contents: read
+
 jobs:
   build-test:
     runs-on: ubuntu-latest
