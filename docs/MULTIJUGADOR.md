@@ -85,3 +85,6 @@ de que cargue la página, define en la consola o con `page.addInitScript` de Pla
 ```js
 globalThis.VORTEX_PEERJS = { host: 'localhost', port: 9000, path: '/', secure: false };
 ```
+
+La CSP de `index.html` solo deja conectar con `0.peerjs.com`, no con `localhost`. Para usar el
+servidor local, crea el contexto de Playwright con `browser.newContext({ bypassCSP: true })`.

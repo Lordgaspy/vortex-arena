@@ -4,7 +4,7 @@
  */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { escribir, fotoEvento, leer, limpiarNombre, msg } from '../../docs/js/red/protocolo.js';
 import { ColaInputs, MAX_PENDIENTES as MAX_ACC, potenciaCreible, potenciaEn } from '../../docs/js/red/host.js';
 import { BufferSnaps, MAX_EVENTOS_COLA } from '../../docs/js/red/invitado.js';
@@ -318,4 +318,20 @@ test('index.html: política CSP que solo permite JS propio', () => {
   assert.deepEqual(reglas['object-src'], ["'none'"]);
   assert.ok(reglas['connect-src'].includes('wss://0.peerjs.com'), 'el online puede hablar con el servidor de salas');
   assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html), 'sin <script> inline');
+  // Auditoría P0 (#40): ni Google Fonts ni localhost en la política de producción
+  assert.deepEqual(reglas['font-src'], ["'self'"]);
+  for (const [k, v] of Object.entries(reglas))
+    assert.ok(!v.some(o => /googleapis|gstatic|localhost/.test(o)), `${k} no permite orígenes externos de más`);
+});
+
+test('index.html: no carga nada de otros dominios (fuente propia en docs/fonts)', () => {
+  const html = readFileSync(new URL('../../docs/index.html', import.meta.url), 'utf8');
+  // Toda etiqueta que carga algo (link, script, img) apunta a una ruta relativa, salvo rel="license"
+  for (const [etiqueta] of html.matchAll(/<(?:link|script|img)\b[^>]*>/g)) {
+    if (/\brel="license"/.test(etiqueta)) continue;
+    const url = etiqueta.match(/\b(?:href|src)="([^"]+)"/)?.[1];
+    if (url) assert.ok(!/^(?:https?:)?\/\//.test(url), `recurso externo: ${etiqueta}`);
+  }
+  for (const f of ['rajdhani-500-latin.woff2', 'rajdhani-700-latin.woff2', 'OFL.txt'])
+    assert.ok(existsSync(new URL('../../docs/fonts/' + f, import.meta.url)), `falta docs/fonts/${f}`);
 });

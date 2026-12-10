@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Política de seguridad: solo se ejecuta JS propio (nada inline ni de otros dominios). Si se cuela un nombre con HTML en algún sitio, no puede ejecutar nada ni mandar datos fuera. Ver CLAUDE.md. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com http://localhost:* ws://localhost:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Vortex Arena: juego de peonzas 2D con física, IA, torneo y sonido sintetizado. Demo web del proyecto Java 21.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vortex Arena · Combate de peonzas en el navegador</title>
@@ -30,9 +30,12 @@
 <meta name="twitter:description" content="Combate de peonzas con física, IA y torneo. Gratis y sin instalar nada, desde el navegador.">
 <meta name="twitter:image" content="https://lordgaspy.github.io/vortex-arena/img/og-vortex-arena.jpg">
 <meta name="twitter:image:alt" content="Dos peonzas chocando en el estadio circular de Vortex Arena junto al título del juego">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<!-- Fuente Rajdhani (SIL OFL 1.1, ver fonts/OFL.txt) alojada aquí: la página no pide nada a otros dominios. -->
+<link rel="preload" href="fonts/rajdhani-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/rajdhani-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:Rajdhani;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/rajdhani-500-latin.woff2) format('woff2')}
+@font-face{font-family:Rajdhani;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/rajdhani-700-latin.woff2) format('woff2')}
 /* VOICE: arcade de torneo, nocturno y eléctrico.
    IDEA: la consola del juego Java original, portada a canvas con la misma física y balance.
    PICTURE: el propio juego ocupa toda la pantalla; en táctil, joystick a la izquierda y botones a la derecha.
