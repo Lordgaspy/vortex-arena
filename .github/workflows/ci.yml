@@ -27,7 +27,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '22.23.5' # exacta: las huellas guardadas dependen del último decimal de Math.*
 
       - name: Tests de la versión web (node --test, sin dependencias)
         run: node --test test/web/*.test.mjs
