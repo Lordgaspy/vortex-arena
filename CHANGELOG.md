@@ -3,6 +3,14 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
+### Seguridad
+- `test.sh` comprueba el sha256 del JAR de JUnit en cada ejecución y la CI corre con
+  `permissions: contents: read` (PR #41).
+- La fuente Rajdhani va en `docs/fonts/` (licencia OFL) en vez de Google Fonts; la CSP queda en
+  `font-src 'self'` y ya no permite `localhost` (PR #42).
+- Online: la ventana de potencia que acepta el host tiene tope (0,25-0,45 s); antes el invitado podía
+  ampliarla hasta 1 s inflando su ping (PR #43).
+
 ### Cambiado
 - Versión web dividida en módulos ES (`docs/js/`): modelo, física, IA, partida, audio, efectos, entrada y render.
   Mismo comportamiento (comprobado frame a frame con azar sembrado).

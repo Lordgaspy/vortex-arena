@@ -5,7 +5,7 @@
 [![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
 ![Sin dependencias](https://img.shields.io/badge/dependencias-0-brightgreen)
-![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20134-brightgreen)
+![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20155-brightgreen)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
 **Juego 2D de combates de peonzas** hecho en **Java 21 puro** (Swing + Java2D): física de peonza, IA con
@@ -37,9 +37,9 @@ cada versión, los fallos que encontré y cómo los resolví.
 
 | | |
 |---|---|
-| 🌐 **Online 1 contra 1** | Creas una sala, mandas el enlace y jugáis desde dos ordenadores, sin servidor propio (WebRTC con PeerJS). Cada uno pone su nombre y, si se corta la conexión, la partida espera 30 s a que vuelva el otro. |
+| 🌐 **Online 1 contra 1** | Creas una sala, mandas el enlace y jugáis desde dos ordenadores, sin servidor propio (WebRTC con PeerJS). Cada uno pone su nombre y, si se corta la conexión, la partida espera 30 s a que vuelva el otro. Es una **demo técnica**: está probado con una red simulada en los tests, pero falta la prueba entre dos redes reales ([#30](https://github.com/Lordgaspy/vortex-arena/issues/30)), y el anfitrión juega sin retardo mientras el invitado ve el combate unos 150 ms tarde. |
 | 🤖 **IA con 3 dificultades** | Un sistema basado en reglas con motor de inferencia propio (atacar, esquivar o aguantar) que decide según el giro y la Integridad de las dos peonzas y **reconoce tu estilo de juego**. Pulsa `F3` en combate y te explica qué regla ha disparado y por qué. [Más abajo](#ia-basada-en-conocimiento-curso-de-ia) cómo apliqué el curso de IA. |
-| 🧩 **Tipos de peonza** | Ataque, Defensa, Resistencia y Equilibrio, con un piedra-papel-tijera medido con simulaciones: el Ataque gana a la Resistencia, la Resistencia a la Defensa y la Defensa al Ataque. |
+| 🧩 **Tipos de peonza** | Ataque, Defensa, Resistencia y Equilibrio, según el estilo de tus piezas. Hoy ningún tipo gana más del 63 % a otro con piezas mezcladas; el piedra-papel-tijera entre tipos está en marcha ([#38](https://github.com/Lordgaspy/vortex-arena/issues/38)). |
 | 📱 **Móvil** | Joystick virtual y botones que solo aparecen en pantallas táctiles. |
 | 🗣️ **ES / EN** | Sale en el idioma del navegador y se puede cambiar. |
 
@@ -50,7 +50,7 @@ cada versión, los fallos que encontré y cómo los resolví.
 | ![Menú](docs/img/01-menu.png) | ![Torneo](docs/img/03-torneo.png) |
 | **Menú**: combate rápido (eliges estadio) o torneo | **Torneo**: 4 rivales cada vez más difíciles, 3 vidas |
 | ![Garaje](docs/img/02-garaje.png) | ![Lanzamiento](docs/img/04-lanzamiento.png) |
-| **Garaje**: montas tu peonza con 4 piezas (81 combinaciones) | **Lanzamiento**: fijas la potencia (3000–6000 rpm) y el ángulo |
+| **Garaje**: montas tu peonza con 4 piezas (81 combinaciones) | **Lanzamiento**: fijas la potencia (4500–6000 rpm) y el ángulo |
 | ![Combate](docs/img/05-combate.png) | ![Habilidad](docs/img/06-habilidad.png) |
 | **Combate**: guías tu peonza mientras pierde giro | **Habilidades**: cada núcleo tiene la suya (aquí, el Escudo) |
 | ![Repetición](docs/img/07-repeticion.png) | ![Victoria](docs/img/08-victoria.png) |
@@ -107,13 +107,16 @@ Sin scripts: `javac -d bin $(find src -name '*.java') && java -cp bin app.Main`
 ## Tecnología
 
 - **Java 21** estándar: Swing + Java2D para dibujar, `javax.sound.sampled` para el audio y la
-  Preferences API para guardar los récords. **Cero dependencias** en el juego.
+  Preferences API para guardar los récords. **Cero dependencias** en el juego. En la web, lo único de
+  fuera es PeerJS 1.5.4 para el online, copiado en `docs/vendor/` con su licencia, y la fuente Rajdhani
+  (licencia OFL), alojada en `docs/fonts/`: la página no pide nada a otros dominios.
 - Java moderno: `record` (con validación en el constructor compacto), `enum` con `switch` exhaustivo y colecciones inmutables.
 - **JUnit 5** solo para los tests.
 - **GitHub Actions**: en cada *push* compila con `-Xlint:all -Werror`, pasa los tests y ejecuta el
   simulador de equilibrio en los tres estadios.
-- La [versión web](docs/index.html) es una versión en JavaScript (Canvas + Web Audio) con la misma física,
-  IA y equilibrio, para poder probarlo sin instalar nada. Está dividida en **módulos ES** (`docs/js/`), sin
+- La [versión web](docs/index.html) es una versión en JavaScript (Canvas + Web Audio) que parte del mismo
+  catálogo, estadios y constantes que Java y amplía la física (inercia, arrastre de la punta, borde cóncavo)
+  y la IA (motor de reglas), para poder probarlo sin instalar nada. Está dividida en **módulos ES** (`docs/js/`), sin
   *bundler* ni dependencias, y tiene sus propios tests con `node --test` (`test/web/`), incluido uno que
   **lee el código Java y comprueba que catálogo, estadios y constantes físicas coinciden** con la web.
 
@@ -215,18 +218,23 @@ medible. Esas reglas no están.
 
 ## Calidad
 
-- **61 tests en Java y 134 en la web** que comprueban leyes (conservación del momento, restitución, que el muro contenga...) en
+- **61 tests en Java y 155 en la web** que comprueban leyes (conservación del momento, restitución, que el muro contenga...) en
   vez de números concretos, para que sigan siendo válidos aunque se reequilibre el juego.
-- **Simulador de equilibrio**: 600 combates IA contra IA por estadio para medir qué estilo gana y cuánto
-  dura una ronda. Con él ajusté las piezas para que ningún estilo domine.
+- **Simulador de equilibrio**: combates IA contra IA con semilla para medir qué estilo gana y cuánto
+  dura una ronda (`node test/web/jugabilidad.mjs todo 300 21`). Estado actual de la web, con la semilla 21:
+  las 81 combinaciones del garaje ganan entre el 17 % y el 74 % contra rivales al azar, y el Desgaste
+  decide entre el 38 % y el 55 % de los combates. Todavía hay combinaciones flojas: el equilibrado sigue
+  abierto ([#38](https://github.com/Lordgaspy/vortex-arena/issues/38)). Todo está medido IA contra IA, no
+  con jugadores.
 - **Refactorizaciones verificadas**: tras cada cambio de estructura comprobé que el simulador daba
   exactamente los mismos resultados y que las capturas coincidían **píxel a píxel**.
 
 ## Decisiones técnicas
 
-- **Java congelado como referencia.** La versión Java queda como motor original y todo lo nuevo va
-  en la web. Un test lee el código Java y comprueba que lo que comparten (catálogo, estadios y
-  constantes) sigue igual. Cuando la web cambia algo a propósito, se saca del test y se explica en el PR.
+- **Java congelado como referencia histórica, de catálogo y de constantes.** La versión Java queda
+  como motor original y todo lo nuevo va en la web. Un test lee el código Java y comprueba que lo que
+  comparten (catálogo, estadios y constantes marcadas "= Java" en `parametros.js`) sigue igual. La física
+  y la IA de la web son más amplias y no se comparan con Java en comportamiento. Cuando la web cambia algo a propósito, se saca del test y se explica en el PR.
 - **Paso fijo con interpolación.** La lógica va siempre a 60 actualizaciones por segundo y el dibujo
   interpola entre pasos, así se juega igual en una pantalla de 60 Hz que en una de 144 Hz.
 - **Refactors demostrados con capturas.** Misma partida con `Math.random` sembrado y
@@ -234,7 +242,7 @@ medible. Esas reglas no están.
   no ha cambiado nada.
 - **Equilibrio con simulaciones con semilla.** Las partidas IA contra IA son deterministas con una
   semilla. Con ellas mido cuánto gana cada dificultad y cada tipo de peonza antes de tocar un número,
-  y los tests vigilan que el orden se mantenga.
+  y los tests vigilan que ningún tipo domine a otro con piezas mezcladas.
 - **Online con host autoritativo.** Solo el anfitrión simula la física y el invitado manda sus mandos,
   así no hay dos físicas que se desincronicen. Todo lo que llega por la red se valida. Detalles y
   riesgos en [docs/MULTIJUGADOR.md](docs/MULTIJUGADOR.md).
@@ -255,7 +263,7 @@ medible. Esas reglas no están.
 
 👉 Detalle completo, fallos y soluciones en **[docs/HISTORIA.md](docs/HISTORIA.md)** · [CHANGELOG](CHANGELOG.md)
 
-Cómo lo he desarrollado
+## Cómo lo he desarrollado
 
 Este proyecto es el resultado de trabajar mano a mano con Claude (la IA de Anthropic) bajo una dinámica de pair programming y revisión de código.
 

@@ -3,7 +3,7 @@
  * Comprueba que las etiquetas existen y que los ficheros a los que apuntan están en docs/.
  */
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 
 const DOCS = new URL('../../docs/', import.meta.url);
@@ -61,4 +61,15 @@ test('la web declara la licencia MIT del repo', () => {
   const licencia = readFileSync(new URL('../LICENSE', DOCS), 'utf8');
   assert.match(licencia, /^MIT License/);
   assert.match(licencia, /Copyright \(c\) 2026 Lordgaspy/);
+});
+
+test('los README declaran el número real de tests web (auditoría #40: decía 134 con 152)', () => {
+  const dir = new URL('./', import.meta.url);
+  const n = readdirSync(dir)
+    .filter(f => f.endsWith('.test.mjs'))
+    .reduce((s, f) => s + (readFileSync(new URL(f, dir), 'utf8').match(/^test\(/gm) ?? []).length, 0);
+  for (const r of ['README.md', 'README.en.md']) {
+    const txt = readFileSync(new URL('../../' + r, import.meta.url), 'utf8');
+    assert.match(txt, new RegExp(`web%20${n}-brightgreen`), `${r}: la insignia tiene que decir web ${n}`);
+  }
 });
