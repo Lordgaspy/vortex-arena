@@ -31,6 +31,20 @@ test('patrones: reconoce a quien espera quieto en el centro y a quien carga a me
   assert.equal(observar(8, vaga).estilo, null, 'moverse lejos sin cargar no es ningún patrón');
 });
 
+test('patrones: si soy yo quien carga contra un rival quieto, el rival no es agresivo', () => {
+  const yo = bey(),
+    rv = bey(),
+    obs = crearObservador();
+  for (let t = 0; t < 10; t += DT) {
+    // Yo embisto desde 200 px a 400 px/s; el rival no se mueve
+    lanzarB(yo, t % 1 < 0.5 ? 200 : 250, 0, -400, 0, 5000);
+    lanzarB(rv, 0, 0, 0, 0, 5000);
+    obs.observar(yo, rv, DT);
+  }
+  assert.ok(obs.rasgos.carga < 0.05, `carga ${obs.rasgos.carga}`);
+  assert.notEqual(obs.estilo, 'AGRESIVO');
+});
+
 test('patrones: no etiqueta antes del tiempo mínimo de observación', () => {
   assert.equal(observar(T_MIN_OBSERVACION - 0.2, quieto).estilo, null);
 });

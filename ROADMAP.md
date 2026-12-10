@@ -68,7 +68,7 @@ global a un objeto `Mundo`, reconexión del online) queda para cuando se pueda r
 | README, ROADMAP y CHANGELOG con los datos reales (tests, paridad, online, equilibrio) | ✅ Hecho | #40 |
 | Huellas guardadas de combates con semilla para detectar cambios silenciosos | ✅ Hecho | #45 |
 | `potenciaEn` y `lanzarBey` al núcleo y test de arquitectura (el núcleo no importa de `red/`) | ✅ Hecho | #45 |
-| Rasgo `carga` de `patrones.js`: medir la carga del rival, no la velocidad relativa | Pendiente | #45 |
+| Rasgo `carga` de `patrones.js`: medir la carga del rival, no la velocidad relativa | ✅ Hecho | #45 |
 | Estado global a un objeto `Mundo` (sin romper huellas ni paridad) | Pendiente (crítico) | — |
 | Reconexión: `LLENA` como reintento, identidad del host y errores de señalización no fatales | Pendiente (crítico) | — |
 

@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
-![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20160-brightgreen)
+![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20161-brightgreen)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **A 2D spinning-top battle game** I first built in **plain Java 21** (Swing + Java2D) and then took to the
@@ -104,7 +104,7 @@ system** with an inference engine I wrote myself, no libraries.
 60 seeded matches give **exactly** the same result as before, and a test compares 20,000 decisions made by
 the rules against the original state machine. Then I added patterns and measured them
 (`node test/web/patrones.mjs`, 600 matches per figure): Hard with patterns beats itself without them
-**54.5 %** of the time and Normal **56 %** with identical tops; with random tops there is no noticeable
+**54 %** of the time and Normal **55 %** with identical tops; with random tops there is no noticeable
 effect (50-51 %).
 
 What **didn't** work counts too: going after an opponent waiting in the centre made Hard worse (47 %),
