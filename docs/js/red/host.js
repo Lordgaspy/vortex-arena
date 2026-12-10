@@ -4,6 +4,7 @@
  */
 import { fotoEvento, msg } from './protocolo.js';
 import { RETRASO_MS } from './invitado.js';
+import { VEL_BARRA, potenciaEn } from '../lanzamiento.js';
 
 /** Fotos por segundo que el host manda al invitado. La física sigue a 60 UPS. */
 export const SNAPS_POR_SEG = 30;
@@ -73,13 +74,8 @@ export class EmisorSnaps {
   }
 }
 
-/** Velocidad angular (rad/s) de la barra de potencia del lanzamiento. */
-export const VEL_BARRA = 4.4;
-/**
- * Potencia del lanzamiento en el instante `tf` de la fase. Única fuente: la usan partida.js (local
- * y host), online.js (invitado) y potenciaCreible().
- */
-export const potenciaEn = tf => 0.5 + 0.5 * Math.sin(tf * VEL_BARRA - Math.PI / 2);
+// La barra de potencia vive en el núcleo (lanzamiento.js); se re-exporta para online.js y los tests.
+export { VEL_BARRA, potenciaEn };
 
 /**
  * El host no se fía de la potencia que manda el invitado (con la consola se podía mandar siempre

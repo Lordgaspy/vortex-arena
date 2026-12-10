@@ -6,7 +6,7 @@
 import { CAT, CATALOGO, crearBey, enJuego, usarEstadio } from './modelo.js';
 import { activarEspecial, pasoFisica, reiniciarFisica } from './fisica.js';
 import { crearIA } from './ia.js';
-import { lanzarBey } from './partida.js';
+import { lanzarBey } from './lanzamiento.js';
 import { conSemilla } from './azar.js';
 
 export const DT = 1 / 60,
