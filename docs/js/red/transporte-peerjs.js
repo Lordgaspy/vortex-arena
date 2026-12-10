@@ -38,7 +38,9 @@ export function cargarPeerJS(url = URL_PEERJS) {
 function envolver(dc) {
   return {
     enviar: texto => dc.open && dc.send(texto),
-    alMensaje: cb => dc.on('data', d => cb(typeof d === 'string' ? d : String(d))),
+    // Solo texto: un cliente trucado puede abrir el canal con otra serialización y mandar objetos
+    // o binario; eso no es un mensaje del protocolo y se descarta antes de llegar a leer()
+    alMensaje: cb => dc.on('data', d => typeof d === 'string' && cb(d)),
     alCerrar: cb => {
       dc.on('close', cb);
       dc.on('error', cb);
@@ -71,15 +73,29 @@ export function crearTransportePeerJS(opciones = globalThis.VORTEX_PEERJS ?? {})
       });
       // Si se cae solo la señalización, las partidas abiertas siguen: se reintenta en silencio
       peer.on('disconnected', () => !peer.destroyed && peer.reconnect());
-      peer.on('connection', dc => dc.on('open', () => cbs.entrante(envolver(dc))));
+      peer.on('connection', dc => {
+        // Una conexión entrante que no llega a abrirse (NAT, o alguien probando) se cierra: si no,
+        // cada intento dejaba un RTCPeerConnection vivo en el host
+        const reloj = setTimeout(() => dc.close(), TIMEOUT_CONEXION_MS);
+        dc.on('open', () => {
+          clearTimeout(reloj);
+          cbs.entrante(envolver(dc));
+        });
+      });
       return peer.id;
     },
     conectar(id) {
       return new Promise((ok, mal) => {
         const dc = peer.connect(id, { reliable: true, serialization: 'json' });
+        let hecho = false;
         const fin = (fn, v) => {
+          if (hecho) return;
+          hecho = true;
           clearTimeout(reloj);
           peer.off('error', alError);
+          // Intento fallido: se cierra el canal. Antes quedaba abierto a medias y la reconexión
+          // (un intento cada 2 s durante 30 s) acumulaba conexiones WebRTC sin cerrar
+          if (fn === mal) dc.close();
           fn(v);
         };
         const alError = e => e.type === 'peer-unavailable' && fin(mal, { tipo: 'peer-unavailable' });

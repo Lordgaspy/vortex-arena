@@ -25,6 +25,8 @@ export const ESPERA_SALUDO_MS = 10000;
 export const RECONEXION_MS = 30000;
 /** Cada cuánto reintenta conectar el invitado durante la reconexión. */
 export const REINTENTO_MS = 2000;
+/** Conexiones entrantes que el host atiende a la vez mientras saludan. El resto: sala llena. */
+export const MAX_PENDIENTES = 4;
 
 export const ESTADO = {
   ABRIENDO: 'ABRIENDO',
@@ -187,6 +189,12 @@ export class SalaHost extends Sala {
   constructor(transporte, codigo, { nombre = 'Host', ahora = 0 } = {}) {
     super(transporte, nombre, ahora);
     this.codigo = codigo;
+    /**
+     * Conexiones que aún no han saludado. Tienen ESPERA_SALUDO_MS para mandar un HOLA válido; si no,
+     * se cierran. Antes, una conexión que solo mandaba latidos (o ninguna, en plena partida) se
+     * quedaba abierta para siempre: ocupaba la sala y cada intento dejaba un DataChannel colgado.
+     */
+    this.pendientes = new Set();
     transporte.alEntrante(con => this.entrante(con));
   }
   async abrir() {
@@ -209,16 +217,37 @@ export class SalaHost extends Sala {
       con.cerrar();
       return;
     }
-    if (this.estado === ESTADO.ESPERANDO && this.enlace) {
+    if ((this.estado === ESTADO.ESPERANDO && this.enlace) || this.pendientes.size >= MAX_PENDIENTES) {
       rechazar(con, MOTIVO.LLENA); // ya hay alguien saludando
       return;
     }
     const enlace = new Enlace(con, this.ahora, {
       alMensaje: m => this.recibir(enlace, m),
-      alCerrar: () => this.perdido('desconexion', enlace),
+      alCerrar: () => {
+        this.pendientes.delete(enlace);
+        this.perdido('desconexion', enlace);
+      },
     });
     enlace.pendiente = true;
+    enlace.desde = this.ahora;
+    this.pendientes.add(enlace);
     if (this.estado === ESTADO.ESPERANDO) this.enlace = enlace;
+  }
+  tick(ahora) {
+    super.tick(ahora);
+    for (const e of this.pendientes) {
+      if (!e.pendiente || !e.vivo) this.pendientes.delete(e);
+      else if (ahora - e.desde > ESPERA_SALUDO_MS) {
+        this.pendientes.delete(e);
+        if (this.enlace === e) this.enlace = null;
+        e.cerrar();
+      }
+    }
+  }
+  soltar() {
+    for (const e of this.pendientes) e.cerrar();
+    this.pendientes.clear();
+    super.soltar();
   }
   recibir(enlace, m) {
     if (enlace.pendiente) {
@@ -226,6 +255,9 @@ export class SalaHost extends Sala {
       const vuelve = this.estado === ESTADO.CONECTADO || this.estado === ESTADO.RECONECTANDO;
       if (m.v !== VERSION || (vuelve && m.token !== this.token)) {
         rechazar(enlace, m.v !== VERSION ? MOTIVO.VERSION : MOTIVO.LLENA);
+        this.pendientes.delete(enlace);
+        enlace.pendiente = false; // ya no cuenta como saludo pendiente ni recibe más
+        enlace.vivo = false; // lo que llegue hasta que se cierre se ignora
         if (this.enlace === enlace) this.enlace = null;
         return;
       }
@@ -239,6 +271,7 @@ export class SalaHost extends Sala {
         this.reconexiones++;
       }
       enlace.pendiente = false;
+      this.pendientes.delete(enlace);
       this.enlace = enlace;
       this.token = m.token;
       this.rival = limpiarNombre(m.nombre);
