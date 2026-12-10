@@ -39,6 +39,12 @@ PR; las grandes, en el suyo.
 | Botón de silencio visible siempre y preferencia guardada (el sonido ya existe) | Pendiente | #17 |
 | GIF y capturas nuevas para el README | Pendiente | #32 |
 
+## Mejoras de la IA
+
+| Mejora | Estado | Issue |
+|---|---|---|
+| IA basada en conocimiento: motor de inferencia, reglas por dificultad, patrones del rival y "explicar IA" en F3 (curso IFCT155PO) | 🔍 En revisión | #33 |
+
 ## Mejoras del online
 
 | Mejora | Estado | Issue |

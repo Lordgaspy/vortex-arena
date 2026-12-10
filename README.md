@@ -5,7 +5,7 @@
 [![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
 ![Sin dependencias](https://img.shields.io/badge/dependencias-0-brightgreen)
-![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20113-brightgreen)
+![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20134-brightgreen)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
 **Juego 2D de combates de peonzas** hecho en **Java 21 puro** (Swing + Java2D): física de peonza, IA con
@@ -38,7 +38,7 @@ cada versión, los fallos que encontré y cómo los resolví.
 | | |
 |---|---|
 | 🌐 **Online 1 contra 1** | Creas una sala, mandas el enlace y jugáis desde dos ordenadores, sin servidor propio (WebRTC con PeerJS). Cada uno pone su nombre y, si se corta la conexión, la partida espera 30 s a que vuelva el otro. |
-| 🤖 **IA con 3 dificultades** | Una máquina de estados (atacar, esquivar o aguantar) que decide según el giro y la Integridad de las dos peonzas. Fácil, Normal y Difícil cambian lo rápido que reacciona, lo bien que apunta y si busca las troneras. |
+| 🤖 **IA con 3 dificultades** | Un sistema basado en reglas con motor de inferencia propio (atacar, esquivar o aguantar) que decide según el giro y la Integridad de las dos peonzas y **reconoce tu estilo de juego**. Pulsa `F3` en combate y te explica qué regla ha disparado y por qué. [Más abajo](#ia-basada-en-conocimiento-curso-de-ia) cómo apliqué el curso de IA. |
 | 🧩 **Tipos de peonza** | Ataque, Defensa, Resistencia y Equilibrio, con un piedra-papel-tijera medido con simulaciones: el Ataque gana a la Resistencia, la Resistencia a la Defensa y la Defensa al Ataque. |
 | 📱 **Móvil** | Joystick virtual y botones que solo aparecen en pantallas táctiles. |
 | 🗣️ **ES / EN** | Sale en el idioma del navegador y se puede cambiar. |
@@ -84,7 +84,7 @@ estilo gana siempre.
 | Menú | `↑ ↓` fila (estadio, dificultad o torneo) · `← →` cambiar · `ENTER` jugar |
 | Garaje | `↑ ↓` pieza o tipo · `← →` cambiar · `ENTER` combatir · `ESC` volver |
 | Lanzamiento | `ESPACIO` o clic: fijar potencia · `← →` ángulo |
-| Combate | `WASD`/flechas o mantener y arrastrar el ratón: mover la peonza · `ESPACIO` habilidad · `R` reiniciar ronda · `ESC` volver (en torneo, rendirse) · `M` silenciar · `F3` FPS/UPS (solo web) |
+| Combate | `WASD`/flechas o mantener y arrastrar el ratón: mover la peonza · `ESPACIO` habilidad · `R` reiniciar ronda · `ESC` volver (en torneo, rendirse) · `M` silenciar · `F3` FPS/UPS y explicar la IA (solo web) |
 | Repetición | `ENTER` saltar |
 
 En la versión web también se puede jugar con el dedo en el móvil.
@@ -132,7 +132,7 @@ test/           61 tests JUnit 5: física, modelo, IA, torneo y reglas de la par
 tools/          SimulacionIA (combates IA contra IA para equilibrar) y ExportarSonidos (WAV)
 test/web/       tests de la versión web (node --test): física, IA, partida y paridad con Java
 docs/           versión web jugable (index.html + js/), capturas e historia del proyecto
-docs/js/        modelo, fisica, ia, partida, audio, efectos, input, main y render/ (módulos ES)
+docs/js/        modelo, fisica, ia (+ motorReglas, reglasIA, patrones), partida, audio, efectos, input, main y render/
 ```
 
 La web sigue la misma idea, en módulos ES sin *bundler*:
@@ -141,9 +141,10 @@ La web sigue la misma idea, en módulos ES sin *bundler*:
 flowchart LR
   main[main.js<br/>bucle de paso fijo] --> partida[partida.js<br/>fases y marcador]
   main --> render[render/<br/>lienzo, HUD y pantallas]
-  partida --> fisica[fisica.js] & ia[ia.js<br/>máquina de estados]
+  partida --> fisica[fisica.js] & ia[ia.js<br/>percepción y movimiento]
   fisica --> modelo[modelo.js + parametros.js<br/>piezas, tipos, estadios]
   ia --> modelo
+  ia --> reglas[reglasIA.js<br/>base de conocimiento] & motor[motorReglas.js<br/>motor de inferencia] & patrones[patrones.js<br/>estilo del rival]
   online[online.js] --> red[red/<br/>sala, protocolo, host, invitado] --> peerjs[(PeerJS / WebRTC)]
   online -. ganchos .-> partida
   render --> i18n[i18n.js<br/>ES / EN]
@@ -165,9 +166,56 @@ sabe que existe Swing ni el audio, y por eso se puede testear y simular sin vent
 | **Game loop de paso fijo** | `app.Main` | La física avanza igual en un PC rápido que en uno lento |
 | **Responsabilidad única** | `view/render`, `view/pantalla` | Ninguna clase de dibujo pasa de 250 líneas |
 
+## IA basada en conocimiento (curso de IA)
+
+Entre septiembre y noviembre de 2026 hice el curso **IFCT155PO, *Introducción a la Inteligencia
+Artificial y los Algoritmos*** (180 h). Para aplicarlo a algo real, rehíce la IA del rival de la web:
+antes era una máquina de estados con los `if` escritos a mano; ahora es un **sistema basado en
+conocimiento** con un motor de inferencia que he escrito yo, sin librerías.
+
+![Modo explicar IA (F3)](docs/img/09-explicar-ia.png)
+
+```mermaid
+flowchart LR
+  combate[Combate<br/>posiciones, giro, Integridad] -->|percibir<br/>umbrales| hechos[Hechos simbólicos<br/>amenaza, presion_a_favor...]
+  rival[Lo que hace el rival] -->|EMA + umbrales| patron[Patrón<br/>CAMPERO / AGRESIVO]
+  patron --> hechos
+  hechos --> motor[Motor de inferencia<br/>encadenamiento hacia delante]
+  base[(Base de reglas<br/>una por dificultad)] --> motor
+  motor -->|accion| estado[ATACAR / ESQUIVAR / AGUANTAR]
+  motor -->|traza| f3[F3: explicar IA]
+```
+
+| Tema del curso | Dónde está en el código | Qué hace |
+|---|---|---|
+| **Nociones de IA: agentes** | [`ia.js`](docs/js/ia.js) | La IA es un agente que percibe, decide y actúa cada pocas décimas de segundo. Cada instancia tiene su propio estado. |
+| **Símbolos y métodos numéricos** | `percibir()` en [`ia.js`](docs/js/ia.js) | Traduce números (distancias, velocidades, vida de giro estimada con una integral) a hechos simbólicos como `amenaza` o `pierdo_en_giro`. Lo numérico se queda en la percepción y el movimiento; el razonamiento es simbólico. |
+| **Sistemas basados en conocimiento** | [`reglasIA.js`](docs/js/reglasIA.js) | La base de conocimiento: reglas declarativas `si … entonces …` con prioridad y una explicación en lenguaje natural. Separada del motor: cambiar la IA es cambiar datos, no código. |
+| **Motores de inferencia** | [`motorReglas.js`](docs/js/motorReglas.js) | Encadenamiento hacia delante con ciclo reconocer-actuar, memoria de trabajo monótona, refracción y resolución de conflictos por prioridad y especificidad. Genérico: no sabe nada del juego. |
+| **Reglas** | [`reglasIA.js`](docs/js/reglasIA.js) | Reglas en capas (hechos intermedios → deseo → restricciones → acción) que encadenan: `amenaza ∧ chocar_no_conviene ⇒ peligro_de_choque ⇒ ESQUIVAR`. Cada dificultad es un conjunto de reglas: Fácil no tiene la de esquivar. |
+| **Restricciones** | `estado_asentado`, `esquivar_no_espera` y `validarBase()` | La histéresis es una restricción (no cambiar de estado antes de 0,35 s salvo para esquivar). Y la base se valida al cargar: ids únicos y **estratificación** (quien deriva un hecho tiene más prioridad que quien lo usa), para que la negación por fallo no se equivoque. |
+| **Patrones** | [`patrones.js`](docs/js/patrones.js) | Reconocimiento del estilo del rival: extrae rasgos con medias móviles exponenciales y lo clasifica con umbrales e histéresis. Si te quedas en el centro esperando, la IA lo detecta y aplica `contra_campero`. |
+| **Algoritmos y su evaluación** | [`test/web/patrones.mjs`](test/web/patrones.mjs), [`dificultad.mjs`](test/web/dificultad.mjs) | Cada regla se mide con combates IA contra IA con semilla antes de entrar. Las que no mejoraban nada se quedaron fuera (ver abajo). |
+| **Explicabilidad** | `explicarDecision()` en [`ia.js`](docs/js/ia.js) | Pulsa `F3` en combate: la regla que decidió, por qué, la cadena de reglas disparadas, los hechos y el patrón que ha visto en ti. |
+
+**Cómo comprobé que no rompía nada.** Primero pasé la máquina de estados a reglas sin cambiar su
+comportamiento: 60 combates con semilla dan **exactamente** el mismo resultado que antes, y un test
+compara 20 000 decisiones de las reglas con las de la máquina de estados original. Después añadí los
+patrones y medí (`node test/web/patrones.mjs`, 600 combates por cifra):
+
+| | Con patrones contra sí misma sin ellos |
+|---|---|
+| Difícil, peonzas iguales | **54,5 %** |
+| Normal, peonzas iguales | **56 %** |
+| Con peonzas al azar | 50-51 % (sin efecto apreciable) |
+
+Lo que **no** funcionó también cuenta: ir a por el rival que espera en el centro empeoraba a Difícil
+(47 %), porque en esta física atacar cuesta giro; y esquivar más a un rival agresivo no cambiaba nada
+medible. Esas reglas no están.
+
 ## Calidad
 
-- **61 tests en Java y 113 en la web** que comprueban leyes (conservación del momento, restitución, que el muro contenga...) en
+- **61 tests en Java y 134 en la web** que comprueban leyes (conservación del momento, restitución, que el muro contenga...) en
   vez de números concretos, para que sigan siendo válidos aunque se reequilibre el juego.
 - **Simulador de equilibrio**: 600 combates IA contra IA por estadio para medir qué estilo gana y cuánto
   dura una ronda. Con él ajusté las piezas para que ningún estilo domine.

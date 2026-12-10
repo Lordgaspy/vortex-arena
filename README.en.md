@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
-![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20113-brightgreen)
+![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20134-brightgreen)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **A 2D spinning-top battle game** I first built in **plain Java 21** (Swing + Java2D) and then took to the
@@ -27,7 +27,7 @@ automated tests and continuous integration**.
 | | |
 |---|---|
 | 🌐 **Online 1 vs 1** | Create a room, send the link and play from two computers with no server of my own (WebRTC via PeerJS). Each player picks a name, and if the connection drops the match waits 30 s for the other player to come back. |
-| 🤖 **AI with 3 difficulties** | A state machine (attack, dodge or hold) that decides from both tops' spin and Integrity. Easy, Normal and Hard change how fast it reacts, how well it aims and whether it goes for the gaps. |
+| 🤖 **AI with 3 difficulties** | A rule-based system with its own inference engine (attack, dodge or hold) that decides from both tops' spin and Integrity and **recognises your play style**. Press `F3` during a fight and it explains which rule fired and why. See [how I applied my AI course](#knowledge-based-ai-ai-course). |
 | 🧩 **Top types** | Attack, Defense, Stamina and Balance, with a rock-paper-scissors measured by simulation: Attack beats Stamina, Stamina beats Defense, Defense beats Attack. |
 | 📱 **Mobile** | Virtual joystick and buttons that only appear on touch screens. |
 | 🗣️ **ES / EN** | Starts in your browser's language, and you can switch. |
@@ -47,7 +47,7 @@ a skill: **Rush** (double-impact dash), **Shield** (1.6 s without Integrity dama
 spin back, once per round).
 
 **Controls:** `WASD`/arrows or drag with the mouse or finger to steer · `SPACE` skill · `R` restart the round ·
-`ESC` back · `M` mute · `F3` FPS/UPS and AI state (web).
+`ESC` back · `M` mute · `F3` FPS/UPS and explain the AI (web).
 
 ## Running it
 
@@ -70,13 +70,46 @@ bundler:
 flowchart LR
   main[main.js<br/>fixed-step loop] --> partida[partida.js<br/>phases and score]
   main --> render[render/<br/>canvas, HUD, screens]
-  partida --> fisica[fisica.js] & ia[ia.js<br/>state machine]
+  partida --> fisica[fisica.js] & ia[ia.js<br/>perception and movement]
   fisica --> modelo[modelo.js + parametros.js<br/>parts, types, stadiums]
   ia --> modelo
+  ia --> reglas[reglasIA.js<br/>knowledge base] & motor[motorReglas.js<br/>inference engine] & patrones[patrones.js<br/>opponent style]
   online[online.js] --> red[red/<br/>room, protocol, host, guest] --> peerjs[(PeerJS / WebRTC)]
   online -. hooks .-> partida
   render --> i18n[i18n.js<br/>ES / EN]
 ```
+
+## Knowledge-based AI (AI course)
+
+Between September and November 2026 I took the course **IFCT155PO, *Introduction to Artificial
+Intelligence and Algorithms*** (180 h). To apply it to something real, I rebuilt the web version's
+opponent AI: it used to be a state machine with hand-written `if`s; now it is a **knowledge-based
+system** with an inference engine I wrote myself, no libraries.
+
+![Explain-AI mode (F3)](docs/img/09-explicar-ia.png)
+
+| Course topic | Where in the code | What it does |
+|---|---|---|
+| **AI basics: agents** | [`ia.js`](docs/js/ia.js) | The AI is an agent that perceives, decides and acts every few tenths of a second. Each instance has its own state. |
+| **Symbols and numerical methods** | `percibir()` in [`ia.js`](docs/js/ia.js) | Turns numbers (distances, speeds, remaining spin estimated with an integral) into symbolic facts such as `amenaza` (threat) or `pierdo_en_giro` (losing on spin). Numbers stay in perception and movement; reasoning is symbolic. |
+| **Knowledge-based systems** | [`reglasIA.js`](docs/js/reglasIA.js) | The knowledge base: declarative `if … then …` rules with a priority and a plain-language reason. Kept apart from the engine: changing the AI means changing data, not code. |
+| **Inference engines** | [`motorReglas.js`](docs/js/motorReglas.js) | Forward chaining with a recognise-act cycle, monotonic working memory, refraction and conflict resolution by priority and specificity. Generic: it knows nothing about the game. |
+| **Rules** | [`reglasIA.js`](docs/js/reglasIA.js) | Layered rules (intermediate facts → desire → constraints → action) that chain: `threat ∧ collision_not_worth_it ⇒ collision_danger ⇒ DODGE`. Each difficulty is a rule set: Easy has no dodge rule. |
+| **Constraints** | `estado_asentado`, `esquivar_no_espera` and `validarBase()` | Hysteresis is a constraint (no state change before 0.35 s except to dodge). The rule base is also validated: unique ids and **stratification** (a rule that derives a fact has higher priority than any rule that uses it), so negation as failure never fires too early. |
+| **Patterns** | [`patrones.js`](docs/js/patrones.js) | Recognises the opponent's style: extracts features with exponential moving averages and classifies them with thresholds and hysteresis. If you sit in the centre waiting, the AI notices and applies `contra_campero`. |
+| **Algorithms and evaluation** | [`test/web/patrones.mjs`](test/web/patrones.mjs), [`dificultad.mjs`](test/web/dificultad.mjs) | Every rule is measured with seeded AI-vs-AI matches before it goes in. Rules that didn't help were left out (see below). |
+| **Explainability** | `explicarDecision()` in [`ia.js`](docs/js/ia.js) | Press `F3` in a fight: the rule that decided, why, the chain of fired rules, the facts and the pattern it has seen in you. |
+
+**How I checked nothing broke.** First I moved the state machine to rules without changing its behaviour:
+60 seeded matches give **exactly** the same result as before, and a test compares 20,000 decisions made by
+the rules against the original state machine. Then I added patterns and measured them
+(`node test/web/patrones.mjs`, 600 matches per figure): Hard with patterns beats itself without them
+**54.5 %** of the time and Normal **56 %** with identical tops; with random tops there is no noticeable
+effect (50-51 %).
+
+What **didn't** work counts too: going after an opponent waiting in the centre made Hard worse (47 %),
+because in this physics attacking costs spin; and dodging an aggressive opponent more changed nothing
+measurable. Those rules are not in.
 
 ## Technical decisions
 

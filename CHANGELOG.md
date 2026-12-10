@@ -9,6 +9,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Los finales pasan a llamarse **Desgaste**, **Expulsión** y **Estallido**, y la barra "Burst" pasa a
   **Integridad**, en Java y en la web: nombres propios en vez de términos de una franquicia comercial.
 ### Añadido
+- IA del rival de la web como sistema basado en conocimiento: motor de inferencia de encadenamiento
+  hacia delante (`motorReglas.js`), base de reglas por dificultad (`reglasIA.js`), reconocimiento del
+  estilo del rival (`patrones.js`) y modo "explicar IA" en el overlay F3. Sección en el README que
+  vincula el curso IFCT155PO con el código.
 - Tests de la versión web con `node --test` (sin dependencias) en la CI, incluido un test de paridad que
   lee el código Java y comprueba catálogo, estadios y constantes físicas.
 - Web: vista previa al compartir el enlace (Open Graph y Twitter Card con imagen 1200×630), favicon
