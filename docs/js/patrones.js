@@ -4,7 +4,8 @@
  *
  * Extracción de rasgos: cada paso de física mira al rival y actualiza medias móviles
  * exponenciales (EMA) de unos pocos rasgos con significado de juego, entre 0 y 1:
- *  - carga:  fracción del tiempo que viene rápido hacia mí desde cerca (embestidas).
+ *  - carga:  fracción del tiempo que viene rápido hacia mí desde cerca (embestidas). Cuenta solo su
+ *            velocidad hacia mí, no la relativa: si soy yo quien carga, el rival no es agresivo.
  *  - centro: fracción del tiempo que está quieto cerca del centro (esperando a ganar por Desgaste).
  *
  * Clasificación: reglas de umbral con histéresis (un patrón se reconoce por encima de `entra` y se
@@ -47,7 +48,7 @@ export function crearObservador() {
       const dx = yo.x - rv.x,
         dy = yo.y - rv.y,
         d = Math.max(1e-6, Math.hypot(dx, dy)),
-        hacia = ((rv.vx - yo.vx) * dx + (rv.vy - yo.vy) * dy) / d,
+        hacia = (rv.vx * dx + rv.vy * dy) / d,
         v = Math.hypot(rv.vx, rv.vy),
         k = 1 - Math.exp(-dt / TAU);
       const muestra = {
