@@ -238,3 +238,80 @@ test('dificultad: Difícil > Normal > Fácil con la misma peonza en los dos lado
   assert.ok(tasa('DIFICIL', 'NORMAL') > 0.55, 'Difícil gana a Normal');
   assert.ok(tasa('NORMAL', 'FACIL') > 0.55, 'Normal gana a Fácil');
 });
+
+// ---- Base de conocimiento (curso de IA): la máquina de estados pasada a reglas
+
+import { validarBase } from '../../docs/js/motorReglas.js';
+import { REGLAS } from '../../docs/js/reglasIA.js';
+import { PERSONALIDAD, acercamiento } from '../../docs/js/ia.js';
+import { enJuego, habActiva } from '../../docs/js/modelo.js';
+
+test('las bases de reglas de las tres dificultades están bien formadas y estratificadas', () => {
+  for (const d of DIF_IDS) assert.deepEqual(validarBase(REGLAS[d]), [], d);
+});
+
+test('cada dificultad es un conjunto de reglas: Fácil no sabe esquivar', () => {
+  const ids = d => REGLAS[d].map(r => r.id);
+  assert.ok(!ids('FACIL').includes('esquivar'));
+  assert.ok(ids('NORMAL').includes('esquivar') && ids('DIFICIL').includes('esquivar'));
+});
+
+/**
+ * Oráculo: la decisión de la máquina de estados tal como era antes de pasarla a reglas (PR #23).
+ * Si la base de reglas sin patrones no decide exactamente lo mismo, el refactor ha cambiado la IA.
+ */
+function decidirAntes(ia, yo, rv) {
+  const esquiva = ia.dificultad !== 'FACIL',
+    p = presion(yo, rv, ia.estr, ia.dif),
+    d = Math.hypot(rv.x - yo.x, rv.y - yo.y),
+    amenaza = enJuego(rv) && ((d < 170 && acercamiento(yo, rv) > 140) || (d < 260 && habActiva(rv, 'EMBESTIDA')));
+  const margen = ia.estado === 'ATACAR' ? -0.08 : 0.08;
+  let nuevo;
+  if (!enJuego(rv)) nuevo = 'AGUANTAR';
+  else if (esquiva && amenaza && p < PERSONALIDAD[ia.estr].esquiva) nuevo = 'ESQUIVAR';
+  else if (p > margen) nuevo = 'ATACAR';
+  else nuevo = 'AGUANTAR';
+  return nuevo !== ia.estado && (nuevo === 'ESQUIVAR' || ia.tEstado >= 0.35) ? nuevo : ia.estado;
+}
+
+test('las reglas deciden exactamente lo mismo que la máquina de estados anterior (20 000 casos)', () => {
+  usarEstadio('CLASICO');
+  const az = crearAzar(31),
+    estados = ['ATACAR', 'ESQUIVAR', 'AGUANTAR'];
+  let n = 0;
+  for (const dificultad of DIF_IDS)
+    for (const estr of Object.keys(ESTRAT)) {
+      const ia = crearIA({ dificultad, estr, patrones: false });
+      for (let k = 0; k < 1667; k++) {
+        const yo = bey([0, 1, 2, 0].map(() => Math.floor(az() * 3))),
+          rv = bey([0, 1, 2, 0].map(() => Math.floor(az() * 3)));
+        lanzarB(yo, az() * 500 - 250, az() * 500 - 250, az() * 800 - 400, az() * 800 - 400, 500 + az() * 5500);
+        lanzarB(rv, az() * 500 - 250, az() * 500 - 250, az() * 800 - 400, az() * 800 - 400, 500 + az() * 5500);
+        if (az() < 0.1) rv.estado = 'FUERA';
+        if (az() < 0.2) rv.integridad = az() * 40;
+        ia.estado = estados[Math.floor(az() * 3)];
+        ia.tEstado = az() * 0.7;
+        const esperado = decidirAntes(ia, yo, rv);
+        ia.decidir(yo, rv);
+        assert.equal(ia.estado, esperado, `${dificultad}/${estr} caso ${k}`);
+        n++;
+      }
+    }
+  assert.ok(n > 20000);
+});
+
+test('la IA guarda por qué decidió: hechos percibidos y reglas disparadas', () => {
+  usarEstadio('CLASICO');
+  const ia = crearIA({ dificultad: 'DIFICIL', estr: 'RESISTENCIA', azar: crearAzar(1) }),
+    yo = bey(),
+    rv = bey();
+  lanzarB(yo, 0, 0, 0, 0, 5500);
+  lanzarB(rv, 120, 0, -400, 0, 5500);
+  ia.tEstado = 1;
+  ia.decidir(yo, rv);
+  assert.equal(ia.estado, 'ESQUIVAR');
+  assert.equal(ia.razon.hechos.amenaza, true);
+  const ids = ia.razon.traza.map(t => t.regla.id);
+  assert.deepEqual(ids.slice(0, 2), ['peligro_de_choque', 'esquivar'], 'encadena el hecho intermedio y luego el deseo');
+  assert.equal(ia.razon.memoria.get('accion'), 'ESQUIVAR');
+});

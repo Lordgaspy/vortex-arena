@@ -15,11 +15,11 @@ export const DT = 1 / 60,
 const finDe = b => (b.estado === 'ESTALLADA' ? 'ESTALLIDO' : b.estado === 'FUERA' ? 'EXPULSION' : 'DESGASTE');
 
 /**
- * Un lado del combate: { dificultad, estr?, p? }. Sin `p` la IA genera una peonza al azar según su
+ * Un lado del combate: { dificultad, estr?, p?, patrones? }. Sin `p` la IA genera una peonza al azar según su
  * personalidad (o al azar si tampoco hay `estr`), como en el combate rápido.
  */
 function preparar(lado) {
-  const ia = crearIA({ dificultad: lado.dificultad ?? 'NORMAL', estr: lado.estr ?? 'EQUILIBRADA' });
+  const ia = crearIA({ dificultad: lado.dificultad ?? 'NORMAL', estr: lado.estr ?? 'EQUILIBRADA', patrones: lado.patrones ?? true });
   let bey;
   if (lado.p) bey = crearBey(lado.nombre ?? 'IA', CAT.map((c, k) => CATALOGO[c][lado.p[k]]));
   else {
