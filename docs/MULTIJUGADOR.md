@@ -26,6 +26,13 @@ sequenceDiagram
   que se puedan desincronizar.
 - **Todo lo que llega se valida** (`red/protocolo.js`): tipos conocidos, números finitos y en rango,
   inclinación de módulo ≤ 1, acciones de una lista cerrada. Lo inválido se descarta en silencio.
+  Los eventos de una foto solo pueden ser CHOQUE, PARED, EXPULSION o ESTALLIDO, con todos sus campos.
+- **Blindaje contra clientes trucados** (auditoría dic. 2026, `test/web/blindaje.test.mjs`): quien
+  conecta tiene 10 s para saludar o se le cierra, y como mucho se atienden 4 saludos a la vez; la
+  cola de acciones del invitado tiene tope; la potencia del lanzamiento la acota el host a lo que la
+  barra ha marcado de verdad en la última fracción de segundo (`potenciaCreible`); solo se aceptan
+  mensajes de texto; los canales que no llegan a abrirse se cierran. La página lleva una CSP que
+  solo deja ejecutar JS propio y conectar con el servidor de salas.
 - **Latidos** cada segundo: miden el ping y, si en 5 s no llega nada, se da la conexión por caída.
 - **Nombres.** Cada jugador escribe su nombre al crear la sala o al abrir el enlace (se guarda en
   `localStorage`). Viaja en HOLA y BIENVENIDA, limpio de caracteres de control y con 16 letras como
