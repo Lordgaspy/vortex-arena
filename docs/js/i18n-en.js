@@ -21,8 +21,8 @@ export const EN = {
   'por Desgaste (el rival se para, 1 punto), Expulsión (sale por una tronera, 1 punto) o Estallido (su Integridad llega a 0, 2 puntos). La partida es a 3 puntos.':
     'by Spin-out (the rival stops, 1 point), Ring-out (it leaves through a gap, 1 point) or Burst (its Integrity hits 0, 2 points). First to 3 points wins.',
   'Tipos de peonza:': 'Top types:',
-  'el Ataque gana a la Resistencia, la Resistencia a la Defensa y la Defensa al Ataque.':
-    'Attack beats Stamina, Stamina beats Defense and Defense beats Attack.',
+  'Ataque, Defensa, Resistencia o Equilibrio, según el estilo de tus piezas. Cada uno se juega distinto.':
+    'Attack, Defense, Stamina or Balance, from the style of your parts. Each one plays differently.',
   'Jugar contra IA': 'Play vs AI',
   'Crear sala online': 'Create online room',
   'Enter o Espacio: jugar contra la IA': 'Enter or Space: play vs AI',

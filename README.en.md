@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
-![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20134-brightgreen)
+![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20155-brightgreen)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **A 2D spinning-top battle game** I first built in **plain Java 21** (Swing + Java2D) and then took to the
@@ -26,9 +26,9 @@ automated tests and continuous integration**.
 
 | | |
 |---|---|
-| 🌐 **Online 1 vs 1** | Create a room, send the link and play from two computers with no server of my own (WebRTC via PeerJS). Each player picks a name, and if the connection drops the match waits 30 s for the other player to come back. |
+| 🌐 **Online 1 vs 1** | Create a room, send the link and play from two computers with no server of my own (WebRTC via PeerJS). Each player picks a name, and if the connection drops the match waits 30 s for the other player to come back. It is a **technical demo**: tested over a simulated network, but the test between two real networks is still pending ([#30](https://github.com/Lordgaspy/vortex-arena/issues/30)), and the host plays with no delay while the guest sees the fight about 150 ms late. |
 | 🤖 **AI with 3 difficulties** | A rule-based system with its own inference engine (attack, dodge or hold) that decides from both tops' spin and Integrity and **recognises your play style**. Press `F3` during a fight and it explains which rule fired and why. See [how I applied my AI course](#knowledge-based-ai-ai-course). |
-| 🧩 **Top types** | Attack, Defense, Stamina and Balance, with a rock-paper-scissors measured by simulation: Attack beats Stamina, Stamina beats Defense, Defense beats Attack. |
+| 🧩 **Top types** | Attack, Defense, Stamina and Balance, from the style of your parts. Today no type wins more than 63 % against another with mixed parts; a rock-paper-scissors between types is in progress ([#38](https://github.com/Lordgaspy/vortex-arena/issues/38)). |
 | 📱 **Mobile** | Virtual joystick and buttons that only appear on touch screens. |
 | 🗣️ **ES / EN** | Starts in your browser's language, and you can switch. |
 
@@ -113,18 +113,26 @@ measurable. Those rules are not in.
 
 ## Technical decisions
 
-- **Java frozen as the reference.** The Java version stays as the original engine and new work goes into the
-  web. A test reads the Java source and checks that what both versions share (parts, stadiums, constants) still
-  matches. When the web changes something on purpose, it leaves the test and the PR explains why.
+- **Java frozen as the historical, catalogue and constants reference.** The Java version stays as the
+  original engine and new work goes into the web. A test reads the Java source and checks that what both
+  versions share (parts, stadiums and the constants marked "= Java" in `parametros.js`) still matches. The web's
+  physics (inertia, tip drag, concave rim) and AI (rule engine) go further and are not compared with Java's
+  behaviour. When the web changes something on purpose, it leaves the test and the PR explains why.
 - **Fixed timestep with interpolation.** Logic always runs at 60 updates per second and rendering interpolates
   between steps, so the game plays the same on a 60 Hz and a 144 Hz screen.
 - **Refactors proven with screenshots.** I replay the same match with a seeded `Math.random` and a controlled
   `requestAnimationFrame` in Playwright. If the canvas screenshots match, the refactor changed nothing.
 - **Balance by seeded simulation.** AI-vs-AI matches are deterministic for a given seed. I use them to measure
-  win rates per difficulty and per top type before changing any number, and tests keep the order in place.
+  win rates per difficulty and per top type before changing any number, and tests check that no type
+  dominates another with mixed parts. Current state, seed 21 (`node test/web/jugabilidad.mjs todo 300 21`):
+  the 81 garage combinations win 17-74 % against random opponents and Spin-out decides 38-55 % of fights.
+  Balancing is still open, and all of it is AI vs AI, not human players.
 - **Authoritative host for online play.** Only the host runs the physics and the guest sends its inputs, so
   there are never two simulations to drift apart. Everything that comes over the network is validated. See
   [docs/MULTIJUGADOR.md](docs/MULTIJUGADOR.md) (in Spanish).
+- **Nothing from other domains.** The only outside code is PeerJS 1.5.4 for online play, copied into
+  `docs/vendor/` with its licence and loaded only when you go online; the Rajdhani font (OFL) lives in
+  `docs/fonts/`. The page's CSP only allows its own JavaScript.
 - **Translate when drawing.** The code stays in Spanish and `t()` translates right before drawing, so no screen
   had to be rewritten. A test checks that no visible text lacks an English version.
 

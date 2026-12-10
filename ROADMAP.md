@@ -43,7 +43,7 @@ PR; las grandes, en el suyo.
 
 | Mejora | Estado | Issue |
 |---|---|---|
-| IA basada en conocimiento: motor de inferencia, reglas por dificultad, patrones del rival y "explicar IA" en F3 (curso IFCT155PO) | 🔍 En revisión | #33 |
+| IA basada en conocimiento: motor de inferencia, reglas por dificultad, patrones del rival y "explicar IA" en F3 (curso IFCT155PO) | ✅ Hecho (PR #34) | #33 |
 
 ## Mejoras de jugabilidad
 
@@ -52,8 +52,25 @@ Medidas con `node test/web/jugabilidad.mjs` (IA contra IA con semilla).
 | Mejora | Estado | Issue |
 |---|---|---|
 | Script de medición de jugabilidad | ✅ Hecho (PR #35) | — |
-| Equilibrar piezas, tipos y lanzamiento | 🔍 En revisión | #37 |
+| Equilibrar piezas, tipos y lanzamiento | ✅ Hecho (PR #39) | #37 |
 | Contrapesos reales entre tipos de peonza | Pendiente | #38 |
+
+## Remediación de la auditoría técnica (10-dic-2026)
+
+Arreglos de la auditoría de portfolio, de menos a más riesgo. Lo crítico (refactor del estado
+global a un objeto `Mundo`, reconexión del online) queda para cuando se pueda revisar con calma.
+
+| Mejora | Estado | Issue |
+|---|---|---|
+| `test.sh` comprueba el sha256 de JUnit y la CI corre con permisos de solo lectura | ✅ Hecho (PR #41) | #40 |
+| Fuente Rajdhani propia y CSP sin orígenes externos ni `localhost` | ✅ Hecho (PR #42) | #40 |
+| Ventana de `potenciaCreible()` con tope: el invitado no la amplía inflando su ping | ✅ Hecho (PR #43) | #40 |
+| README, ROADMAP y CHANGELOG con los datos reales (tests, paridad, online, equilibrio) | ✅ Hecho | #40 |
+| Huellas guardadas de combates con semilla para detectar cambios silenciosos | Pendiente | — |
+| `potenciaEn` y `lanzarBey` al núcleo y test de arquitectura (el núcleo no importa de `red/`) | Pendiente | — |
+| Rasgo `carga` de `patrones.js`: medir la carga del rival, no la velocidad relativa | Pendiente | — |
+| Estado global a un objeto `Mundo` (sin romper huellas ni paridad) | Pendiente (crítico) | — |
+| Reconexión: `LLENA` como reintento, identidad del host y errores de señalización no fatales | Pendiente (crítico) | — |
 
 ## Mejoras del online
 
