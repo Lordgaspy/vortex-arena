@@ -33,8 +33,8 @@ export const idiomaActual = () => idioma;
 /** Traduce un texto en español al idioma actual. Lo que no es texto se devuelve tal cual. */
 export function t(s) {
   if (idioma === 'es' || typeof s !== 'string' || !/[a-zA-ZáéíóúÁÉÍÓÚñÑ]/.test(s)) return s;
-  const e = EN[s];
-  if (e !== undefined) return e;
+  // hasOwn: un nombre de jugador como "constructor" o "__proto__" no debe leer Object.prototype
+  if (Object.hasOwn(EN, s)) return EN[s];
   for (const [re, r] of PATRONES) if (re.test(s)) return s.replace(re, r);
   let o = s;
   for (const [es, en] of FRASES) if (o.includes(es)) o = o.split(es).join(en);
