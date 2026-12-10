@@ -58,8 +58,20 @@ export const ESQUIVA = [
   R('esquivar', 42, ['rival_en_juego', 'peligro_de_choque'], { deseo: 'ESQUIVAR' }, 'viene a por mí y el choque no me conviene: me aparto'),
 ];
 
-/** Contraataque según el estilo del rival detectado por patrones.js. Se rellenan más abajo. */
-export const CONTRAATAQUE = [];
+/**
+ * Contraataque según el estilo del rival detectado por patrones.js. Va por encima de las reglas de
+ * deseo normales (43 > 42) porque es conocimiento más específico sobre ESTE rival.
+ *
+ * Medido con `node test/web/patrones.mjs`: contra un rival que espera en el centro, ir a por él
+ * cuando se va perdiendo en giro EMPEORABA a Difícil (47 % contra sí misma sin patrones), y quedarse
+ * esperando cuando se va ganando la mejora (54-56 % con peonzas iguales). También se probó esquivar
+ * más a un rival AGRESIVO y no cambió nada medible, así que esa regla no está: el patrón se detecta
+ * y se ve en F3, pero no se usa hasta tener una regla que demuestre servir.
+ */
+export const CONTRAATAQUE = [
+  R('contra_campero', 43, ['rival_en_juego', 'patron=CAMPERO', '!pierdo_en_giro'], { deseo: 'AGUANTAR' },
+    'espera en el centro y me queda más giro: si no viene, gano por Desgaste sin arriesgar'),
+];
 
 /** Conjunto de reglas de cada dificultad. */
 export const REGLAS = {

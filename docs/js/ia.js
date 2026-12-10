@@ -25,6 +25,7 @@ import { F } from './parametros.js';
 import { inercia } from './fisica.js';
 import { inferir } from './motorReglas.js';
 import { REGLAS } from './reglasIA.js';
+import { crearObservador } from './patrones.js';
 
 export const ESTRAT = {
   ATAQUE: 'Agresiva',
@@ -193,11 +194,14 @@ const norm = (x, y, m = 1) => {
 };
 
 /** Crea un controlador de IA con su propio estado. */
-export function crearIA({ dificultad = 'NORMAL', estr = 'EQUILIBRADA', azar = Math.random } = {}) {
+export function crearIA({ dificultad = 'NORMAL', estr = 'EQUILIBRADA', azar = Math.random, patrones = true } = {}) {
   return {
     dificultad,
     estr,
     azar,
+    /** Si observa el estilo del rival (patrones.js). Sin él, las reglas de contraataque no disparan nunca. */
+    patrones,
+    obs: crearObservador(),
     /** Estado de la máquina: 'ATACAR' | 'ESQUIVAR' | 'AGUANTAR'. */
     estado: 'AGUANTAR',
     tEstado: 0,
@@ -250,6 +254,7 @@ export function crearIA({ dificultad = 'NORMAL', estr = 'EQUILIBRADA', azar = Ma
       this.estado = 'AGUANTAR';
       this.tEstado = 0;
       this.razon = null;
+      this.obs.reiniciar();
       return [pot, a];
     },
     /**
@@ -268,6 +273,8 @@ export function crearIA({ dificultad = 'NORMAL', estr = 'EQUILIBRADA', azar = Ma
         presion_a_favor: p > margen,
         estado: this.estado,
         estado_asentado: this.tEstado >= T_MIN_ESTADO,
+        pierdo_en_giro: vidaGiro(yo) < vidaGiro(rv),
+        ...(this.patrones && this.obs.estilo ? { patron: this.obs.estilo } : {}),
       };
     },
     /**
@@ -286,6 +293,7 @@ export function crearIA({ dificultad = 'NORMAL', estr = 'EQUILIBRADA', azar = Ma
     },
     /** Inclinación (ix, iy) con módulo ≤ 1. Se recalcula cada `reaccion` segundos. */
     inclinacion(yo, rv, dt) {
+      if (this.patrones) this.obs.observar(yo, rv, dt);
       this.t -= dt;
       this.tEstado += dt;
       if (this.t > 0) return [this.ox, this.oy];
