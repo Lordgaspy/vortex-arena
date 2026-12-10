@@ -9,6 +9,8 @@ import { envolver, msg } from './protocolo.js';
 /** Retraso de dibujo. Dos fotos a 30 Hz son 66 ms; el resto absorbe el jitter de la red. */
 export const RETRASO_MS = 100;
 const MAX_FOTOS = 32;
+/** Eventos sin entregar como mucho: si no se dibujan (garaje, pestaña en segundo plano) no se acumulan sin fin. */
+export const MAX_EVENTOS_COLA = 256;
 
 const lerp = (a, b, t) => a + (b - a) * t;
 /** Interpola ángulos en radianes por el camino corto (de 6,2 a 0,1 no da la vuelta entera). */
@@ -43,6 +45,7 @@ export class BufferSnaps {
     this.fotos.push({ m, llegada });
     if (this.fotos.length > MAX_FOTOS) this.fotos.shift();
     this.colaEventos.push(...m.ev);
+    if (this.colaEventos.length > MAX_EVENTOS_COLA) this.colaEventos.splice(0, this.colaEventos.length - MAX_EVENTOS_COLA);
     return true;
   }
   /** Eventos (choques, habilidades...) aún no entregados, para sonido y efectos. */

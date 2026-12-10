@@ -144,7 +144,8 @@ export const SND = {
     });
   },
   play(n, int = 1) {
-    if (!this.ctx || this.mudo || !this.buf[n]) return;
+    // hasOwn: el nombre llega de eventos de red; "constructor" o "toString" no son sonidos
+    if (!this.ctx || this.mudo || typeof n !== 'string' || !Object.hasOwn(this.buf, n)) return;
     const c = this.ctx,
       src = c.createBufferSource(),
       g = c.createGain();

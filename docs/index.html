@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<!-- Política de seguridad: solo se ejecuta JS propio (nada inline ni de otros dominios). Si se cuela un nombre con HTML en algún sitio, no puede ejecutar nada ni mandar datos fuera. Ver CLAUDE.md. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com http://localhost:* ws://localhost:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Vortex Arena: juego de peonzas 2D con física, IA, torneo y sonido sintetizado. Demo web del proyecto Java 21.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vortex Arena · Combate de peonzas en el navegador</title>

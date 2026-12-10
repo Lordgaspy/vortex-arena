@@ -27,6 +27,7 @@ export const MOTIVO = {
 const LIM_COORD = 5000; // px de arena; un estadio mide unos 300 de radio
 const LIM_VEL = 20000;
 const LIM_RPM = 20000;
+const LIM_INT = 1000; // intensidad de un evento; las reales no pasan de unas decenas
 const MAX_EVENTOS = 32;
 const MAX_ACCIONES = 8;
 const MAX_TEXTO = 24;
@@ -92,6 +93,7 @@ function validarPeonza(p) {
 export function fotoEvento(e, j, r) {
   const o = { t: e.t };
   for (const k of ['x', 'y', 'nx', 'ny', 'int']) if (esNum(e[k])) o[k] = q(e[k], 2);
+  if (o.int !== undefined) o.int = Math.min(LIM_INT, Math.max(0, o.int)); // que el invitado no la descarte
   if (e.crit) o.crit = true;
   if (e.origen) o.origen = e.origen === j ? 'j' : e.origen === r ? 'r' : null;
   return o;
@@ -105,18 +107,24 @@ export const MAX_NOMBRE = 16;
  */
 export function limpiarNombre(n) {
   const s = String(n ?? '')
-    .replace(/[\u0000-\u001f\u007f-\u009f]/g, '')
+    // Control (Cc) y formato (Cf): bidi (U+202E da la vuelta al texto), ancho cero, BOM...
+    .replace(/[\p{Cc}\p{Cf}]/gu, '')
     .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, MAX_NOMBRE);
-  return s || 'Jugador';
+    .trim();
+  // Recorte sin partir un emoji por la mitad (un par sustituto suelto se pinta como �)
+  let o = '';
+  for (const c of s) {
+    if (o.length + c.length > MAX_NOMBRE) break;
+    o += c;
+  }
+  return o.trim() || 'Jugador';
 }
 
 // ---- Constructores ---------------------------------------------------------------------------
 
 export const msg = {
   /** Invitado → host, nada más abrir la conexión. */
-  hola: (nombre, token) => ({ t: 'HOLA', v: VERSION, nombre: limpiarNombre(nombre), token: String(token).slice(0, MAX_TEXTO) }),
+  hola: (nombre, token = crearCodigoSala()) => ({ t: 'HOLA', v: VERSION, nombre: limpiarNombre(nombre), token: String(token).slice(0, MAX_TEXTO) }),
   /** Host → invitado: aceptado. El invitado es siempre el lado derecho (el "rival"). */
   bienvenida: nombre => ({ t: 'BIENVENIDA', v: VERSION, nombre: limpiarNombre(nombre) }),
   /** Cualquiera → el otro: cierro y por qué. */
@@ -169,7 +177,8 @@ const ESTADIOS = ['CLASICO', 'PLANO', 'PROFUNDO'];
 const esSeleccion = sel => Array.isArray(sel) && sel.length === 4 && sel.every(i => esEntero(i, 0, 2));
 
 const VALIDAR = {
-  HOLA: m => esEntero(m.v, 0, 1e6) && esTexto(m.nombre) && esTexto(m.token),
+  // El token tiene el formato de un código de sala: uno vacío o trivial no sirve para colarse en un corte
+  HOLA: m => esEntero(m.v, 0, 1e6) && esTexto(m.nombre) && codigoValido(m.token),
   BIENVENIDA: m => esEntero(m.v, 0, 1e6) && esTexto(m.nombre),
   ADIOS: m => Object.values(MOTIVO).includes(m.motivo),
   LATIDO: m => enRango(m.ms, 0, Number.MAX_SAFE_INTEGER) && (m.eco === null || enRango(m.eco, 0, Number.MAX_SAFE_INTEGER)),
@@ -198,15 +207,33 @@ const VALIDAR = {
     validarPeonza(m.r) &&
     Array.isArray(m.ev) &&
     m.ev.length <= MAX_EVENTOS &&
-    m.ev.every(
-      e =>
-        e !== null &&
-        typeof e === 'object' &&
-        esTexto(e.t) &&
-        ['x', 'y', 'nx', 'ny', 'int'].every(k => e[k] === undefined || enRango(e[k], -LIM_COORD, LIM_COORD)) &&
-        [undefined, 'j', 'r', null].includes(e.origen),
-    ),
+    m.ev.every(eventoValido),
 };
+
+/**
+ * Campos obligatorios de cada evento de la física. El invitado los usa para sonido (SND.play(e.t))
+ * y efectos (chispas en e.x, e.y): un tipo inventado como "constructor" o un CHOQUE sin coordenadas
+ * llegaba hasta el audio y el canvas, y una excepción ahí congelaba el bucle del juego.
+ */
+const CAMPOS_EVENTO = {
+  CHOQUE: ['x', 'y', 'nx', 'ny', 'int'],
+  PARED: ['x', 'y', 'nx', 'ny', 'int'],
+  EXPULSION: ['x', 'y', 'nx', 'ny', 'int'],
+  ESTALLIDO: ['x', 'y'],
+};
+const NECESITA_ORIGEN = ['CHOQUE', 'ESTALLIDO'];
+
+function eventoValido(e) {
+  if (e === null || typeof e !== 'object' || !Object.hasOwn(CAMPOS_EVENTO, e.t)) return false;
+  const campos = CAMPOS_EVENTO[e.t];
+  return (
+    campos.every(k => enRango(e[k], -LIM_COORD, LIM_COORD)) &&
+    ['x', 'y', 'nx', 'ny', 'int'].every(k => campos.includes(k) || e[k] === undefined) &&
+    (e.int === undefined || enRango(e.int, 0, LIM_INT)) &&
+    (e.crit === undefined || e.crit === true) &&
+    (NECESITA_ORIGEN.includes(e.t) ? ['j', 'r'].includes(e.origen) : [undefined, null, 'j', 'r'].includes(e.origen))
+  );
+}
 
 /** Comprueba un mensaje ya parseado. */
 export const valido = m =>

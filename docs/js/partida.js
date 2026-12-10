@@ -23,6 +23,7 @@ import { activarEspecial, pasoFisica } from './fisica.js';
 import { DIF_IDS, DIFICULTADES, ESTRAT, IA } from './ia.js';
 import { crearFX } from './efectos.js';
 import { SND } from './audio.js';
+import { potenciaEn } from './red/host.js';
 
 /** Efectos activos. La repetición los cambia por unos propios y luego los restaura. */
 export let FX = crearFX();
@@ -62,12 +63,19 @@ export function registrarTorneo(t, gano) {
 }
 export const REC = {
   mem: { mejor: 0, ganados: 0 },
+  /**
+   * Récords guardados. localStorage lo puede editar cualquiera (o venir de una versión vieja): un
+   * valor que no sea un objeto con dos enteros sensatos ("5", [], {"mejor":"x"}) acababa en NaN en
+   * la pantalla del torneo. Se sanea campo a campo.
+   */
   get() {
+    let v = null;
     try {
-      const v = JSON.parse(localStorage.getItem('vortex-arena-records'));
-      if (v) return v;
+      v = JSON.parse(localStorage.getItem('vortex-arena-records'));
     } catch (e) {}
-    return this.mem;
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return { ...this.mem };
+    const entero = (x, max) => (Number.isInteger(x) && x >= 0 ? Math.min(x, max) : 0);
+    return { mejor: entero(v.mejor, RIVALES.length), ganados: entero(v.ganados, 1e6) };
   },
   guardar(vencidos, campeon) {
     const r = { ...this.get() };
@@ -536,7 +544,7 @@ export function update(dt) {
     return;
   }
   if (G.fase === 'LANZAMIENTO') {
-    if (!G.fijada) G.pot = 0.5 + 0.5 * Math.sin(G.tf * 4.4 - Math.PI / 2);
+    if (!G.fijada) G.pot = potenciaEn(G.tf);
     const dir = (G.held.DERECHA ? 1 : 0) - (G.held.IZQUIERDA ? 1 : 0);
     G.angL = clamp(G.angL + dir * 1.4 * dt, -1, 1);
     const cta = Math.ceil(DUR_LANZ - G.tf);

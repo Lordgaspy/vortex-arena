@@ -23,7 +23,22 @@ let inicioSegundo = prev,
   frames = 0,
   updates = 0;
 
+let erroresSeguidos = 0;
+
 function frame(now) {
+  // El siguiente frame se pide primero: si algo lanza una excepción (un dato raro de la red, un
+  // fallo de audio...), el juego registra el error y sigue en vez de quedarse congelado para siempre.
+  requestAnimationFrame(frame);
+  try {
+    fotograma(now);
+    erroresSeguidos = 0;
+  } catch (e) {
+    // Sin inundar la consola si el fallo se repite en cada frame
+    if (erroresSeguidos++ < 5) console.error('[vortex] error en el bucle del juego:', e);
+  }
+}
+
+function fotograma(now) {
   // En pausa (botón táctil) no avanza la lógica, pero se sigue dibujando el último estado.
   const pasos = pausado() ? 0 : paso.avanzar((now - prev) / 1000);
   prev = now;
@@ -43,7 +58,6 @@ function frame(now) {
     frames = updates = 0;
     inicioSegundo = now;
   }
-  requestAnimationFrame(frame);
 }
 
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
