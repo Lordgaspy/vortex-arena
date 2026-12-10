@@ -1,6 +1,10 @@
 /**
- * IA del rival (paso 4, solo web): máquina de estados ATACAR / ESQUIVAR / AGUANTAR y tres
- * dificultades.
+ * IA del rival (solo web): tres estados ATACAR / ESQUIVAR / AGUANTAR y tres dificultades.
+ *
+ * Desde el curso de IA, la decisión de estado es un sistema basado en conocimiento: percibir()
+ * convierte el combate en hechos simbólicos, la base de reglas de la dificultad (reglasIA.js) dice
+ * qué hacer y el motor de inferencia (motorReglas.js) la ejecuta. Aquí quedan la percepción y la
+ * parte numérica: cómo se ataca, se esquiva o se aguanta una vez decidido.
  *
  * Cada `reaccion` segundos la IA mira el combate y decide su estado:
  *  - ATACAR: va a por el rival. En Normal y Difícil se coloca primero detrás de él para empujarlo
@@ -19,6 +23,8 @@
 import { CAT, CATALOGO, EST, crearBey, enJuego, enSalida, habActiva, habDisponible, habilidad, tamb } from './modelo.js';
 import { F } from './parametros.js';
 import { inercia } from './fisica.js';
+import { inferir } from './motorReglas.js';
+import { REGLAS } from './reglasIA.js';
 
 export const ESTRAT = {
   ATAQUE: 'Agresiva',
@@ -38,7 +44,7 @@ export const ESTRAT = {
  *  - troneras: si apunta a empujar al rival hacia una tronera.
  *  - guiado: cuánto corrige su propia velocidad al perseguir (0 = apunta sin más y pasa de largo).
  *  - cuida: cuánto se protege de sus propias troneras (0..1).
- *  - esquiva: si sabe esquivar (si no, la amenaza la deja en AGUANTAR).
+ *  (Si sabe esquivar ya no es un número: depende de si su conjunto de reglas tiene la de esquivar.)
  *  - potencia: rango de potencia del lanzamiento.
  *  - habilidad: segundos de retraso al tener la habilidad lista [mín, máx]; `torpe` la gasta sin mirar.
  */
@@ -56,7 +62,6 @@ export const DIFICULTADES = {
     troneras: false,
     guiado: 0.3,
     cuida: 0.15,
-    esquiva: false,
     potencia: [0.5, 0.8],
     habilidad: [0.8, 2.0],
     torpe: true,
@@ -74,7 +79,6 @@ export const DIFICULTADES = {
     troneras: true,
     guiado: 0.7,
     cuida: 0.6,
-    esquiva: true,
     potencia: [0.65, 0.92],
     habilidad: [0.3, 0.8],
     torpe: false,
@@ -92,7 +96,6 @@ export const DIFICULTADES = {
     troneras: true,
     guiado: 1,
     cuida: 1,
-    esquiva: true,
     potencia: [0.88, 1],
     habilidad: [0.1, 0.3],
     torpe: false,
@@ -198,6 +201,8 @@ export function crearIA({ dificultad = 'NORMAL', estr = 'EQUILIBRADA', azar = Ma
     /** Estado de la máquina: 'ATACAR' | 'ESQUIVAR' | 'AGUANTAR'. */
     estado: 'AGUANTAR',
     tEstado: 0,
+    /** Por qué decidió lo último: { hechos, traza, memoria } (ver decidir()). */
+    razon: null,
     t: 0,
     ox: 0,
     oy: 0,
@@ -244,23 +249,37 @@ export function crearIA({ dificultad = 'NORMAL', estr = 'EQUILIBRADA', azar = Ma
       this.ox = this.oy = 0;
       this.estado = 'AGUANTAR';
       this.tEstado = 0;
+      this.razon = null;
       return [pot, a];
     },
-    /** Elige el estado según la presión y la amenaza, con histéresis para que no parpadee. */
-    decidir(yo, rv) {
-      const dif = this.dif,
-        p = presion(yo, rv, this.estr, dif),
+    /**
+     * Percepción: traduce los números del combate a hechos simbólicos para la base de reglas.
+     * Los umbrales (D_AMENAZA, margen de histéresis, umbral de esquiva de la personalidad) son la
+     * frontera entre el mundo numérico y el simbólico.
+     */
+    percibir(yo, rv) {
+      const p = presion(yo, rv, this.estr, this.dif),
         d = Math.hypot(rv.x - yo.x, rv.y - yo.y),
-        amenaza =
-          enJuego(rv) &&
-          ((d < D_AMENAZA && acercamiento(yo, rv) > V_AMENAZA) || (d < 260 && habActiva(rv, 'EMBESTIDA')));
-      const margen = this.estado === 'ATACAR' ? -0.08 : 0.08;
-      let nuevo;
-      if (!enJuego(rv)) nuevo = 'AGUANTAR';
-      else if (dif.esquiva && amenaza && p < PERSONALIDAD[this.estr].esquiva) nuevo = 'ESQUIVAR';
-      else if (p > margen) nuevo = 'ATACAR';
-      else nuevo = 'AGUANTAR';
-      if (nuevo !== this.estado && (nuevo === 'ESQUIVAR' || this.tEstado >= T_MIN_ESTADO)) {
+        margen = this.estado === 'ATACAR' ? -0.08 : 0.08;
+      return {
+        rival_en_juego: enJuego(rv),
+        amenaza: enJuego(rv) && ((d < D_AMENAZA && acercamiento(yo, rv) > V_AMENAZA) || (d < 260 && habActiva(rv, 'EMBESTIDA'))),
+        chocar_no_conviene: p < PERSONALIDAD[this.estr].esquiva,
+        presion_a_favor: p > margen,
+        estado: this.estado,
+        estado_asentado: this.tEstado >= T_MIN_ESTADO,
+      };
+    },
+    /**
+     * Elige el estado ejecutando la base de reglas de su dificultad (reglasIA.js) con el motor de
+     * inferencia (motorReglas.js). Guarda en `razon` los hechos y la traza para explicarla (F3).
+     */
+    decidir(yo, rv) {
+      const hechos = this.percibir(yo, rv),
+        { memoria, traza } = inferir(REGLAS[this.dificultad], hechos),
+        nuevo = memoria.get('accion');
+      this.razon = { hechos, traza, memoria };
+      if (nuevo !== this.estado) {
         this.estado = nuevo;
         this.tEstado = 0;
       }
