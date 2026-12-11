@@ -14,7 +14,7 @@
  * El tiempo no se lee del reloj: `tick(ahoraMs)` se llama desde el bucle del juego. Así los
  * latidos y los tiempos de espera se prueban sin esperar de verdad.
  */
-import { MOTIVO, VERSION, crearCodigoSala, escribir, idPeer, leer, limpiarNombre, msg } from './protocolo.js';
+import { DEL_HOST, DEL_INVITADO, MOTIVO, VERSION, crearCodigoSala, escribir, idPeer, leer, limpiarNombre, msg } from './protocolo.js';
 
 export const LATIDO_MS = 1000;
 /** Sin recibir nada durante este tiempo, se da al otro por desconectado. */
@@ -75,7 +75,7 @@ function rechazar(c, motivo) {
 
 /** Envoltorio de una conexión: valida lo que entra y vigila los latidos. */
 class Enlace {
-  constructor(con, ahora, { alMensaje, alCerrar }) {
+  constructor(con, ahora, { alMensaje, alCerrar, permitidos = null }) {
     this.con = con;
     this.ultimoRecibido = ahora;
     this.ultimoLatido = ahora;
@@ -91,7 +91,7 @@ class Enlace {
         return;
       }
       this.fichas--;
-      const m = leer(texto);
+      const m = leer(texto, permitidos);
       if (!m || !this.vivo) return; // lo inválido se descarta sin más
       this.recibido = true; // tick() lo convierte en marca de tiempo
       if (m.t === 'LATIDO') {
@@ -242,6 +242,7 @@ export class SalaHost extends Sala {
       return;
     }
     const enlace = new Enlace(con, this.ahora, {
+      permitidos: DEL_INVITADO,
       alMensaje: m => this.recibir(enlace, m),
       alCerrar: () => {
         this.pendientes.delete(enlace);
@@ -346,6 +347,7 @@ export class SalaInvitado extends Sala {
   /** Crea el enlace sobre una conexión nueva y saluda. */
   engancharse(con) {
     const enlace = new Enlace(con, this.ahora, {
+      permitidos: DEL_HOST,
       alMensaje: m => this.recibir(m),
       alCerrar: () => enlace === this.enlace && this.perdido(this.estado === ESTADO.CONECTANDO ? 'sin-respuesta' : 'desconexion'),
     });

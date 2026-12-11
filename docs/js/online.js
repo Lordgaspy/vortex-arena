@@ -175,7 +175,9 @@ export function crearSala(transporte = crearTransportePeerJS(), nombre = miNombr
 
 function alMensajeHost(m) {
   if (m.t === 'INPUT') O.cola.meter(m);
-  else if (m.t === 'SELECCION') {
+  else if (m.t === 'SELECCION' && G.fase === 'GARAJE') {
+    // Solo en el garaje: una SELECCION mandada en plena partida se quedaba guardada y, al volver
+    // al garaje, la partida siguiente empezaba con ella antes de que el invitado eligiera
     O.selRival = m.sel;
     intentarEmpezar();
   } else if (m.t === 'LANZ' && G.fase === 'LANZAMIENTO') G.lanzIA = [potenciaCreible(m.pot, G.tf, margenLanz()), m.ang];

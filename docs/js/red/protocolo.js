@@ -235,6 +235,14 @@ function eventoValido(e) {
   );
 }
 
+/**
+ * Quién puede mandar cada tipo. Sin esto, un invitado trucado podía mandar mensajes del host
+ * (SNAP, PARTIDA, BIENVENIDA) y al revés; hoy online.js los ignora, pero la sala no debe ni
+ * entregarlos: si mañana alguien los atiende, ya no hay hueco para "hacerse host".
+ */
+export const DEL_INVITADO = Object.freeze(['HOLA', 'ADIOS', 'LATIDO', 'INPUT', 'SELECCION', 'LANZ']);
+export const DEL_HOST = Object.freeze(['BIENVENIDA', 'ADIOS', 'LATIDO', 'PARTIDA', 'SNAP']);
+
 /** Comprueba un mensaje ya parseado. */
 export const valido = m =>
   m !== null && typeof m === 'object' && !Array.isArray(m) && Object.hasOwn(VALIDAR, m.t) && VALIDAR[m.t](m);
@@ -242,8 +250,11 @@ export const valido = m =>
 /** Objeto → texto para enviar por el canal de datos. */
 export const escribir = m => JSON.stringify(m);
 
-/** Texto recibido → mensaje válido, o null si no lo es. Nunca lanza. */
-export function leer(texto) {
+/**
+ * Texto recibido → mensaje válido, o null si no lo es. Nunca lanza.
+ * @param permitidos tipos que el otro lado puede mandar (DEL_INVITADO o DEL_HOST); sin él, todos
+ */
+export function leer(texto, permitidos = null) {
   if (typeof texto !== 'string' || texto.length > 16384) return null;
   let m;
   try {
@@ -251,7 +262,7 @@ export function leer(texto) {
   } catch {
     return null;
   }
-  return valido(m) ? m : null;
+  return valido(m) && (!permitidos || permitidos.includes(m.t)) ? m : null;
 }
 
 // ---- Salas y enlaces -------------------------------------------------------------------------
