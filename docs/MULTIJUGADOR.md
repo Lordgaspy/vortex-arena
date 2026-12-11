@@ -70,10 +70,30 @@ sequenceDiagram
 2. **Servidor de señalización sin SLA.** `0.peerjs.com` es gratuito. Si se cae no se pueden crear
    salas; las partidas ya conectadas siguen. Alternativa: desplegar `peer` (npm) en un hosting gratis.
 3. **Privacidad.** WebRTC enseña la IP pública de cada uno al otro jugador. Jugad con gente conocida.
-4. **Trampas.** El host manda: podría modificar su física. Entre amigos no importa.
+4. **Trampas.** El host manda: podría modificar su física y el invitado no tiene forma de
+   comprobarlo (no hay servidor). Es un riesgo aceptado: el online es una demo técnica para jugar
+   entre amigos. El invitado, en cambio, no puede hacer trampas: ver "Defensas" más abajo.
 5. **Latencia del invitado.** Ve el juego ~100 ms + ping por detrás. Sin predicción en cliente (v1).
 6. **Ids compartidos.** El servidor cloud lo usan otras webs; por eso los ids llevan el prefijo
    `vortex-arena-` y el código tiene 10 caracteres aleatorios (31^10 combinaciones).
+
+## Defensas
+
+Lo que llega por la red se trata como hostil. Cada defensa tiene su test en
+`test/web/blindaje.test.mjs` (10-dic) o `test/web/seguridad.test.mjs` (11-dic, Issue #49).
+
+| Ataque | Defensa |
+|---|---|
+| Mensajes trucados (valores fuera de rango, -1, NaN, tipos inventados) | `leer()` valida tipo, rangos y listas cerradas; lo inválido se tira sin lanzar |
+| El invitado se hace pasar por el host (o al revés) | Cada lado solo acepta los tipos del otro (`DEL_INVITADO` / `DEL_HOST`) |
+| Potencia de lanzamiento inventada | `potenciaCreible()`: solo vale una potencia que la barra haya tenido, con ventana acotada |
+| Repetir SELECCION o LANZ fuera de su momento | El host solo los acepta en el garaje y en el lanzamiento |
+| Inundación de mensajes (miles por segundo) | Cubo de fichas por conexión: 120/s con ráfagas de 240; el resto se tira sin parsear |
+| Conexiones que no saludan o que llenan la sala | Tiempo máximo de saludo y como mucho 4 pendientes |
+| Script o caracteres bidi en el nombre | `limpiarNombre()`, todo se pinta con `textContent` o en el canvas, CSP sin scripts en línea y un test que prohíbe `innerHTML`/`eval` en `docs/js` |
+| Adivinar o cambiar el código de la sala en la URL | 10 caracteres aleatorios con `crypto.getRandomValues` (31^10); el enlace se valida antes de usarse |
+| PeerJS cambiado en el repo o por el camino | Copia idéntica a la de npm y carga con huella SRI |
+| Claves en el cliente | No hay ninguna, y un test lo vigila en todo `docs/` |
 
 ## Probarlo en local
 
