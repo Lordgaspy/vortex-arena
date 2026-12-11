@@ -160,3 +160,62 @@ test('PeerJS: el fichero copiado es el de npm 1.5.4 y se carga con su huella SRI
   for (const f of ficheros(join(DOCS, 'js'), ['.js']))
     assert.ok(!/(?:import\s*\(|from\s+)['"]https?:/.test(readFileSync(f, 'utf8')), `${relative(DOCS, f)} importa de fuera`);
 });
+
+// ---- Engañar a la IA y trampas desde la consola -----------------------------------------------
+
+import { crearIA } from '../../docs/js/ia.js';
+import { crearObservador } from '../../docs/js/patrones.js';
+import { acotarMando, mover } from '../../docs/js/fisica.js';
+import { CAT, CATALOGO, crearBey, usarEstadio } from '../../docs/js/modelo.js';
+
+const peonza = () => crearBey('X', CAT.map(c => CATALOGO[c][0]));
+const RAROS = [NaN, Infinity, -Infinity, 1e308, -1e308, 0, -0, 1e-300];
+
+test('engañar a la IA: con un rival en un estado imposible su mando es siempre finito y de módulo ≤ 1', () => {
+  usarEstadio('CLASICO');
+  let semilla = 7;
+  const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
+  for (const dificultad of ['FACIL', 'NORMAL', 'DIFICIL']) {
+    const ia = crearIA({ dificultad, azar });
+    ia.lanzamiento();
+    const yo = peonza(),
+      rv = peonza();
+    for (let i = 0; i < 400; i++) {
+      const raro = () => RAROS[Math.floor(azar() * RAROS.length)];
+      Object.assign(rv, { x: raro(), y: raro(), vx: raro(), vy: raro() });
+      const [ix, iy] = ia.inclinacion(yo, rv, 1 / 60);
+      assert.ok(Number.isFinite(ix) && Number.isFinite(iy), `${dificultad}: mando ${ix},${iy}`);
+      assert.ok(Math.hypot(ix, iy) <= 1 + 1e-9);
+      ia.quiereEspecial(yo, rv, 1 / 60); // no lanza
+    }
+  }
+});
+
+test('engañar a la IA: una muestra imposible no envenena para siempre lo que sabe de tu estilo', () => {
+  const obs = crearObservador();
+  const yo = { x: 0, y: 0 },
+    rv = { x: 100, y: 0, vx: -400, vy: 0 }; // carga contra ella
+  obs.observar(yo, { x: NaN, y: 0, vx: Infinity, vy: 0 }, 1 / 60);
+  obs.observar(yo, rv, NaN);
+  for (let i = 0; i < 60 * 6; i++) obs.observar(yo, rv, 1 / 60);
+  for (const v of Object.values(obs.rasgos)) assert.ok(v >= 0 && v <= 1, `rasgo ${v}`);
+  assert.equal(obs.estilo, 'AGRESIVO', 'sigue reconociendo la carga');
+});
+
+test('trampa desde la consola: un mando gigante o NaN no da más fuerza ni rompe la peonza', () => {
+  usarEstadio('CLASICO');
+  assert.deepEqual(acotarMando(NaN, 1), [0, 0]);
+  assert.deepEqual(acotarMando(50, 0), [1, 0]);
+  assert.deepEqual(acotarMando(0.3, -0.4), [0.3, -0.4]);
+  const normal = peonza(),
+    trucada = peonza();
+  for (const b of [normal, trucada]) Object.assign(b, { x: 0, y: 0, vx: 0, vy: 0 });
+  for (let i = 0; i < 30; i++) {
+    mover(normal, [1, 0], 1 / 60);
+    mover(trucada, [50, 0], 1 / 60);
+  }
+  assert.ok(Math.abs(trucada.vx - normal.vx) < 1e-9, 'misma aceleración que con el mando a tope');
+  const b = peonza();
+  for (let i = 0; i < 30; i++) mover(b, [NaN, Infinity], 1 / 60);
+  for (const k of ['x', 'y', 'vx', 'vy', 'rpm']) assert.ok(Number.isFinite(b[k]), `${k} = ${b[k]}`);
+});

@@ -57,7 +57,19 @@ export function pasoFisica(dt, a, ia, b, ib) {
   estadoB(b, ev);
   return ev;
 }
-export function mover(b, [ix, iy], dt) {
+/**
+ * Mando listo para la física: módulo ≤ 1 y nunca NaN. Los mandos reales (teclado, joystick, ratón,
+ * IA, red ya validada) ya cumplen esto; la física no se fía de ellos igualmente: con la consola
+ * (G.stick = [50, 0]) se multiplicaba la fuerza de maniobra, y un NaN dejaba la peonza en NaN para
+ * siempre (desaparece del lienzo y la ronda no termina).
+ */
+export function acotarMando(ix, iy) {
+  if (!Number.isFinite(ix) || !Number.isFinite(iy)) return [0, 0];
+  const n = Math.hypot(ix, iy);
+  return n > 1 ? [ix / n, iy / n] : [ix, iy];
+}
+export function mover(b, mando, dt) {
+  const [ix, iy] = acotarMando(mando[0], mando[1]);
   if (b.estado === 'GIRANDO') {
     const r = Math.hypot(b.x, b.y),
       rt = ratio(b),
