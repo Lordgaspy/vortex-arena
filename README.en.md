@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
-![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20166-brightgreen)
+![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20170-brightgreen)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **A 2D spinning-top battle game** I first built in **plain Java 21** (Swing + Java2D) and then took to the

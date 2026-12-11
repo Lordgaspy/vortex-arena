@@ -88,3 +88,75 @@ test('roles: cada tipo del protocolo lo puede mandar al menos un lado, y solo AD
   assert.equal(leer(escribir(SNAP), DEL_HOST).t, 'SNAP');
   assert.equal(leer(escribir(SNAP)).t, 'SNAP', 'sin lista, como antes');
 });
+
+// ---- Vigilancia estática de docs/ (lo que publica GitHub Pages) -------------------------------
+
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { join, relative } from 'node:path';
+
+const DOCS = new URL('../../docs/', import.meta.url).pathname;
+function ficheros(dir, ext) {
+  return readdirSync(dir).flatMap(n => {
+    const p = join(dir, n);
+    if (statSync(p).isDirectory()) return ficheros(p, ext);
+    return ext.some(e => n.endsWith(e)) ? [p] : [];
+  });
+}
+
+test('script en el nombre: el código del juego no usa sumideros de HTML ni de código', () => {
+  // Todo texto de fuera (nombres, mensajes) se pinta con textContent o en el canvas; esto impide
+  // que alguien meta mañana un innerHTML con el nombre del rival. La CSP es la segunda barrera.
+  const PELIGROSOS = [
+    /\.innerHTML\s*=/,
+    /\.outerHTML\s*=/,
+    /insertAdjacentHTML/,
+    /document\.write/,
+    /\beval\s*\(/,
+    /new\s+Function\s*\(/,
+    /set(?:Timeout|Interval)\s*\(\s*['"`]/,
+    /\.srcdoc\s*=/,
+    /createContextualFragment/,
+  ];
+  for (const f of ficheros(join(DOCS, 'js'), ['.js'])) {
+    const codigo = readFileSync(f, 'utf8');
+    for (const re of PELIGROSOS) assert.ok(!re.test(codigo), `${relative(DOCS, f)} usa ${re}`);
+  }
+});
+
+test('index.html: sin manejadores en línea ni enlaces javascript: (la CSP los bloquearía y romperían)', () => {
+  const html = readFileSync(join(DOCS, 'index.html'), 'utf8');
+  assert.ok(!/<[^>]+\son[a-z]+\s*=/i.test(html), 'atributo on...= en una etiqueta');
+  assert.ok(!/javascript:/i.test(html), 'enlace javascript:');
+  for (const a of html.match(/<a\b[^>]*target="_blank"[^>]*>/g) ?? [])
+    assert.match(a, /rel="[^"]*noopener/, `${a} sin rel="noopener"`);
+});
+
+test('API key en el navegador: docs/ no contiene claves ni tokens (todo lo que hay ahí es público)', () => {
+  const CLAVES = [
+    [/AKIA[0-9A-Z]{16}/, 'AWS'],
+    [/\bsk-[A-Za-z0-9_-]{20,}/, 'OpenAI/Anthropic'],
+    [/\bgh[pousr]_[A-Za-z0-9]{30,}/, 'GitHub'],
+    [/AIza[0-9A-Za-z_-]{35}/, 'Google'],
+    [/-----BEGIN [A-Z ]*PRIVATE KEY/, 'clave privada'],
+    [/\bxox[baprs]-[A-Za-z0-9-]{10,}/, 'Slack'],
+    [/\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\./, 'JWT (p. ej. service_role de Supabase)'],
+    [/\b(?:sk|rk)_live_[A-Za-z0-9]{10,}/, 'Stripe'],
+  ];
+  for (const f of ficheros(DOCS, ['.js', '.html', '.md', '.json', '.txt', '.svg'])) {
+    const texto = readFileSync(f, 'utf8');
+    for (const [re, que] of CLAVES) assert.ok(!re.test(texto), `${relative(DOCS, f)}: parece una clave de ${que}`);
+  }
+});
+
+test('PeerJS: el fichero copiado es el de npm 1.5.4 y se carga con su huella SRI', async () => {
+  const bytes = readFileSync(join(DOCS, 'vendor', 'peerjs-1.5.4.min.js'));
+  // sha256 de package/dist/peerjs.min.js en registry.npmjs.org/peerjs/-/peerjs-1.5.4.tgz (11-dic-2026)
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), 'ad5d8870d1e389914f9cba8d35be313c4327c69ee0a221e482e9bf7621136fe5');
+  const { SRI_PEERJS, URL_PEERJS } = await import('../../docs/js/red/transporte-peerjs.js');
+  assert.equal(SRI_PEERJS, 'sha384-' + createHash('sha384').update(bytes).digest('base64'));
+  assert.match(URL_PEERJS, /vendor\/peerjs-1\.5\.4\.min\.js$/);
+  // Ningún módulo del juego carga código de otro dominio
+  for (const f of ficheros(join(DOCS, 'js'), ['.js']))
+    assert.ok(!/(?:import\s*\(|from\s+)['"]https?:/.test(readFileSync(f, 'utf8')), `${relative(DOCS, f)} importa de fuera`);
+});
