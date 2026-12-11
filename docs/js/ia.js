@@ -329,6 +329,12 @@ export function crearIA({ dificultad = 'NORMAL', estr = 'EQUILIBRADA', azar = Ma
         ix /= n;
         iy /= n;
       }
+      // Un estado imposible del rival (NaN, Infinity) no puede dejar a la IA con un mando NaN
+      // guardado hasta la siguiente decisión: se queda quieta y vuelve a decidir en el paso siguiente
+      if (!Number.isFinite(ix) || !Number.isFinite(iy)) {
+        ix = iy = 0;
+        this.t = 0;
+      }
       this.ox = ix;
       this.oy = iy;
       return [ix, iy];

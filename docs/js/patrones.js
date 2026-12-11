@@ -44,6 +44,9 @@ export function crearObservador() {
     },
     /** Observa un paso de `dt` segundos: `rv` es el observado y `yo` quien observa. */
     observar(yo, rv, dt) {
+      // Una muestra imposible (NaN, Infinity) envenenaba las medias para el resto del combate
+      const nums = [yo.x, yo.y, rv.x, rv.y, rv.vx, rv.vy];
+      if (!(dt > 0) || !Number.isFinite(dt) || !nums.every(Number.isFinite)) return;
       this.t += dt;
       const dx = yo.x - rv.x,
         dy = yo.y - rv.y,
