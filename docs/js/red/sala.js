@@ -27,6 +27,14 @@ export const RECONEXION_MS = 30000;
 export const REINTENTO_MS = 2000;
 /** Conexiones entrantes que el host atiende a la vez mientras saludan. El resto: sala llena. */
 export const MAX_PENDIENTES = 4;
+/**
+ * Límite de mensajes por conexión (cubo de fichas). Un cliente normal manda como mucho unos 60
+ * INPUT por segundo (invitado) o 30 SNAP (host), más latidos y lanzamientos: 120/s con ráfagas de
+ * 240 sobra. Un cliente trucado que mande miles por segundo ya no hace que el otro navegador
+ * gaste la CPU parseando JSON: lo que pasa del límite se tira antes de leerlo.
+ */
+export const MENSAJES_POR_SEG = 120;
+export const RAFAGA_MENSAJES = 240;
 
 export const ESTADO = {
   ABRIENDO: 'ABRIENDO',
@@ -73,7 +81,16 @@ class Enlace {
     this.ultimoLatido = ahora;
     this.ping = null;
     this.vivo = true;
+    this.fichas = RAFAGA_MENSAJES;
+    this.ultimoRelleno = ahora;
+    /** Mensajes tirados por pasar del límite (para depurar). */
+    this.descartados = 0;
     con.alMensaje(texto => {
+      if (this.fichas < 1) {
+        this.descartados++;
+        return;
+      }
+      this.fichas--;
       const m = leer(texto);
       if (!m || !this.vivo) return; // lo inválido se descarta sin más
       this.recibido = true; // tick() lo convierte en marca de tiempo
@@ -97,6 +114,9 @@ class Enlace {
   /** @returns true si sigue vivo */
   tick(ahora) {
     this.ahora = ahora;
+    const pasado = Math.max(0, ahora - this.ultimoRelleno);
+    this.ultimoRelleno = ahora;
+    this.fichas = Math.min(RAFAGA_MENSAJES, this.fichas + (pasado * MENSAJES_POR_SEG) / 1000);
     if (this.recibido) {
       this.ultimoRecibido = ahora;
       this.recibido = false;
