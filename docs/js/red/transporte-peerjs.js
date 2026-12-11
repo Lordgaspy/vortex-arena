@@ -12,6 +12,12 @@
 
 export const URL_PEERJS = new URL('../../vendor/peerjs-1.5.4.min.js', import.meta.url).href;
 /**
+ * Huella (SRI) del fichero de PeerJS, idéntico al dist/peerjs.min.js de npm 1.5.4. Si alguien lo
+ * cambia en el repo o en el camino, el navegador no lo ejecuta y el online avisa de "carga fallida".
+ * Al actualizar PeerJS: openssl dgst -sha384 -binary fichero | base64
+ */
+export const SRI_PEERJS = 'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR';
+/**
  * Si la conexión directa no se abre en este tiempo, se da por bloqueada (NAT/firewall). Tiene que
  * ser mayor que lo que tarda el servidor en avisar de que la sala no existe (hasta ~10 s).
  */
@@ -19,10 +25,11 @@ export const TIMEOUT_CONEXION_MS = 20000;
 
 let carga = null;
 /** Carga PeerJS una sola vez y devuelve la clase Peer. */
-export function cargarPeerJS(url = URL_PEERJS) {
+export function cargarPeerJS(url = URL_PEERJS, integridad = SRI_PEERJS) {
   if (globalThis.Peer) return Promise.resolve(globalThis.Peer);
   carga ??= new Promise((ok, mal) => {
     const s = document.createElement('script');
+    if (integridad) s.integrity = integridad;
     s.src = url;
     s.onload = () => (globalThis.Peer ? ok(globalThis.Peer) : mal({ tipo: 'carga-fallida' }));
     s.onerror = () => {
