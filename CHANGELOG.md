@@ -10,8 +10,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   `font-src 'self'` y ya no permite `localhost` (PR #42).
 - Online: la ventana de potencia que acepta el host tiene tope (0,25-0,45 s); antes el invitado podía
   ampliarla hasta 1 s inflando su ping (PR #43).
+- Online: límite de 120 mensajes por segundo por conexión; una inundación ya no congela al otro (PR #50).
+- Online: cada lado solo acepta los tipos de mensaje del otro, y el host solo acepta la elección de
+  peonza en el garaje (PR #51).
+- Tests que prohíben `innerHTML`/`eval` en el juego y claves en `docs/`; PeerJS se carga con SRI (PR #52).
+- La física y la IA no se fían de mandos ni estados imposibles: un mando de 50 ya no da 50 veces más
+  fuerza y un NaN no rompe la peonza ni la lectura de estilo de la IA (PR #53).
 
 ### Cambiado
+- En inglés, el grito del lanzamiento pasa de "LET IT RIP!" (lema de una franquicia comercial) a
+  "SPIN IT!", en línea con el cambio de nombres de los finales.
 - Versión web dividida en módulos ES (`docs/js/`): modelo, física, IA, partida, audio, efectos, entrada y render.
   Mismo comportamiento (comprobado frame a frame con azar sembrado).
 - Los finales pasan a llamarse **Desgaste**, **Expulsión** y **Estallido**, y la barra "Burst" pasa a

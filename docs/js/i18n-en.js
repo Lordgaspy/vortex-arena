@@ -133,7 +133,7 @@ export const EN = {
   'ESPACIO / toque  fijar potencia': 'SPACE / tap  lock power',
   '← / →    ajustar ángulo': '← / →    adjust angle',
   '¡YA!': 'GO!',
-  '¡A GIRAR!': "LET IT RIP!",
+  '¡A GIRAR!': 'SPIN IT!',
   '¡LISTO!': 'READY!',
   '¡ESPACIO!': 'SPACE!',
   '¡TAMBALEO!': 'WOBBLE!',
