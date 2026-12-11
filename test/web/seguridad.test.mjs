@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ESTADO, MENSAJES_POR_SEG, RAFAGA_MENSAJES, SalaHost, SalaInvitado } from '../../docs/js/red/sala.js';
-import { escribir, msg } from '../../docs/js/red/protocolo.js';
+import { DEL_HOST, DEL_INVITADO, escribir, leer, msg } from '../../docs/js/red/protocolo.js';
 import { crearRed } from './red-falsa.mjs';
 
 const CODIGO = 'abcde-fghjk';
@@ -50,4 +50,41 @@ test('inundación: el ritmo de un jugador real (60 INPUT/s + latidos) nunca se r
   assert.equal(host.enlace.descartados, 0);
   assert.equal(recibidos, s);
   assert.ok(MENSAJES_POR_SEG >= 2 * 30 + 10, 'cabe el doble de las fotos del host');
+});
+
+const PEONZA = { x: 0, y: 0, vx: 0, vy: 0, ang: 0, rpm: 1000, rpmMax: 1000, integridad: 100, espiritu: 0, esp: 0, estado: 'GIRANDO' };
+const SNAP = msg.snap({ tick: 1, ack: -1, fase: 'COMBATE', tf: 1, pj: 0, pr: 0, ronda: 1, j: PEONZA, r: PEONZA });
+
+test('hacerse host: el host no entrega mensajes que solo puede mandar el host', async () => {
+  const { red, host, inv } = await conectados();
+  const llega = [];
+  host.on('mensaje', m => llega.push(m.t));
+  // Invitado trucado: intenta imponer una partida, una foto y una bienvenida
+  inv.enlace.con.enviar(escribir(msg.partida('PLANO', [2, 2, 2, 2], [0, 0, 0, 0])));
+  inv.enlace.con.enviar(escribir(SNAP));
+  inv.enlace.con.enviar(escribir(msg.bienvenida('Admin')));
+  inv.enviar(msg.seleccion([1, 1, 1, 1]));
+  red.entregar();
+  assert.deepEqual(llega, ['SELECCION']);
+  assert.equal(host.estado, ESTADO.CONECTADO);
+});
+
+test('hacerse host: el invitado no entrega mensajes que solo puede mandar el invitado', async () => {
+  const { red, host, inv } = await conectados();
+  const llega = [];
+  inv.on('mensaje', m => llega.push(m.t));
+  host.enlace.con.enviar(escribir(msg.input(0, [1, 0], ['ACCION'])));
+  host.enlace.con.enviar(escribir(msg.lanzamiento(0, 1)));
+  host.enlace.con.enviar(escribir(msg.seleccion([0, 0, 0, 0])));
+  host.enviar(SNAP);
+  red.entregar();
+  assert.deepEqual(llega, ['SNAP']);
+});
+
+test('roles: cada tipo del protocolo lo puede mandar al menos un lado, y solo ADIOS y LATIDO los dos', () => {
+  const comunes = DEL_HOST.filter(t => DEL_INVITADO.includes(t)).sort();
+  assert.deepEqual(comunes, ['ADIOS', 'LATIDO']);
+  assert.equal(leer(escribir(SNAP), DEL_INVITADO), null);
+  assert.equal(leer(escribir(SNAP), DEL_HOST).t, 'SNAP');
+  assert.equal(leer(escribir(SNAP)).t, 'SNAP', 'sin lista, como antes');
 });
