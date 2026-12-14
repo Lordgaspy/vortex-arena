@@ -14,7 +14,12 @@ import { crearIA } from '../../docs/js/ia.js';
 
 const DT = 1 / 60;
 const QUIETO = [0, 0];
-const bey = (idx = [1, 1, 1, 1]) => crearBey('T', CAT.map((c, i) => CATALOGO[c][idx[i]]));
+/**
+ * Peonza de prueba sin contrapesos de tipo (Issue #38): el Anclaje de la Defensa rompe la
+ * conservación del momento a propósito, como el Escudo. Aquí se comprueban las leyes de la física
+ * base; los contrapesos tienen sus propios tests en tipos.test.mjs.
+ */
+const bey = (idx = [1, 1, 1, 1]) => Object.assign(crearBey('T', CAT.map((c, i) => CATALOGO[c][idx[i]])), { ancla: 0, roce: 0 });
 const momento = (...bs) => bs.reduce(([px, py], b) => [px + b.masa * b.vx, py + b.masa * b.vy], [0, 0]);
 /** Deja a 0 el enfriamiento global entre choques con un paso largo sin contacto. */
 function enfriar() {
