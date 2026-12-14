@@ -229,24 +229,30 @@ export function colisionar(a, b, ev) {
     jA = jb * (habActiva(b, 'EMBESTIDA') ? 2 : 1) * (habActiva(a, 'ESCUDO') ? F.RETRO_ESCUDO : 1);
   // El empuje del tipo (paso 3): un choque con una peonza de Ataque separa más a las dos (borde
   // más afilado). Se aplica igual a ambas para conservar el momento y no cambia el daño.
-  const ke = a.empuje * b.empuje;
-  a.vx -= nx * jA * ima * ke;
-  a.vy -= ny * jA * ima * ke;
-  b.vx += nx * jB * imb * ke;
-  b.vy += ny * jB * imb * ke;
+  // Anclaje de la Defensa (Issue #38): recibe solo parte del retroceso, normal y tangencial. Rompe
+  // la conservación del momento a propósito, como el Escudo y la Embestida.
+  const ke = a.empuje * b.empuje,
+    qa = 1 - (a.ancla ?? 0),
+    qb = 1 - (b.ancla ?? 0);
+  a.vx -= nx * jA * ima * ke * qa;
+  a.vy -= ny * jA * ima * ke * qa;
+  b.vx += nx * jB * imb * ke * qb;
+  b.vy += ny * jB * imb * ke * qb;
   const tx = -ny,
     ty = nx,
     jt = clash * F.TANG;
-  a.vx += tx * jt * ima;
-  a.vy += ty * jt * ima;
-  b.vx -= tx * jt * imb;
-  b.vy -= ty * jt * imb;
+  a.vx += tx * jt * ima * qa;
+  a.vy += ty * jt * ima * qa;
+  b.vx -= tx * jt * imb * qb;
+  b.vy -= ty * jt * imb * qb;
   cooldown = F.CD;
   const int = Math.max(jA, jB) / F.ESC,
     crit = int > F.UCRIT && Math.random() < F.PCRIT,
     mc = crit ? F.MCRIT : 1;
-  dano(b, a, jB / F.ESC, mc);
-  dano(a, b, jA / F.ESC, mc);
+  // Roce de la Resistencia (Issue #38): un roce lento le hace menos daño
+  const roce = x => (acerc < F.V_ROCE ? 1 - (x.roce ?? 0) : 1);
+  dano(b, a, jB / F.ESC, mc * roce(b));
+  dano(a, b, jA / F.ESC, mc * roce(a));
   for (const x of [a, b])
     if (x.esp <= 0 && x.estado === 'GIRANDO') x.espiritu = Math.min(100, x.espiritu + int * F.CARGA);
   ev.push({ t: 'CHOQUE', x: a.x + nx * a.radio, y: a.y + ny * a.radio, nx, ny, int, origen: a, crit });

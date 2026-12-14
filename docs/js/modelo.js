@@ -100,6 +100,8 @@ export function crearBey(nombre, piezas) {
     piezas: { NUCLEO: b, ANILLO: a, DISCO: d, PUNTA: p },
     tipo,
     empuje: k.empuje,
+    ancla: k.ancla,
+    roce: k.roce,
     masa,
     fric: (b.fric + a.fric + d.fric + p.fric) * k.fric,
     agi: clamp(p.agr + a.agr * 0.3 + k.agi, 0, 1),
