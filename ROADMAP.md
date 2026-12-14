@@ -54,6 +54,7 @@ Medidas con `node test/web/jugabilidad.mjs` (IA contra IA con semilla).
 | Script de medición de jugabilidad | ✅ Hecho (PR #35) | — |
 | Equilibrar piezas, tipos y lanzamiento | ✅ Hecho (PR #39) | #37 |
 | Contrapesos reales entre tipos de peonza | Pendiente | #38 |
+| Reparto de finales: más Expulsiones, Estallido en rango y desempate de dobles KO (`test/web/finales.mjs`) | En revisión | #55 |
 
 ## Remediación de la auditoría técnica (10-dic-2026)
 
