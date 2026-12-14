@@ -27,7 +27,9 @@ test('el bonus del tipo entra en las stats que usa la física', () => {
 test('con las piezas que monta la gente ningún tipo domina a otro (simulación con semilla)', () => {
   // Antes se pedía piedra-papel-tijera entre las peonzas de referencia, pero con piezas mezcladas
   // no se cumplía y un tipo arrasaba (ver test/web/jugabilidad.mjs). Ahora se pide equilibrio real.
-  const { gana } = enfrentar(60, 3);
+  // 300 por estadio: con 60 la matriz dependía de un puñado de combates entre tipos puros y bailaba
+  // ±20 puntos con la semilla (lo destapó el ajuste de finales, test/web/finales.mjs).
+  const { gana } = enfrentar(300, 3);
   for (const a of TIPO_PEONZA_IDS)
     for (const b of TIPO_PEONZA_IDS)
       if (a !== b) assert.ok(gana(a, b) < 0.7, `${a} gana demasiado a ${b}: ${(100 * gana(a, b)).toFixed(0)} %`);

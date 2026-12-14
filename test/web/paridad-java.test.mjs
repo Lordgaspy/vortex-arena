@@ -32,12 +32,20 @@ test('el catálogo de piezas es idéntico en Java y en la web', () => {
   }
 });
 
-test('los estadios tienen la misma pendiente, troneras y velocidad de expulsión', () => {
+/**
+ * Ajuste de finales: la web cambió la pendiente (k) y el ancho de las troneras (semi) para que haya
+ * Expulsiones y Estallidos (test/web/finales.mjs). Java está congelado; aquí se comprueba que la web
+ * difiere solo donde se decidió, y que velExp y el color siguen siendo los de Java.
+ */
+const ESTADIO_SOLO_WEB = { CLASICO: { semi: 17 }, PLANO: { k: 2.3, semi: 14 }, PROFUNDO: { k: 2.7, semi: 18 } };
+
+test('los estadios tienen la velocidad de expulsión de Java y solo cambian k y semi a propósito', () => {
   const re = /(\w+)\("[^"]+", "[^"]+", ([\d.]+), ([\d.]+), ([\d.]+), 0x(\w+)\)/g;
   const est = [...java('model/Estadio.java').matchAll(re)];
   assert.equal(est.length, Object.keys(TIPOS).length);
   for (const [, id, k, semi, velExp, col] of est) {
-    assert.deepEqual([TIPOS[id].k, TIPOS[id].semi, TIPOS[id].velExp, TIPOS[id].col], [+k, +semi, +velExp, '#' + col], id);
+    const esperado = { k: +k, semi: +semi, ...ESTADIO_SOLO_WEB[id] };
+    assert.deepEqual([TIPOS[id].k, TIPOS[id].semi, TIPOS[id].velExp, TIPOS[id].col], [esperado.k, esperado.semi, +velExp, '#' + col], id);
   }
 });
 
@@ -50,8 +58,10 @@ test('los estadios tienen la misma pendiente, troneras y velocidad de expulsión
  *   la velocidad hasta REST_MIN / REBOTE_MIN.
  * - CLASH (FACTOR_CLASH): escala con la masa reducida y con la velocidad de acercamiento.
  * Las constantes nuevas (ARRASTRE, LABIO, LABIO_K, ...) solo existen en la web.
+ * Ajuste de finales (test/web/finales.mjs): AMB, AMP y DANO tienen otro valor en la web para que
+ * haya Expulsiones y el Estallido no se dispare.
  */
-const SOLO_WEB_DESDE_PASO_2 = ['DEC', 'DECF', 'PRPM', 'PRPM_PARED', 'REST', 'REBOTE', 'CLASH'];
+const SOLO_WEB_DESDE_PASO_2 = ['DEC', 'DECF', 'PRPM', 'PRPM_PARED', 'REST', 'REBOTE', 'CLASH', 'AMB', 'AMP', 'DANO'];
 
 test('las constantes físicas comunes coinciden con MotorFisico.java', () => {
   const src = java('physics/MotorFisico.java');
@@ -63,8 +73,8 @@ test('las constantes físicas comunes coinciden con MotorFisico.java', () => {
   const mapa = {
     MB: 'MANIOBRA_BASE', MA: 'MANIOBRA_AGI', CESION: 'CESION_TRACCION', CCTRL: 'COSTE_RPM_CONTROL',
     EMPUJE: 'EMPUJE_CENTRIFUGO', VBASE: 'VEL_ORBITA_BASE', VAGI: 'VEL_ORBITA_AGI', TRAC: 'TRACCION',
-    AMB: 'AMORT_BASE', AMP: 'AMORT_PUNTA', TAMBF: 'TAMBALEO_FUERZA', VVIS: 'VEL_VISUAL',
-    MULT_T: 'MULT_TAMBALEO', TANG: 'TANGENCIAL', ESC: 'ESCALA_INTENSIDAD', DANO: 'FACTOR_DANO_INTEGRIDAD',
+    TAMBF: 'TAMBALEO_FUERZA', VVIS: 'VEL_VISUAL',
+    MULT_T: 'MULT_TAMBALEO', TANG: 'TANGENCIAL', ESC: 'ESCALA_INTENSIDAD',
     CD: 'COOLDOWN_CHOQUE', UCRIT: 'UMBRAL_CRITICO', PCRIT: 'PROB_CRITICO', MCRIT: 'MULT_CRITICO',
     CARGA: 'CARGA_ESPIRITU', IMP_ESP: 'IMPULSO_EMBESTIDA',
     COSTE_ESP: 'COSTE_RPM_EMBESTIDA', COSTE_ESCUDO: 'COSTE_RPM_ESCUDO', RENACER: 'RECUPERACION_RENACER',

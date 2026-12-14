@@ -29,13 +29,16 @@ export const F = {
   CESION: 0.6, // cuánto cede la tracción orbital cuando el jugador inclina
   CCTRL: 50, // RPM/s que cuesta inclinar a fondo
 
-  // ---- Órbita y rozamiento con el suelo (= Java)
+  // ---- Órbita y rozamiento con el suelo (= Java salvo AMB y AMP)
+  // AMB y AMP bajan en la web (ajuste de finales, test/web/finales.mjs): con los de Java la velocidad
+  // de un choque se reducía a la mitad cada ~0,6 s y la peonza casi nunca llegaba a una tronera
+  // (Expulsión 6-16 %). velExp, RAMPA y REBOTE no influían: casi toda llegada a tronera ya salía.
   EMPUJE: 0.55, // empuje centrífugo que compensa la pendiente al orbitar
   VBASE: 100, // velocidad orbital objetivo base
   VAGI: 220, // velocidad orbital extra por agilidad
   TRAC: 1.6, // tracción de la punta hacia la velocidad orbital
-  AMB: 0.25, // amortiguación base de la velocidad (1/s)
-  AMP: 1.4, // amortiguación extra de las puntas poco agresivas
+  AMB: 0.06, // solo web (Java 0.25): amortiguación base de la velocidad (1/s)
+  AMP: 0.65, // solo web (Java 1.4): amortiguación extra de las puntas poco agresivas
   TAMBF: 220, // fuerza aleatoria del tambaleo
   VVIS: Math.PI * 14, // giro visual (rad/s) a RPM_REF
 
@@ -57,8 +60,8 @@ export const F = {
   TANG: 0.35, // parte tangencial del clash (desvía en vez de empujar)
   ESC: 1000, // escala del impulso a "intensidad" de choque
 
-  // ---- Daño (= Java)
-  DANO: 0.74, // integridad perdida por unidad de daño
+  // ---- Daño (= Java salvo DANO, que compensa los choques más vivos del ajuste de finales)
+  DANO: 0.68, // solo web (Java 0.74): integridad perdida por unidad de daño
   PRPM: 22, // RPM perdidas por unidad de daño (se divide por la inercia relativa: solo web)
   CD: 0.09, // enfriamiento entre choques (s)
   UCRIT: 14, // intensidad mínima para un crítico
@@ -91,15 +94,18 @@ export const F = {
 };
 
 /**
- * Física de cada estadio (= Java: k, semi y velExp). k es la pendiente del cuenco (aceleración
+ * Física de cada estadio (velExp = Java; k y semi solo web desde el ajuste de finales). k es la pendiente del cuenco (aceleración
  * hacia el centro por px de distancia), semi el semiancho de cada tronera en grados y velExp la
  * velocidad radial mínima para salir por una tronera. El nombre, la descripción y el color están
  * en modelo.js, que los junta con estos.
+ *
+ * Ajuste de finales (test/web/finales.mjs): con el freno de AMB/AMP más bajo, el Plano se volvía un
+ * tobogán (35 % Expulsión, 7 % Estallido) y en el Profundo casi no se podía expulsar (6 %).
  */
 export const ESTADIOS = {
-  CLASICO: { k: 2.6, semi: 15, velExp: 90 },
-  PLANO: { k: 1.7, semi: 19, velExp: 75 },
-  PROFUNDO: { k: 3.6, semi: 11, velExp: 125 },
+  CLASICO: { k: 2.6, semi: 17, velExp: 90 }, // Java: semi 15
+  PLANO: { k: 2.3, semi: 14, velExp: 75 }, // Java: k 1.7, semi 19
+  PROFUNDO: { k: 2.7, semi: 18, velExp: 125 }, // Java: k 3.6, semi 11
 };
 /** Radio del estadio (px) y ángulos de las troneras (grados). */
 export const RADIO_ESTADIO = 330,
