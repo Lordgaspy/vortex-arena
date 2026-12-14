@@ -46,7 +46,8 @@ export function labio(r, ang) {
 /** Restitución que baja con la velocidad del golpe: de e0 (golpe suave) a eMin (golpe muy rápido). */
 export const restitucion = (v, e0, eMin, vMedia) => eMin + (e0 - eMin) / (1 + Math.abs(v) / vMedia);
 export function pasoFisica(dt, a, ia, b, ib) {
-  const ev = [];
+  const ev = [],
+    vivas = a.estado === 'GIRANDO' && b.estado === 'GIRANDO';
   cooldown = Math.max(0, cooldown - dt);
   mover(a, ia, dt);
   mover(b, ib, dt);
@@ -55,7 +56,33 @@ export function pasoFisica(dt, a, ia, b, ib) {
   contener(b, ev);
   estadoB(a, ev);
   estadoB(b, ev);
+  if (vivas) desempatar(a, b, ev);
   return ev;
+}
+/**
+ * Desempate (solo web): un mismo choque daña a las dos peonzas, así que a menudo caían las dos en
+ * el mismo paso y el combate acababa en Empate (5-9 % de los combates IA contra IA). Si las dos
+ * estaban girando al empezar el paso y ninguna lo está al acabarlo, cae solo la que está peor y la
+ * otra sigue con lo mínimo (1 de Integridad y 1 RPM):
+ *  - parada contra estallada o expulsada: sigue la parada (sigue en el estadio y entera);
+ *  - las dos estalladas: sigue la que conserva más RPM;
+ *  - las dos paradas: sigue la que conserva más Integridad.
+ * Si siguen empatadas, o la mejor ha salido del estadio, queda Empate. No usa azar: es determinista.
+ */
+export function desempatar(a, b, ev) {
+  if (a.estado === 'GIRANDO' || b.estado === 'GIRANDO') return;
+  const grav = x => (x.estado === 'PARADA' ? 0 : 1);
+  let sigue = null;
+  if (grav(a) !== grav(b)) sigue = grav(a) < grav(b) ? a : b;
+  else if (a.estado === 'ESTALLADA' && b.estado === 'ESTALLADA' && a.rpm !== b.rpm) sigue = a.rpm > b.rpm ? a : b;
+  else if (a.estado === 'PARADA' && a.integridad !== b.integridad) sigue = a.integridad > b.integridad ? a : b;
+  if (!sigue) return;
+  const i = ev.findIndex(e => e.t === 'ESTALLIDO' && e.origen === sigue);
+  if (i >= 0) ev.splice(i, 1);
+  sigue.estado = 'GIRANDO';
+  sigue.integridad = Math.max(1, sigue.integridad);
+  sigue.rpm = Math.max(1, sigue.rpm);
+  sigue.tFuera = 0;
 }
 /**
  * Mando listo para la física: módulo ≤ 1 y nunca NaN. Los mandos reales (teclado, joystick, ratón,
