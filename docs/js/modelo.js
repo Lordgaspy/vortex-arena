@@ -76,10 +76,10 @@ export const LEN_ESTELA = 22;
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /** Tipos de peonza (paso 3). `preset` son los índices de pieza que pone el garaje al elegir el tipo. */
 export const TIPOS_PEONZA = {
-  ATAQUE: { nombre: 'Ataque', desc: 'Golpea más fuerte y empuja hacia las troneras', col: '#ff3b5c', preset: [0, 0, 0, 0] },
-  DEFENSA: { nombre: 'Defensa', desc: 'Aguanta los golpes y casi no se mueve', col: '#39ff9e', preset: [1, 1, 1, 1] },
-  RESISTENCIA: { nombre: 'Resistencia', desc: 'Gira más tiempo que nadie', col: '#ffd23f', preset: [2, 2, 2, 2] },
-  EQUILIBRIO: { nombre: 'Equilibrio', desc: 'Un poco de todo: sin puntos débiles', col: '#00f0ff', preset: [0, 1, 2, 1] },
+  ATAQUE: { nombre: 'Ataque', desc: 'Golpea fuerte y empuja a las troneras. Gana a Resistencia', col: '#ff3b5c', preset: [0, 0, 0, 0] },
+  DEFENSA: { nombre: 'Defensa', desc: 'Anclaje: casi no retrocede al chocar. Gana a Ataque', col: '#39ff9e', preset: [1, 1, 1, 1] },
+  RESISTENCIA: { nombre: 'Resistencia', desc: 'Gira más y los roces le dañan menos. Gana a Defensa', col: '#ffd23f', preset: [2, 2, 2, 2] },
+  EQUILIBRIO: { nombre: 'Equilibrio', desc: 'Un poco de todo: aguanta contra cualquiera', col: '#00f0ff', preset: [0, 1, 2, 1] },
 };
 export const TIPO_PEONZA_IDS = Object.keys(TIPOS_PEONZA);
 /** Tipo de una combinación de piezas: el estilo con 3 o más piezas, o Equilibrio. */
@@ -155,9 +155,9 @@ export const stats = b => [
 ];
 
 export const TIPOS = {
-  CLASICO: { nombre: 'Clásico', desc: 'El equilibrado de siempre', col: '#00f0ff', ...ESTADIOS.CLASICO },
-  PLANO: { nombre: 'Plano', desc: 'Poca pendiente y troneras anchas: más expulsiones', col: '#ff7a3d', ...ESTADIOS.PLANO },
-  PROFUNDO: { nombre: 'Profundo', desc: 'Mucha pendiente: todo cae al centro, premia la resistencia', col: '#8a5cff', ...ESTADIOS.PROFUNDO },
+  CLASICO: { nombre: 'Clásico', desc: 'Troneras anchas: el que más expulsiones da', col: '#00f0ff', ...ESTADIOS.CLASICO },
+  PLANO: { nombre: 'Plano', desc: 'Poca pendiente: combates largos, gana quien aguanta', col: '#ff7a3d', ...ESTADIOS.PLANO },
+  PROFUNDO: { nombre: 'Profundo', desc: 'Mucha pendiente y salidas difíciles: más estallidos', col: '#8a5cff', ...ESTADIOS.PROFUNDO },
 };
 export const TIPO_IDS = Object.keys(TIPOS);
 export const crearEst = t => ({
