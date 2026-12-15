@@ -9,16 +9,20 @@ import { desempatar } from '../../docs/js/fisica.js';
 import { combateIA } from '../../docs/js/iaVsIa.js';
 import { PAREJAS, medir, resumir } from './finales.mjs';
 
-/** 60 combates por pareja y estadio (1.620 en total, unos segundos); semillas 1000-1059. */
-const N = 60,
+/**
+ * 100 combates por pareja y estadio (2.700 en total, unos 10 s). Cada pareja y estadio usa su propio
+ * bloque de semillas: con las mismas semillas en las 9 parejas, las piezas al azar se repetían y la
+ * muestra equivalía a solo 100 peonzas por estadio (el Desgaste bailaba ±4 puntos según el bloque).
+ */
+const N = 100,
   SEMILLA = 1000;
 
 function repartoPorEstadio() {
   const out = {};
-  for (const e of TIPO_IDS) {
+  for (const [ie, e] of TIPO_IDS.entries()) {
     const t = { desgaste: 0, expulsion: 0, estallido: 0, empate: 0, dur: 0 };
-    for (const par of PAREJAS) {
-      const r = medir(N, e, par, SEMILLA);
+    for (const [ip, par] of PAREJAS.entries()) {
+      const r = medir(N, e, par, SEMILLA + 1000 * (ip + PAREJAS.length * ie));
       usarEstadio(e);
       const s = resumir(r, EST.velExp);
       for (const k of Object.keys(t)) t[k] += s[k] / PAREJAS.length;

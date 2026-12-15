@@ -62,6 +62,15 @@ test('ciclo de tipos: Ataque > Resistencia > Defensa > Ataque, cada uno gana el 
   }
 });
 
+test('el Equilibrio no tiene puntos débiles: gana el 42-58 % a cada tipo', () => {
+  // Fuera del ciclo y con 54 de las 81 combinaciones: antes perdía el 63 % contra el Ataque.
+  const { gana } = matrizCiclo();
+  for (const t of ['ATAQUE', 'DEFENSA', 'RESISTENCIA']) {
+    const g = gana('EQUILIBRIO', t);
+    assert.ok(g >= 0.42 && g <= 0.58, `Equilibrio gana a ${t} el ${(100 * g).toFixed(0)} %`);
+  }
+});
+
 /** Choque frontal entre dos peonzas que se acercan a `v` px/s cada una (sin cooldown ni críticos). */
 function frontal(pa, pb, v) {
   reiniciarFisica();
