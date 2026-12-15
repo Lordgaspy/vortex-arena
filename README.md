@@ -39,7 +39,7 @@ cada versión, los fallos que encontré y cómo los resolví.
 |---|---|
 | 🌐 **Online 1 contra 1** | Creas una sala, mandas el enlace y jugáis desde dos ordenadores, sin servidor propio (WebRTC con PeerJS). Cada uno pone su nombre y, si se corta la conexión, la partida espera 30 s a que vuelva el otro. Es una **demo técnica**: está probado con una red simulada en los tests, pero falta la prueba entre dos redes reales ([#30](https://github.com/Lordgaspy/vortex-arena/issues/30)), y el anfitrión juega sin retardo mientras el invitado ve el combate unos 150 ms tarde. |
 | 🤖 **IA con 3 dificultades** | Un sistema basado en reglas con motor de inferencia propio (atacar, esquivar o aguantar) que decide según el giro y la Integridad de las dos peonzas y **reconoce tu estilo de juego**. Pulsa `F3` en combate y te explica qué regla ha disparado y por qué. [Más abajo](#ia-basada-en-conocimiento-curso-de-ia) cómo apliqué el curso de IA. |
-| 🧩 **Tipos de peonza** | Ataque, Defensa, Resistencia y Equilibrio, según el estilo de tus piezas. Hoy ningún tipo gana más del 63 % a otro con piezas mezcladas; el piedra-papel-tijera entre tipos está en marcha ([#38](https://github.com/Lordgaspy/vortex-arena/issues/38)). |
+| 🧩 **Tipos de peonza** | Ataque, Defensa, Resistencia y Equilibrio, según el estilo de tus piezas. Forman un ciclo: el Ataque gana a la Resistencia, la Resistencia a la Defensa (sus roces le dañan menos) y la Defensa al Ataque (casi no retrocede), cada uno alrededor del 60 %. El Equilibrio queda entre el 46 % y el 51 % contra todos. |
 | 📱 **Móvil** | Joystick virtual y botones que solo aparecen en pantallas táctiles. |
 | 🗣️ **ES / EN** | Sale en el idioma del navegador y se puede cambiar. |
 
@@ -66,16 +66,19 @@ cada versión, los fallos que encontré y cómo los resolví.
 
 **Piezas.** Cada peonza se monta con un *Núcleo*, un *Anillo de Ataque*, un *Disco de Peso* y una
 *Punta*, en tres estilos: **ataque**, **defensa** y **resistencia**. Las puntas planas orbitan rápido por
-fuera pero gastan giro; las afiladas caen al centro y aguantan. Como en piedra-papel-tijera, ningún
-estilo gana siempre.
+fuera pero gastan giro; las afiladas caen al centro y aguantan. Con 3 o 4 piezas del mismo estilo la
+peonza es de ese tipo, y los tipos forman un ciclo: **Ataque** > **Resistencia** > **Defensa** > **Ataque**.
+La Defensa tiene *Anclaje* (recibe un 60 % menos de retroceso) y a la Resistencia los roces lentos le hacen
+menos daño. Las mezclas son **Equilibrio**: sin ventaja ni desventaja clara contra nadie.
 
 **Habilidades** (al llenar la barra de espíritu chocando):
 - **Embestida** (núcleo Dragón): impulso hacia el rival con el doble de impacto.
 - **Escudo** (Tortuga): 1,6 s sin daño a la integridad y con la mitad de retroceso.
 - **Renacer** (Fénix): recupera el 25 % del giro, una vez por ronda.
 
-**Estadios:** **Clásico** (equilibrado), **Plano** (poca pendiente y troneras anchas: más expulsiones) y
-**Profundo** (todo cae al centro: premia la resistencia).
+**Estadios:** **Clásico** (troneras anchas: el que más expulsiones da), **Plano** (poca pendiente: combates
+más largos) y **Profundo** (mucha pendiente y salidas difíciles: más estallidos). En la web, alrededor de la
+mitad de los combates acaban por Desgaste, uno de cada cuatro por Expulsión y uno de cada cinco por Estallido.
 
 ### Controles
 
@@ -221,11 +224,11 @@ medible. Esas reglas no están.
 - **61 tests en Java y 180 en la web** que comprueban leyes (conservación del momento, restitución, que el muro contenga...) en
   vez de números concretos, para que sigan siendo válidos aunque se reequilibre el juego.
 - **Simulador de equilibrio**: combates IA contra IA con semilla para medir qué estilo gana y cuánto
-  dura una ronda (`node test/web/jugabilidad.mjs todo 300 21`). Estado actual de la web, con la semilla 21:
-  las 81 combinaciones del garaje ganan entre el 17 % y el 74 % contra rivales al azar, y el Desgaste
-  decide entre el 38 % y el 55 % de los combates. Todavía hay combinaciones flojas: el equilibrado sigue
-  abierto ([#38](https://github.com/Lordgaspy/vortex-arena/issues/38)). Todo está medido IA contra IA, no
-  con jugadores.
+  dura una ronda (`node test/web/jugabilidad.mjs garaje 1000 21` y `node test/web/finales.mjs`). Estado
+  actual de la web: las 81 combinaciones del garaje ganan entre el 28 % y el 79 % contra rivales al azar;
+  los finales se reparten en Desgaste 47-54 %, Expulsión 23-29 % y Estallido 19-25 % según el estadio; y los
+  tipos forman un ciclo en el que cada uno gana alrededor del 60 % a su presa. Hay tests que vigilan el
+  reparto de finales, el ciclo y el determinismo. Todo está medido IA contra IA, no con jugadores.
 - **Refactorizaciones verificadas**: tras cada cambio de estructura comprobé que el simulador daba
   exactamente los mismos resultados y que las capturas coincidían **píxel a píxel**.
 
