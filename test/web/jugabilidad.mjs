@@ -172,6 +172,34 @@ export function garaje(n = 300, semilla = 7) {
   return { texto: lin.join('\n'), tasas };
 }
 
+/**
+ * Ciclo de tipos (Issue #38): n combates por cada pareja de tipos distintos, con combinaciones al
+ * azar de cada tipo (solo las que dan ese tipo), IA Normal y los 3 estadios por turnos. Es lo mismo
+ * que mide garaje() entre tipos, pero sin gastar combates en Equilibrio contra Equilibrio, así que
+ * con muchos menos combates da una matriz estable. Devuelve gana(a, b): fracción de victorias de a.
+ */
+export function ciclo(n = 300, semilla = 7) {
+  const az = crearAzar(semilla),
+    T = ['ATAQUE', 'DEFENSA', 'RESISTENCIA', 'EQUILIBRIO'],
+    pool = Object.fromEntries(T.map(t => [t, COMBOS.filter(p => tipoCombo(p) === t)])),
+    M = {};
+  let k = 0;
+  for (const a of T)
+    for (const b of T) {
+      if (a >= b) continue;
+      for (let i = 0; i < n; i++) {
+        const pa = pool[a][(az() * pool[a].length) | 0],
+          pb = pool[b][(az() * pool[b].length) | 0],
+          r = combate({ semilla: semilla * 100000 + k, estadio: TIPO_IDS[k++ % 3], a: { mando: 'IA', p: pa }, b: { mando: 'IA', p: pb } });
+        if (!r.ganador) continue;
+        const [g, q] = r.ganador === 'A' ? [a, b] : [b, a];
+        M[g + '>' + q] = (M[g + '>' + q] ?? 0) + 1;
+      }
+    }
+  const gana = (a, b) => (M[a + '>' + b] ?? 0) / Math.max(1, (M[a + '>' + b] ?? 0) + (M[b + '>' + a] ?? 0));
+  return { gana, T };
+}
+
 // ---------- 3. habilidad frente a suerte ----------
 export function habilidad(n = 300, semilla = 7, tasas = null) {
   const lin = [];

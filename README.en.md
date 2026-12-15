@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
-![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20176-brightgreen)
+![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20180-brightgreen)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **A 2D spinning-top battle game** I first built in **plain Java 21** (Swing + Java2D) and then took to the
@@ -28,7 +28,7 @@ automated tests and continuous integration**.
 |---|---|
 | 🌐 **Online 1 vs 1** | Create a room, send the link and play from two computers with no server of my own (WebRTC via PeerJS). Each player picks a name, and if the connection drops the match waits 30 s for the other player to come back. It is a **technical demo**: tested over a simulated network, but the test between two real networks is still pending ([#30](https://github.com/Lordgaspy/vortex-arena/issues/30)), and the host plays with no delay while the guest sees the fight about 150 ms late. |
 | 🤖 **AI with 3 difficulties** | A rule-based system with its own inference engine (attack, dodge or hold) that decides from both tops' spin and Integrity and **recognises your play style**. Press `F3` during a fight and it explains which rule fired and why. See [how I applied my AI course](#knowledge-based-ai-ai-course). |
-| 🧩 **Top types** | Attack, Defense, Stamina and Balance, from the style of your parts. Today no type wins more than 63 % against another with mixed parts; a rock-paper-scissors between types is in progress ([#38](https://github.com/Lordgaspy/vortex-arena/issues/38)). |
+| 🧩 **Top types** | Attack, Defense, Stamina and Balance, from the style of your parts. They form a cycle: Attack beats Stamina, Stamina beats Defense (grazes hurt it less) and Defense beats Attack (it barely gets knocked back), each around 60 %. Balance sits at 46-51 % against all. |
 | 📱 **Mobile** | Virtual joystick and buttons that only appear on touch screens. |
 | 🗣️ **ES / EN** | Starts in your browser's language, and you can switch. |
 
@@ -44,7 +44,10 @@ First to 3 points wins the match.
 
 Each top is built from a *Core*, an *Attack Ring*, a *Weight Disk* and a *Tip* (81 combinations). Each core has
 a skill: **Rush** (double-impact dash), **Shield** (1.6 s without Integrity damage) or **Revive** (25 % of the
-spin back, once per round).
+spin back, once per round). Types form a cycle, **Attack** > **Stamina** > **Defense** > **Attack**: Defense
+has *Anchor* (60 % less knockback) and slow grazes do less damage to Stamina. Stadiums: **Classic** (wide gaps,
+most ring-outs), **Flat** (gentle slope, longer fights) and **Deep** (steep slope and hard exits, more bursts).
+In the web version about half the fights end in Spin-out, one in four in Ring-out and one in five in Burst.
 
 **Controls:** `WASD`/arrows or drag with the mouse or finger to steer · `SPACE` skill · `R` restart the round ·
 `ESC` back · `M` mute · `F3` FPS/UPS and explain the AI (web).
@@ -124,9 +127,11 @@ measurable. Those rules are not in.
   `requestAnimationFrame` in Playwright. If the canvas screenshots match, the refactor changed nothing.
 - **Balance by seeded simulation.** AI-vs-AI matches are deterministic for a given seed. I use them to measure
   win rates per difficulty and per top type before changing any number, and tests check that no type
-  dominates another with mixed parts. Current state, seed 21 (`node test/web/jugabilidad.mjs todo 300 21`):
-  the 81 garage combinations win 17-74 % against random opponents and Spin-out decides 38-55 % of fights.
-  Balancing is still open, and all of it is AI vs AI, not human players.
+  dominates another with mixed parts. Current state (`node test/web/jugabilidad.mjs garaje 1000 21` and
+  `node test/web/finales.mjs`): the 81 garage combinations win 28-79 % against random opponents; endings split
+  into Spin-out 47-54 %, Ring-out 23-29 % and Burst 19-25 % depending on the stadium; and the types form a cycle
+  where each beats its prey around 60 % of the time. Tests guard the endings, the cycle and determinism. All
+  of it is AI vs AI, not human players.
 - **Authoritative host for online play.** Only the host runs the physics and the guest sends its inputs, so
   there are never two simulations to drift apart. Everything that comes over the network is validated. See
   [docs/MULTIJUGADOR.md](docs/MULTIJUGADOR.md) (in Spanish).
