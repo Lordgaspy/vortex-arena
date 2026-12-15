@@ -37,7 +37,7 @@ export const F = {
   VBASE: 100, // velocidad orbital objetivo base
   VAGI: 220, // velocidad orbital extra por agilidad
   TRAC: 1.6, // tracción de la punta hacia la velocidad orbital
-  AMB: 0.05, // solo web (Java 0.25): amortiguación base de la velocidad (1/s)
+  AMB: 0.04, // solo web (Java 0.25): amortiguación base de la velocidad (1/s)
   AMP: 0.65, // solo web (Java 1.4): amortiguación extra de las puntas poco agresivas
   TAMBF: 220, // fuerza aleatoria del tambaleo
   VVIS: Math.PI * 14, // giro visual (rad/s) a RPM_REF
@@ -62,7 +62,7 @@ export const F = {
   ESC: 1000, // escala del impulso a "intensidad" de choque
 
   // ---- Daño (= Java salvo DANO, que compensa los choques más vivos del ajuste de finales)
-  DANO: 0.7, // solo web (Java 0.74): integridad perdida por unidad de daño
+  DANO: 0.71, // solo web (Java 0.74): integridad perdida por unidad de daño
   PRPM: 22, // RPM perdidas por unidad de daño (se divide por la inercia relativa: solo web)
   CD: 0.09, // enfriamiento entre choques (s)
   UCRIT: 14, // intensidad mínima para un crítico
@@ -104,8 +104,8 @@ export const F = {
  * tobogán (35 % Expulsión, 7 % Estallido) y en el Profundo casi no se podía expulsar (6 %).
  */
 export const ESTADIOS = {
-  CLASICO: { k: 2.6, semi: 17, velExp: 90 }, // Java: semi 15
-  PLANO: { k: 2.3, semi: 14, velExp: 75 }, // Java: k 1.7, semi 19
+  CLASICO: { k: 2.6, semi: 19, velExp: 90 }, // Java: semi 15
+  PLANO: { k: 2.3, semi: 16, velExp: 75 }, // Java: k 1.7, semi 19
   PROFUNDO: { k: 2.7, semi: 18, velExp: 125 }, // Java: k 3.6, semi 11
 };
 /** Radio del estadio (px) y ángulos de las troneras (grados). */
@@ -134,8 +134,11 @@ export const BONUS_TIPO = {
   //    sigue ganando.
   ATAQUE: { impacto: 1, defensa: 1, fric: 1, agi: 0, empuje: 1.3, ancla: 0, roce: 0 },
   DEFENSA: { impacto: 1, defensa: 1.05, fric: 1, agi: 0, empuje: 1, ancla: 0.6, roce: 0 },
-  RESISTENCIA: { impacto: 1, defensa: 1.15, fric: 0.8, agi: 0, empuje: 1, ancla: 0, roce: 0.08 },
-  EQUILIBRIO: { impacto: 1, defensa: 1, fric: 0.97, agi: 0, empuje: 1, ancla: 0, roce: 0 },
+  RESISTENCIA: { impacto: 1, defensa: 1.15, fric: 0.8, agi: 0, empuje: 1, ancla: 0, roce: 0.1 },
+  // Equilibrio queda fuera del ciclo: con 54 de las 81 combinaciones es lo que monta casi todo el
+  // mundo, y perdía el 63 % contra el Ataque. Un anclaje parcial y algo de defensa lo dejan en
+  // 45-55 % contra todos (jugabilidad.mjs, ciclo). Ojo: defensa es un filo (1,15 ya da +15 puntos).
+  EQUILIBRIO: { impacto: 1, defensa: 1.05, fric: 0.97, agi: 0, empuje: 1, ancla: 0.3, roce: 0 },
 };
 
 /**
@@ -146,6 +149,9 @@ export const BONUS_TIPO = {
 export const AJUSTE_PIEZA = {
   // Núcleos: la Tortuga (Escudo) perdía el 66 % de sus combates y el Fénix (Renacer) ganaba el 63 %
   'Tortuga Titán': { imp: 1.2, fric: 0.03 }, // Java: imp 0.9, fric 0.05
+  // Con el Equilibrio reforzado, las mezclas Dragón + Garra (Dragón/Garra/Bastión/Bola) ganaban el 80-82 %
+  'Dragón Carmesí': { imp: 1.3 }, // Java: 1.35
+  'Garra Triple': { imp: 1.32 }, // Java: 1.4
   'Fénix Eterno': { fric: 0.04 }, // Java: 0.02
   // Anillos y discos: el peso manda (más inercia y defensa); los ligeros reciben peso o golpe
   'Halo Liso': { imp: 1.0, peso: 15 }, // Java: imp 0.85, peso 13

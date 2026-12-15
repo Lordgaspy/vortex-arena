@@ -37,7 +37,7 @@ test('el catálogo de piezas es idéntico en Java y en la web', () => {
  * Expulsiones y Estallidos (test/web/finales.mjs). Java está congelado; aquí se comprueba que la web
  * difiere solo donde se decidió, y que velExp y el color siguen siendo los de Java.
  */
-const ESTADIO_SOLO_WEB = { CLASICO: { semi: 17 }, PLANO: { k: 2.3, semi: 14 }, PROFUNDO: { k: 2.7, semi: 18 } };
+const ESTADIO_SOLO_WEB = { CLASICO: { semi: 19 }, PLANO: { k: 2.3, semi: 16 }, PROFUNDO: { k: 2.7, semi: 18 } };
 
 test('los estadios tienen la velocidad de expulsión de Java y solo cambian k y semi a propósito', () => {
   const re = /(\w+)\("[^"]+", "[^"]+", ([\d.]+), ([\d.]+), ([\d.]+), 0x(\w+)\)/g;
