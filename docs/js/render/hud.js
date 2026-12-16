@@ -4,6 +4,7 @@
 import { HAB, habDisponible, habilidad, ratio, tamb } from '../modelo.js';
 import { G, PTS_VICT } from '../partida.js';
 import { C, CX, H, W, barra, circ, ctx, hex2, mezcla, tarjeta, txt } from './lienzo.js';
+import { coloresIntegridad } from '../accesibilidad.js';
 
 export const fmt = n => Math.round(n).toLocaleString('es-ES');
 export function panelBey(b, x, y, tit, ac, der) {
@@ -26,7 +27,7 @@ export function panelBey(b, x, y, tit, ac, der) {
     w - 32,
     14,
     b.integridad / 100,
-    mezcla(C.rojo, C.ver, b.integridad / 100),
+    mezcla(...coloresIntegridad(), b.integridad / 100),
     'INTEGRIDAD',
     Math.round(b.integridad) + '%',
   );

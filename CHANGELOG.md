@@ -23,6 +23,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - El ping online es el menor de las últimas 5 medidas (no salta con el jitter y no se infla con un eco retrasado); las traducciones al inglés se recuerdan (unas 10 veces más rápidas por frame) y la lista de textos sin traducir tiene tope (#68).
 - Las capturas y los GIF del README pasan de `docs/img/` a `media/`: GitHub Pages ya no publica ~9 MB que la web no usa. Un test lo vigila (#68).
 
+### Añadido
+- Accesibilidad: paleta para daltonismo (botón *Colores* o tecla C), letra del tipo junto a cada peonza y región `aria-live` que anuncia fase, marcador y resultado (#68).
+
 ## [2.0.0] - 2026-12-16
 La versión web pasa a ser la principal: juego completo en el navegador, online con amigos, tipos de
 peonza con un ciclo real de ventajas y una IA explicable. Java queda congelado como referencia.

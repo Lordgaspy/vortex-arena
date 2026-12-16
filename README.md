@@ -5,7 +5,7 @@
 [![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
 ![Sin dependencias](https://img.shields.io/badge/dependencias-0-brightgreen)
-![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20231-brightgreen)
+![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20236-brightgreen)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
 **Juego 2D de combates de peonzas** hecho en **Java 21 puro** (Swing + Java2D): física de peonza, IA con
@@ -43,6 +43,7 @@ cada versión, los fallos que encontré y cómo los resolví.
 | 🧩 **Tipos de peonza** | Ataque, Defensa, Resistencia y Equilibrio, según el estilo de tus piezas. Forman un ciclo: el Ataque gana a la Resistencia, la Resistencia a la Defensa (sus roces le dañan menos) y la Defensa al Ataque (casi no retrocede), cada uno alrededor del 60 %. El Equilibrio queda entre el 46 % y el 51 % contra todos. |
 | 🦁 **Animales** | Cada peonza se llama como un animal de su tipo: depredadores en Ataque (León, Tigre, Pantera), coraza o púas en Defensa (Erizo, Armadillo, Pangolín), aguante en Resistencia (Tortuga, Lobo, Camello) y animales que solo atacan si los molestas en Equilibrio (Rinoceronte, Hipopótamo, Abeja). El Núcleo decide cuál. Al usar la habilidad, su animal aparece sobre la peonza con un destello (siluetas propias en `docs/js/siluetas.js`). |
 | ✨ **Efectos** | Chispas, temblor, estela del color del tipo que brilla más cuanto más gira, y zoom a cámara lenta en el golpe final. Botón *Efectos* (o tecla E): todos, suaves (sin temblor ni zoom, para móviles lentos o si mareas) o ninguno. No cambian la partida: tienen su propio azar. |
+| ♿ **Accesibilidad** | Botón *Colores* (o tecla C) con una paleta para daltonismo (Okabe-Ito), la letra del tipo junto a cada peonza (A, D, R, E) y una región `aria-live` que anuncia fase, marcador y resultado a los lectores de pantalla. Teclado completo y efectos suaves si el sistema pide menos movimiento. |
 | 📱 **Móvil** | Joystick virtual y botones que solo aparecen en pantallas táctiles. |
 | 🗣️ **ES / EN** | Sale en el idioma del navegador y se puede cambiar. |
 
@@ -225,7 +226,7 @@ medible. Esas reglas no están.
 
 ## Calidad
 
-- **61 tests en Java y 231 en la web** que comprueban leyes (conservación del momento, restitución, que el muro contenga...) en
+- **61 tests en Java y 236 en la web** que comprueban leyes (conservación del momento, restitución, que el muro contenga...) en
   vez de números concretos, para que sigan siendo válidos aunque se reequilibre el juego.
 - **Simulador de equilibrio**: combates IA contra IA con semilla para medir qué estilo gana y cuánto
   dura una ronda (`node test/web/jugabilidad.mjs garaje 1000 21` y `node test/web/finales.mjs`). Estado
