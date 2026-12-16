@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ColaInputs, EmisorSnaps } from '../../docs/js/red/host.js';
-import { BufferSnaps, EmisorInputs, lerpAng } from '../../docs/js/red/invitado.js';
+import { BufferSnaps, EXTRAPOLAR_MS, EmisorInputs, MS_TICK, lerpAng } from '../../docs/js/red/invitado.js';
 import { DEL_INVITADO, escribir, leer, msg } from '../../docs/js/red/protocolo.js';
 import { CAT, CATALOGO, crearBey, lanzarB } from '../../docs/js/modelo.js';
 
@@ -61,7 +61,8 @@ test('BufferSnaps: interpola con 100 ms de retraso', () => {
   const m = b.muestra(1150);
   assert.ok(m.j.x > 140 && m.j.x < 160, String(m.j.x));
   assert.ok(Math.abs(m.r.x + m.j.x) < 1e-9);
-  // Antes de la primera foto se queda en la primera; con la red atascada, en la última (sin extrapolar)
+  // Antes de la primera foto se queda en la primera; con la red atascada, en la última (aquí la
+  // velocidad es 0, así que la extrapolación no la mueve)
   assert.equal(b.muestra(1000).j.x, 0);
   assert.equal(b.muestra(5000).j.x, 200);
 });
@@ -157,4 +158,65 @@ test('BufferSnaps.vaciar(): olvida fotos y eventos pero sigue descartando las vi
   assert.deepEqual(b.eventosNuevos(), []);
   assert.equal(b.meter(foto(4, 0, 0), 10), false, 'una foto anterior sigue siendo vieja');
   assert.equal(b.meter(foto(6, 0, 0), 10), true);
+});
+
+test('BufferSnaps.sinFotos(): avisa cuando el host deja de mandar fotos (juego en segundo plano)', async () => {
+  const { SIN_FOTOS_MS } = await import('../../docs/js/red/invitado.js');
+  const b = new BufferSnaps(100);
+  assert.equal(b.sinFotos(99999), false, 'sin ninguna foto aún no hay nada que avisar');
+  b.meter(foto(1, 0, 0), 1000);
+  assert.equal(b.sinFotos(1000 + SIN_FOTOS_MS - 1), false);
+  assert.equal(b.sinFotos(1000 + SIN_FOTOS_MS + 1), true);
+  b.meter(foto(2, 0, 0), 5000);
+  assert.equal(b.sinFotos(5100), false);
+});
+
+test('EmisorInputs.soltar(): manda inclinación 0 al momento y el emisor sigue funcionando', () => {
+  const e = new EmisorInputs(1000 / 30);
+  e.inclinar([1, 0]);
+  assert.deepEqual([e.sacar(0).x, e.sacar(0)], [1, null]);
+  const m = e.soltar(5);
+  assert.deepEqual([m.x, m.y], [0, 0]);
+  assert.ok(leer(escribir(m), DEL_INVITADO), 'es un INPUT válido');
+  e.inclinar([0, 1]);
+  assert.equal(e.sacar(100).y, 1, 'después del soltar se siguen mandando los cambios');
+});
+
+test('online: la sala se atiende con un temporizador propio, no solo desde requestAnimationFrame', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../docs/js/online.js', import.meta.url), 'utf8');
+  assert.match(src, /O\.reloj = setInterval\(.*sala\.tick\(ahora\(\)\)/);
+  assert.match(src, /clearInterval\(O\.reloj\)/);
+});
+
+test('BufferSnaps: con fotos que llegan a ráfagas (pérdida en canal fiable) el movimiento sigue suave', () => {
+  const b = new BufferSnaps(100);
+  // Peonza a 30 px por foto (una cada 2 ticks). Las fotos 8, 10 y 12 se retienen y llegan juntas.
+  const llegada = t => (t >= 8 && t <= 12 ? 1000 + 12 * MS_TICK + 5 : 1000 + t * MS_TICK + (t % 4) * 3);
+  const xs = [];
+  let siguiente = 2;
+  for (let ahora = 1000; ahora < 1000 + 30 * MS_TICK + 200; ahora += 4) {
+    while (siguiente <= 30 && llegada(siguiente) <= ahora) {
+      b.meter(foto(siguiente, siguiente * 15), llegada(siguiente));
+      siguiente += 2;
+    }
+    const m = b.muestra(ahora);
+    if (m) xs.push(m.j.x);
+  }
+  for (let i = 1; i < xs.length; i++) {
+    assert.ok(xs[i] >= xs[i - 1] - 1e-9, `no va hacia atrás (${xs[i - 1]} → ${xs[i]})`);
+    assert.ok(xs[i] - xs[i - 1] < 15, `sin saltos: ${xs[i - 1]} → ${xs[i]}`);
+  }
+  assert.ok(xs.at(-1) >= 440, 'llega al final: ' + xs.at(-1));
+});
+
+test('BufferSnaps: si faltan fotos extrapola con la velocidad como mucho EXTRAPOLAR_MS', () => {
+  const b = new BufferSnaps(0);
+  const f = foto(6, 0);
+  f.j = { ...f.j, vx: 300 };
+  b.meter(foto(4, 0), 1000 - 2 * MS_TICK);
+  b.meter(f, 1000);
+  assert.equal(b.muestra(1000).j.x, 0);
+  assert.ok(Math.abs(b.muestra(1050).j.x - 15) < 0.01, 'a 50 ms: 300 px/s · 0,05 s');
+  assert.ok(Math.abs(b.muestra(5000).j.x - 300 * (EXTRAPOLAR_MS / 1000)) < 0.01, 'y no sigue sin fin');
 });

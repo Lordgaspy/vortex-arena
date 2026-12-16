@@ -29,8 +29,8 @@ import { SND } from './audio.js';
 import { FX, efEsp } from './reacciones.js';
 import { t as tr } from './i18n.js';
 import { ESTADO, SalaHost, SalaInvitado, textoError } from './red/sala.js';
-import { crearTransportePeerJS } from './red/transporte-peerjs.js';
-import { ColaInputs, EmisorSnaps, margenLanzamiento, potenciaCreible, potenciaEn, reenvioHost } from './red/host.js';
+import { crearTransportePeerJS, opcionesRelay } from './red/transporte-peerjs.js';
+import { ColaInputs, EmisorSnaps, FinCompartido, margenLanzamiento, potenciaCreible, potenciaEn, reenvioHost } from './red/host.js';
 import { BufferSnaps, EmisorInputs, reenvioInvitado } from './red/invitado.js';
 import { crearCodigoSala, enlaceSala, limpiarNombre, msg, salaDeUrl } from './red/protocolo.js';
 
@@ -51,6 +51,47 @@ function guardarNombre(n) {
   } catch {}
 }
 
+/**
+ * Sesión del invitado en una sala (token y secreto del host), guardada en sessionStorage, que es de
+ * esta pestaña y sobrevive a recargarla: si el invitado recarga en plena partida, vuelve como el
+ * mismo jugador en vez de quedarse fuera ("sala llena") y perder la partida a los 30 s.
+ */
+const claveSesion = codigo => 'vortex-arena-sesion-' + codigo;
+function leerSesion(codigo) {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(claveSesion(codigo)));
+    return v && typeof v === 'object' ? v : null; // SalaInvitado valida cada campo
+  } catch {
+    return null;
+  }
+}
+function guardarSesion(codigo, sesion) {
+  try {
+    if (sesion) sessionStorage.setItem(claveSesion(codigo), JSON.stringify(sesion));
+    else sessionStorage.removeItem(claveSesion(codigo));
+  } catch {}
+}
+
+/** "Ocultar mi IP" (conexión solo por TURN), guardado entre visitas. */
+const CLAVE_RELAY = 'vortex-arena-relay';
+function quiereRelay() {
+  try {
+    return localStorage.getItem(CLAVE_RELAY) === '1';
+  } catch {
+    return false;
+  }
+}
+function guardarRelay(v) {
+  try {
+    localStorage.setItem(CLAVE_RELAY, v ? '1' : '0');
+  } catch {}
+}
+/** Transporte con la preferencia de privacidad del jugador. */
+const transporte = () => {
+  const base = globalThis.VORTEX_PEERJS ?? {};
+  return crearTransportePeerJS(quiereRelay() ? opcionesRelay(base) : base);
+};
+
 /** Estado del modo online. `null` fuera de él. */
 let O = null;
 const ahora = () => performance.now();
@@ -69,11 +110,12 @@ const ui = {
     $('op-texto').textContent = tr(texto);
     $('op-enlace').hidden = !enlace;
     // Con pedirNombre = { boton, alAceptar }, el panel pide el nombre antes de seguir
-    $('op-nombre-fila').hidden = $('op-ok').hidden = !pedirNombre;
+    $('op-nombre-fila').hidden = $('op-ok').hidden = $('op-privacidad').hidden = !pedirNombre;
     ui.alAceptar = pedirNombre?.alAceptar ?? null;
     if (pedirNombre) {
       $('op-ok').textContent = tr(pedirNombre.boton);
       $('op-nombre').value = miNombre() === 'Jugador' ? '' : miNombre();
+      $('op-relay').checked = quiereRelay();
       setTimeout(() => $('op-nombre').focus(), 0);
     }
     if (enlace) $('op-url').value = enlace;
@@ -101,14 +143,27 @@ function refrescarUI() {
   if (!O || O.sala.estado !== ESTADO.CONECTADO) return;
   const ping = O.sala.ping;
   let t = `ONLINE · ${O.sala.nombre} contra ${O.sala.rival}` + (ping === null ? '' : ` · ${Math.round(ping)} ms`);
+  const esperaFin = O.rol === 'HOST' ? O.fin.host && !O.fin.invitado : O.pulsoFin;
   if (G.fase === 'GARAJE' && O.esperando) t += ' · Esperando a que tu rival elija peonza…';
+  else if (FASES_FIN.includes(G.fase) && esperaFin) t += ' · Esperando a que tu rival siga…';
+  else if (O.rol === 'INVITADO' && O.enPartida && O.buffer.sinFotos(ahora()))
+    t += ' · Tu rival tiene el juego en segundo plano: la partida sigue cuando vuelva';
   ui.estado(t);
 }
 
 // ---- Comunes --------------------------------------------------------------------------------
 
+/**
+ * Cada cuánto se atiende la red fuera del bucle de dibujo. requestAnimationFrame se para con la
+ * pestaña oculta o el móvil bloqueado; si la sala solo se movía desde ahí, no salían latidos y a los
+ * 5 s el otro daba la conexión por perdida. Un temporizador sigue (al menos una vez por segundo en
+ * segundo plano), así que la sala aguanta: la partida se queda quieta y sigue al volver.
+ */
+export const RED_CADA_MS = 200;
+
 function empezar(rol, sala) {
   O = { rol, sala, esperando: false, faseHost: null, enPartida: false };
+  O.reloj = setInterval(() => O?.sala === sala && sala.tick(ahora()), RED_CADA_MS);
   G.online = rol;
   G.modo = 'ONLINE';
   sala.on('estado', () => {
@@ -117,9 +172,11 @@ function empezar(rol, sala) {
       ui.ocultar();
       SND.play('UI');
       // Tras un corte la partida sigue donde estaba: solo la primera vez se va al garaje. Al volver,
-      // cada lado reenvía lo que pudo perderse en el corte.
-      if (sala.reconexiones === 0) garaje();
-      else resincronizar();
+      // cada lado reenvía lo que pudo perderse en el corte. Un invitado que vuelve tras recargar
+      // está aún en el menú: va al garaje y, si hay partida, el PARTIDA reenviado lo lleva a ella.
+      if (sala.reconexiones === 0 || G.fase === 'MENU') garaje();
+      if (sala.reconexiones > 0) resincronizar();
+      if (rol === 'INVITADO') guardarSesion(sala.codigo, sala.sesion);
     } else if (sala.estado === ESTADO.CERRADO) terminar(sala.error ? textoError(sala.error) : null);
   });
 }
@@ -137,6 +194,8 @@ function resincronizar() {
 function terminar(texto = null) {
   if (!O) return;
   const sala = O.sala;
+  clearInterval(O.reloj);
+  if (O.rol === 'INVITADO') guardarSesion(sala.codigo, null); // salir es definitivo
   O = null;
   sala.salir();
   ganchos.pulsar = ganchos.update = ganchos.rival = null;
@@ -153,17 +212,20 @@ function terminar(texto = null) {
 
 // ---- Host -----------------------------------------------------------------------------------
 
-export function crearSala(transporte = crearTransportePeerJS(), nombre = miNombre()) {
+export function crearSala(trans = transporte(), nombre = miNombre()) {
   if (O) return;
   const codigo = crearCodigoSala();
   usarEstadio(TIPO_IDS[G.menuEst]);
-  const sala = new SalaHost(transporte, codigo, { nombre, ahora: ahora() });
+  const sala = new SalaHost(trans, codigo, { nombre, ahora: ahora() });
   empezar('HOST', sala);
   Object.assign(O, {
     cola: new ColaInputs(),
     snaps: new EmisorSnaps(),
     selRival: null,
     ultimaPartida: null,
+    fin: new FinCompartido(),
+    faseFin: null,
+    avanzando: false,
     listo: false,
     incl: [0, 0],
     especial: false,
@@ -216,12 +278,24 @@ function intentarEmpezar() {
   G.lanzIA = [0.5, 0]; // hasta que llegue el lanzamiento del invitado
 }
 
+const FASES_FIN = ['FIN_RONDA', 'FIN_PARTIDA'];
+const CONFIRMA_FIN = ['CONFIRMAR', 'REINICIAR', 'ACCION'];
+
 function pulsarHost(a) {
+  if (O.avanzando) return false; // el propio host pasa de fase (los dos han confirmado)
   if (a === 'SALIR') {
     terminar();
     return true;
   }
   if (O.sala.estado !== ESTADO.CONECTADO) return true; // esperando: el juego no responde
+  if (FASES_FIN.includes(G.fase)) {
+    // Se sigue cuando confirman los dos (ver FinCompartido en pasoHost)
+    if (CONFIRMA_FIN.includes(a) && G.tf >= 0.6 && !O.fin.host) {
+      SND.play('UI');
+      O.fin.marcar('host', G.tf);
+    }
+    return true;
+  }
   if (G.fase === 'GARAJE') {
     if (O.listo) return true; // ya eligió: no se cambia mientras espera
     if (a === 'CONFIRMAR' || a === 'ACCION') {
@@ -248,8 +322,19 @@ function pasoHost() {
   O.incl = incl;
   for (const a of acciones) {
     if (a === 'ACCION' && G.fase === 'COMBATE') O.especial = true;
-    else if ((a === 'CONFIRMAR' || a === 'ACCION') && (G.fase === 'FIN_RONDA' || G.fase === 'FIN_PARTIDA'))
+    else if (CONFIRMA_FIN.includes(a) && FASES_FIN.includes(G.fase) && G.tf >= 0.6) O.fin.marcar('invitado', G.tf);
+  }
+  if (G.fase !== O.faseFin) {
+    O.faseFin = G.fase;
+    O.fin.reiniciar();
+  } else if (FASES_FIN.includes(G.fase) && O.fin.listo(G.tf)) {
+    O.fin.reiniciar();
+    O.avanzando = true;
+    try {
       pulsar('CONFIRMAR');
+    } finally {
+      O.avanzando = false;
+    }
   }
   if (G.j && G.r && G.fase !== 'MENU') {
     const fin = G.fase === 'FIN_RONDA' || G.fase === 'FIN_PARTIDA';
@@ -275,9 +360,9 @@ function pasoHost() {
 
 // ---- Invitado -------------------------------------------------------------------------------
 
-export function unirse(codigo, transporte = crearTransportePeerJS(), nombre = miNombre()) {
+export function unirse(codigo, trans = transporte(), nombre = miNombre()) {
   if (O) return;
-  const sala = new SalaInvitado(transporte, codigo, { nombre, ahora: ahora() });
+  const sala = new SalaInvitado(trans, codigo, { nombre, ahora: ahora(), sesion: leerSesion(codigo) });
   empezar('INVITADO', sala);
   Object.assign(O, { buffer: new BufferSnaps(), inputs: new EmisorInputs(), ultLanz: 0 });
   sala.on('mensaje', alMensajeInvitado);
@@ -329,7 +414,11 @@ function pulsarInvitado(a) {
       return true;
     case 'FIN_RONDA':
     case 'FIN_PARTIDA':
-      if (a === 'CONFIRMAR' || a === 'ACCION' || a === 'REINICIAR') O.inputs.pulsar('CONFIRMAR');
+      if (CONFIRMA_FIN.includes(a) && !O.pulsoFin && G.tf >= 0.6) {
+        SND.play('UI');
+        O.inputs.pulsar('CONFIRMAR');
+        O.pulsoFin = true;
+      }
       return true;
   }
   return true;
@@ -391,6 +480,7 @@ function aplicar(m, dt, t) {
   if (m.fase !== O.faseHost) {
     const previa = O.faseHost;
     O.faseHost = m.fase;
+    O.pulsoFin = false;
     if (m.fase === 'GARAJE') {
       // Fin de la partida en el host: cada uno vuelve a su garaje
       O.enPartida = O.esperando = false;
@@ -458,6 +548,7 @@ export function instalarOnline() {
     const f = ui.alAceptar;
     if (!f) return;
     guardarNombre($('op-nombre').value);
+    guardarRelay($('op-relay').checked);
     f(miNombre());
   };
   $('btn-online').addEventListener('click', () => {
@@ -486,10 +577,19 @@ export function instalarOnline() {
     }
     $('op-copiar').textContent = tr('¡Copiado!');
   });
+  // Invitado que oculta la pestaña: su peonza deja de inclinarse (si no, el host seguía aplicando
+  // la última inclinación mientras él no ve nada)
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden || O?.rol !== 'INVITADO' || O.sala.estado !== ESTADO.CONECTADO) return;
+    G.held = {};
+    G.stick = null;
+    O.sala.enviar(O.inputs.soltar(ahora()));
+  });
   setInterval(refrescarUI, 250);
   refrescarUI();
   const codigo = salaDeUrl(location.href);
-  if (codigo)
+  if (codigo && leerSesion(codigo)) unirse(codigo); // recargó en plena partida: vuelve sin preguntar
+  else if (codigo)
     conNombre('Te han invitado a una partida', 'Escribe tu nombre y entra.', 'Unirme', n => unirse(codigo, undefined, n));
   else if (new URL(location.href).searchParams.has('sala'))
     ui.panel('Partida online', 'El enlace de la sala no es válido. Pide a tu amigo que te lo envíe otra vez.', {

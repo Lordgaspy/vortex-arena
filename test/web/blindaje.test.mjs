@@ -339,6 +339,11 @@ test('index.html: política CSP que solo permite JS propio', () => {
   assert.deepEqual(reglas['object-src'], ["'none'"]);
   assert.ok(reglas['connect-src'].includes('wss://0.peerjs.com'), 'el online puede hablar con el servidor de salas');
   assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html), 'sin <script> inline');
+  // Auditoría v2 (M): estilos en docs/estilo.css, sin 'unsafe-inline'
+  assert.deepEqual(reglas['style-src'], ["'self'"]);
+  assert.ok(!/<style\b/.test(html), 'sin <style> inline');
+  assert.ok(!/<[^>]+\sstyle\s*=/.test(html), 'sin atributos style=');
+  assert.ok(existsSync(new URL('../../docs/estilo.css', import.meta.url)), 'hay hoja de estilos');
   // Auditoría P0 (#40): ni Google Fonts ni localhost en la política de producción
   assert.deepEqual(reglas['font-src'], ["'self'"]);
   for (const [k, v] of Object.entries(reglas))

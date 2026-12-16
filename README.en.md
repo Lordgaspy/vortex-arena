@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
-![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20218-brightgreen)
+![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20231-brightgreen)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **A 2D spinning-top battle game** I first built in **plain Java 21** (Swing + Java2D) and then took to the
@@ -12,7 +12,7 @@ browser. It has spinning-top physics, an AI opponent, a tournament mode, special
 sound generated in code. No game engine and no libraries. The web version plays real public-domain metal
 impacts (CC0, by Kenney; see the [credits](docs/sonidos/CREDITOS.md)); everything else is programmed.
 
-![A real fight in the web version: the Lion uses its Rush, the Tortoise its Revive and the final hit bursts the rival top in slow motion](docs/img/combate-en.gif)
+![A real fight in the web version: the Lion uses its Rush, the Tortoise its Revive and the final hit bursts the rival top in slow motion](media/combate-en.gif)
 
 ### ▶ [Play it in your browser](https://Lordgaspy.github.io/vortex-arena/) · or run the Java version ([how](#running-it))
 
@@ -93,7 +93,7 @@ Intelligence and Algorithms*** (180 h). To apply it to something real, I rebuilt
 opponent AI: it used to be a state machine with hand-written `if`s; now it is a **knowledge-based
 system** with an inference engine I wrote myself, no libraries.
 
-![Explain-AI mode (F3)](docs/img/09-explicar-ia.png)
+![Explain-AI mode (F3)](media/09-explicar-ia.png)
 
 | Course topic | Where in the code | What it does |
 |---|---|---|

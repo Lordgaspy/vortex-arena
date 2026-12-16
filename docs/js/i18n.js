@@ -25,8 +25,15 @@ function inicial() {
 
 let idioma = inicial();
 const oyentes = [];
-/** Textos en español que se han pintado en inglés sin traducción (para encontrar los que faltan). */
+/**
+ * Textos en español que se han pintado en inglés sin traducción (para encontrar los que faltan).
+ * Con tope: los nombres de los jugadores tampoco se traducen y, sin él, cada nombre nuevo se quedaba
+ * aquí para siempre.
+ */
 export const faltan = new Set();
+export const MAX_FALTAN = 200;
+const MAX_CACHE = 500;
+const cache = new Map();
 
 export const idiomaActual = () => idioma;
 
@@ -35,10 +42,19 @@ export function t(s) {
   if (idioma === 'es' || typeof s !== 'string' || !/[a-zA-ZáéíóúÁÉÍÓÚñÑ]/.test(s)) return s;
   // hasOwn: un nombre de jugador como "constructor" o "__proto__" no debe leer Object.prototype
   if (Object.hasOwn(EN, s)) return EN[s];
-  for (const [re, r] of PATRONES) if (re.test(s)) return s.replace(re, r);
+  // Los mismos textos se pintan en cada frame: se recuerda la traducción en vez de recorrer otra vez
+  // todos los patrones y frases (una caché acotada: con textos que cambian, como el ping, no crece)
+  const hecho = cache.get(s);
+  if (hecho !== undefined) return hecho;
   let o = s;
-  for (const [es, en] of FRASES) if (o.includes(es)) o = o.split(es).join(en);
-  if (o === s) faltan.add(s);
+  const pat = PATRONES.find(([re]) => re.test(s));
+  if (pat) o = s.replace(pat[0], pat[1]);
+  else {
+    for (const [es, en] of FRASES) if (o.includes(es)) o = o.split(es).join(en);
+    if (o === s && faltan.size < MAX_FALTAN) faltan.add(s);
+  }
+  if (cache.size >= MAX_CACHE) cache.clear();
+  cache.set(s, o);
   return o;
 }
 
@@ -46,6 +62,7 @@ export function t(s) {
 export function fijarIdioma(i) {
   if (!IDIOMAS.includes(i)) return;
   idioma = i;
+  cache.clear();
   try {
     localStorage.setItem(CLAVE, i);
   } catch {}

@@ -74,3 +74,18 @@ test('todos los elementos data-t del HTML tienen versión inglesa', () => {
     assert.deepEqual(sin, []);
   });
 });
+
+test('los textos sin traducir que se apuntan tienen tope (nombres de jugador) y la caché no cambia nada', async () => {
+  const { t, faltan, fijarIdioma, idiomaActual, MAX_FALTAN } = await import('../../docs/js/i18n.js');
+  const antes = idiomaActual();
+  fijarIdioma('en');
+  for (let i = 0; i < 1000; i++) t(`NombreRaro${i}`);
+  assert.ok(faltan.size <= MAX_FALTAN, `faltan: ${faltan.size}`);
+  const a = t('ONLINE · Ana contra Leo · 40 ms'),
+    b = t('ONLINE · Ana contra Leo · 40 ms');
+  assert.equal(a, 'ONLINE · Ana vs Leo · 40 ms');
+  assert.equal(a, b, 'la segunda vez (de la caché) da lo mismo');
+  fijarIdioma('es');
+  assert.equal(t('ONLINE · Ana contra Leo · 40 ms'), 'ONLINE · Ana contra Leo · 40 ms', 'cambiar de idioma vacía la caché');
+  fijarIdioma(antes);
+});

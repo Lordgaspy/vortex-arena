@@ -10,11 +10,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Online: un corte del servidor de salas ya no cierra una partida en marcha (el canal directo sigue vivo); LLENA durante una reconexión se reintenta, y una conexión que no saluda ya no ocupa el sitio del invitado (#68).
 - Esc en partida abre la pausa (también en escritorio) en vez de rendirse al momento: en el torneo costaba una vida sin preguntar (#68).
 - Online: tras una reconexión, el host reenvía la partida en curso y el invitado su elección o su lanzamiento, que podían perderse en el corte y dejar a los dos esperando; al empezar partida, el invitado olvida las fotos de la anterior (#68).
+- Online: la red se atiende con un temporizador propio y no solo desde requestAnimationFrame. Cambiar de pestaña o bloquear el móvil ya no corta la partida (se queda quieta y sigue); el invitado que oculta la pestaña suelta el mando y ve un aviso si es el host quien la oculta (#68).
+- Online: el invitado coloca las fotos del host por su tick y no por cuándo llegan, y extrapola hasta 100 ms si faltan; con pérdidas de red el movimiento ya no da tirones (#68).
+- Online: si el invitado recarga la pestaña en plena partida, vuelve solo como el mismo jugador (sesión en sessionStorage, comprobando al host); el fin de ronda y de partida sigue cuando confirman los dos, o 10 s después del primero (#68).
 ### Seguridad
 - Online: solo se aceptan conexiones con serialización JSON y hay un límite de bytes por segundo además del de mensajes (#68).
 - Online: al reconectar, el host demuestra que es el mismo (firma con HMAC-SHA-256 un reto del invitado con el secreto de la sala); quien ocupe el id de la sala sabiendo el código ya no puede suplantarlo. Protocolo v3 (#68).
+- Online: aviso de que el rival ve tu IP pública y casilla «Ocultar mi IP» (solo TURN, `iceTransportPolicy: relay`) (#68).
+- Los estilos pasan a `docs/estilo.css` y la CSP quita `'unsafe-inline'` de `style-src` (#68).
 ### Cambiado
 - CI: caché del JAR de JUnit (Maven Central responde 429), acciones fijadas por SHA con Dependabot, sin ejecuciones dobles, con tiempo máximo, y la simulación de Java falla si un estilo pasa del 75 %. Si las huellas fallan con otro Node, el test lo avisa (#68).
+- El ping online es el menor de las últimas 5 medidas (no salta con el jitter y no se infla con un eco retrasado); las traducciones al inglés se recuerdan (unas 10 veces más rápidas por frame) y la lista de textos sin traducir tiene tope (#68).
+- Las capturas y los GIF del README pasan de `docs/img/` a `media/`: GitHub Pages ya no publica ~9 MB que la web no usa. Un test lo vigila (#68).
 
 ## [2.0.0] - 2026-12-16
 La versión web pasa a ser la principal: juego completo en el navegador, online con amigos, tipos de

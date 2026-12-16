@@ -26,6 +26,24 @@ export const TIMEOUT_CONEXION_MS = 20000;
 /** Serialización de PeerJS que usa el juego (el protocolo ya va en texto JSON). Ninguna otra se acepta. */
 export const SERIALIZACION = 'json';
 
+/**
+ * Servidores ICE por defecto de PeerJS 1.5.4 (STUN de Google y TURN público de PeerJS). Se repiten
+ * aquí porque pasar `config` a new Peer() sustituye los suyos.
+ */
+export const ICE_PEERJS = Object.freeze([
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' },
+]);
+
+/**
+ * Opciones de PeerJS para "ocultar mi IP": solo candidatos relay, así que todo pasa por el TURN y
+ * el otro jugador ve la IP del servidor, no la tuya. Es más lento y depende de un TURN público sin
+ * garantías (ver docs/MULTIJUGADOR.md).
+ */
+export function opcionesRelay(base = {}) {
+  return { ...base, config: { ...(base.config ?? {}), iceServers: base.config?.iceServers ?? ICE_PEERJS, iceTransportPolicy: 'relay' } };
+}
+
 let carga = null;
 /** Carga PeerJS una sola vez y devuelve la clase Peer. */
 export function cargarPeerJS(url = URL_PEERJS, integridad = SRI_PEERJS) {

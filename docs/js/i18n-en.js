@@ -83,6 +83,9 @@ export const EN = {
   'Copiar enlace': 'Copy link',
   '¡Copiado!': 'Copied!',
   'Partida online': 'Online match',
+  'Tu rival verá tu IP pública: así funciona la conexión directa (WebRTC). Juega con gente que conozcas.':
+    'Your rival will see your public IP: that is how the direct connection (WebRTC) works. Play with people you know.',
+  'Ocultar mi IP (pasa por un servidor intermedio: más lento y puede fallar)': 'Hide my IP (goes through a relay server: slower and may fail)',
   'Volver al menú': 'Back to menu',
   'Creando sala…': 'Creating room…',
   'Conectando con el servidor de salas.': 'Connecting to the room server.',
@@ -217,7 +220,17 @@ export const PATRONES = [
   [/^RONDA (\d+)  ·  a (\d+) pts$/, 'ROUND $1  ·  first to $2'],
   [/^ESPACIO   habilidad \(espíritu (\d+)%\)$/, 'SPACE   skill (spirit $1%)'],
   [/^Se cortó la conexión con (.+) · reconectando… (\d+) s$/, 'Connection to $1 lost · reconnecting… $2 s'],
-  [/^ONLINE · (.+) contra (.+?)( · \d+ ms)?( · Esperando a que tu rival elija peonza…)?$/, (m, a, b, p = '', e = '') => `ONLINE · ${a} vs ${b}${p}${e ? ' · Waiting for your rival to pick a top…' : ''}`],
+  [
+    /^ONLINE · (.+) contra (.+?)( · \d+ ms)?( · Esperando a que tu rival elija peonza…| · Esperando a que tu rival siga…| · Tu rival tiene el juego en segundo plano: la partida sigue cuando vuelva)?$/,
+    (m, a, b, p = '', e = '') =>
+      `ONLINE · ${a} vs ${b}${p}${
+        {
+          '': '',
+          ' · Esperando a que tu rival elija peonza…': ' · Waiting for your rival to pick a top…',
+          ' · Esperando a que tu rival siga…': ' · Waiting for your rival to continue…',
+        }[e] ?? ' · Your rival has the game in the background: the match resumes when they return'
+      }`,
+  ],
   [/^Error de conexión \((.+)\)\.$/, 'Connection error ($1).'],
   [/^(\d+) rivales cada vez más duros/, '$1 rivals, each tougher than the last'],
 ];

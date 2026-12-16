@@ -22,8 +22,9 @@ sequenceDiagram
 ```
 
 - **Host autoritativo.** Solo el host ejecuta la física (60 UPS) y el azar. El invitado manda sus
-  mandos y dibuja lo que recibe, 100 ms por detrás e interpolando entre fotos. No hay dos físicas
-  que se puedan desincronizar.
+  mandos y dibuja lo que recibe, 100 ms por detrás e interpolando entre fotos colocadas por su
+  tick (no por cuándo llegaron, que con pérdidas llegan a ráfagas); si faltan fotos, extrapola con
+  la velocidad hasta 100 ms. No hay dos físicas que se puedan desincronizar.
 - **Todo lo que llega se valida** (`red/protocolo.js`): tipos conocidos, números finitos y en rango,
   inclinación de módulo ≤ 1, acciones de una lista cerrada. Lo inválido se descarta en silencio.
   Los eventos de una foto solo pueden ser CHOQUE, PARED, EXPULSION o ESTALLIDO, con todos sus campos.
@@ -69,7 +70,10 @@ sequenceDiagram
    (Metered, Cloudflare), que necesita credenciales y queda para más adelante.
 2. **Servidor de señalización sin SLA.** `0.peerjs.com` es gratuito. Si se cae no se pueden crear
    salas; las partidas ya conectadas siguen. Alternativa: desplegar `peer` (npm) en un hosting gratis.
-3. **Privacidad.** WebRTC enseña la IP pública de cada uno al otro jugador. Jugad con gente conocida.
+3. **Privacidad.** WebRTC enseña la IP pública de cada uno al otro jugador; el panel online lo avisa
+   antes de crear o unirse. La casilla "Ocultar mi IP" conecta solo por TURN
+   (`iceTransportPolicy: 'relay'`), así el otro ve la IP del servidor y no la tuya; es más lento y
+   depende del TURN público de PeerJS. Jugad con gente conocida.
 4. **Trampas.** El host manda: podría modificar su física y el invitado no tiene forma de
    comprobarlo (no hay servidor). Es un riesgo aceptado: el online es una demo técnica para jugar
    entre amigos. El invitado, en cambio, no puede hacer trampas: ver "Defensas" más abajo.
