@@ -1,0 +1,17 @@
+{
+  // Comprobación de tipos del JavaScript del juego con los JSDoc que ya tiene, sin compilar nada
+  // (auditoría v2, M5). En la CI: npx -y typescript@7.0.2 tsc -p .
+  // Sin "strict" todavía: con él salen ~380 avisos de parámetros sin tipo. Se irá endureciendo.
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false,
+    "target": "es2022",
+    "module": "es2022",
+    "moduleResolution": "bundler",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "skipLibCheck": true
+  },
+  "include": ["docs/js/**/*.js"]
+}

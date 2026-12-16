@@ -50,6 +50,10 @@ jobs:
       - name: Tests de la versión web (node --test, sin dependencias)
         run: node --test test/web/*.test.mjs
 
+      # Tipos de los JSDoc (tsconfig.json). Versión fija: npx la baja solo para este paso.
+      - name: Comprobación de tipos del JavaScript (tsc, sin compilar)
+        run: npx -y typescript@7.0.2 tsc -p .
+
       - name: Simulación de equilibrio de Java (humo; falla si un estilo pasa del 75 % de victorias)
         run: |
           javac -cp bin -d bin tools/*.java

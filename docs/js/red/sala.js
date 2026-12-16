@@ -103,6 +103,9 @@ class Enlace {
     this.ping = null;
     this.pings = [];
     this.vivo = true;
+    /** Host: conexión que aún no ha mandado un HOLA válido, y desde cuándo (ms). */
+    this.pendiente = false;
+    this.desde = 0;
     this.fichas = RAFAGA_MENSAJES;
     this.bytes = RAFAGA_BYTES;
     this.ultimoRelleno = ahora;
@@ -182,6 +185,15 @@ class Sala {
     /** Último error de señalización ignorado porque la partida seguía viva (para depurar). */
     this.avisoSenal = null;
     transporte.alError(e => this.errorTransporte(e && e.tipo ? e.tipo : 'server-error'));
+  }
+  /**
+   * Se perdió un enlace. Cada sala (host o invitado) decide qué hacer.
+   * @abstract
+   * @param {string} motivo
+   * @param {Enlace} [enlace]
+   */
+  perdido(motivo, enlace) {
+    throw new Error(`perdido(${motivo}) sin implementar`);
   }
   /**
    * Error del transporte. Con los dos jugadores ya conectados (o esperando una reconexión), los de
@@ -377,7 +389,10 @@ export class SalaHost extends Sala {
 /** Sala del invitado: se une con el código del enlace y espera la bienvenida del host. */
 export class SalaInvitado extends Sala {
   /**
-   * @param sesion { token, secretoHost } de una conexión anterior a esta misma sala (guardada en
+   * @param {object} transporte
+   * @param {string} codigo
+   * @param {{nombre?: string, ahora?: number, sesion?: {token: string, secretoHost: string}|null}} [opciones]
+   *   `sesion`: token y secreto del host de una conexión anterior a esta misma sala (guardada en
    *   sessionStorage): así, si el invitado recarga la pestaña en plena partida, vuelve como el mismo
    *   jugador y comprueba que el host es el mismo de antes.
    */

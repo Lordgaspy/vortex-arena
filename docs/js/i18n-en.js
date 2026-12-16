@@ -80,7 +80,6 @@ export const EN = {
   Lanzar: 'Launch',
   Habilidad: 'Skill',
   Saltar: 'Skip',
-  '¡Combate!': 'Fight!',
   Abandonar: 'Quit',
   Jugar: 'Play',
   Jugador: 'Player',
@@ -211,6 +210,7 @@ export const EN = {
 };
 
 /** [expresión, sustitución] para textos con datos. */
+/** @type {Array<[RegExp, string | ((...grupos: string[]) => string)]>} */
 export const PATRONES = [
   [/^Ángulo: (-?\d+)º$/, 'Angle: $1º'],
   [/^\+(\d+) PUNTOS? PARA TI$/, '+$1 POINT(S) FOR YOU'],

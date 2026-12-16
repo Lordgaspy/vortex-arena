@@ -35,7 +35,7 @@ export function estadio() {
     [0.35, '#171d42'],
     [0.75, '#0d1029'],
     [1, '#05060f'],
-  ].forEach(([o, k]) => gr.addColorStop(o, k));
+  ].forEach(([o, k]) => gr.addColorStop(/** @type {number} */ (o), /** @type {string} */ (k)));
   g.fillStyle = gr;
   g.beginPath();
   g.arc(c, c, R, 0, 7);

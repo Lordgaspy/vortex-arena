@@ -292,7 +292,7 @@ const LARGO_CODIGO = 10; // 31^10 ≈ 8·10^14: imposible de adivinar probando
 
 /**
  * Código de sala aleatorio con formato `abcde-fghjk`.
- * @param {(arr: Uint8Array) => Uint8Array} azar por defecto crypto.getRandomValues
+ * @param {(arr: Uint8Array<ArrayBuffer>) => Uint8Array} azar por defecto crypto.getRandomValues
  */
 export function crearCodigoSala(azar = a => crypto.getRandomValues(a)) {
   // Rechazo de los valores que sesgarían el reparto (256 no es múltiplo de 31)

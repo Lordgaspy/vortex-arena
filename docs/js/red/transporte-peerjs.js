@@ -85,6 +85,7 @@ function envolver(dc) {
  */
 export function crearTransportePeerJS(opciones = globalThis.VORTEX_PEERJS ?? {}) {
   let peer = null;
+  /** @type {{entrante: (enlace: object) => void, error: (e: {tipo: string}) => void}} */
   const cbs = { entrante: () => {}, error: () => {} };
 
   return {
