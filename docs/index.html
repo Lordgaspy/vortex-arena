@@ -52,7 +52,7 @@ button.big{border-color:var(--mag);color:#ffd0e4}
 button:focus-visible{outline:2px solid var(--cian);outline-offset:2px}
 [hidden]{display:none!important}
 /* Controles táctiles (#11): solo con la clase .coarse (pointer:coarse o primer toque). En escritorio
-   #pad y #pausa no se muestran y la página queda igual que antes. */
+   #pad no se muestra; la pausa sí, con Esc. */
 #pad,#pausa{display:none}
 .coarse #pad{display:block;position:fixed;inset:0;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .coarse #pad>*{pointer-events:auto;position:absolute}
@@ -79,7 +79,7 @@ button:focus-visible{outline:2px solid var(--cian);outline-offset:2px}
 /* Online en táctil: la barra de estado baja al hueco libre sobre los controles; arriba a la
    izquierda quedan pausa y sonido, y arriba a la derecha el botón "Jugar online" del menú. */
 @media(orientation:portrait){.coarse #online-estado{top:auto;bottom:calc(var(--joy) + 28px)}}
-.coarse #pausa:not([hidden]){display:flex;position:fixed;inset:0;align-items:center;justify-content:center;background:#07070dcc;z-index:2}
+#pausa:not([hidden]){display:flex;position:fixed;inset:0;align-items:center;justify-content:center;background:#07070dcc;z-index:2}
 #pausa>div{display:flex;flex-direction:column;gap:12px;min-width:220px;text-align:center}
 #pausa h2{margin:0 0 6px;font-size:32px;letter-spacing:4px;color:var(--cian)}
 #pausa button{min-height:52px;font-size:20px}

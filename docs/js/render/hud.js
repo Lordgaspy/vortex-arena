@@ -80,8 +80,8 @@ export function ayuda() {
     G.online
       ? 'ESC  salir de la sala   M  sonido'
       : G.modo === 'TORNEO'
-      ? 'ESC  rendirse   M  sonido'
-      : 'R  repetir salida   ESC  garaje   M  sonido',
+      ? 'ESC  pausa   M  sonido'
+      : 'R  repetir salida   ESC  pausa   M  sonido',
   ];
   tarjeta(24, H - 140, 290, 116, '#2a2f55', 0.6);
   l.forEach((s, i) => txt(s, 40, H - 114 + i * 24, 15, C.suave, -1, 500));

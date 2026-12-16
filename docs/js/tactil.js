@@ -73,3 +73,11 @@ export function botonesPara(fase) {
 
 /** ¿Se puede pausar en esta fase? */
 export const sePuedePausar = fase => EN_PARTIDA.includes(fase);
+
+/**
+ * Qué hace Esc en el teclado: con la pausa abierta, seguir; en partida local, abrir la pausa (desde
+ * ahí se puede rendir); en el resto, salir como siempre. Antes Esc en pleno combate del torneo
+ * rendía al momento y costaba una vida sin preguntar.
+ * @returns 'SEGUIR' | 'PAUSAR' | 'SALIR'
+ */
+export const teclaEscape = (pausaAbierta, puedePausar) => (pausaAbierta ? 'SEGUIR' : puedePausar ? 'PAUSAR' : 'SALIR');
