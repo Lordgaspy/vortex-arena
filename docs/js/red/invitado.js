@@ -48,6 +48,15 @@ export class BufferSnaps {
     if (this.colaEventos.length > MAX_EVENTOS_COLA) this.colaEventos.splice(0, this.colaEventos.length - MAX_EVENTOS_COLA);
     return true;
   }
+  /**
+   * Olvida las fotos y los eventos guardados, pero no el último tick (una foto vieja que llegue
+   * tarde se sigue descartando). Al empezar una partida: si no, durante el retraso de dibujo se
+   * aplicaba una foto del garaje de la partida anterior a las peonzas nuevas.
+   */
+  vaciar() {
+    this.fotos = [];
+    this.colaEventos = [];
+  }
   /** Eventos (choques, habilidades...) aún no entregados, para sonido y efectos. */
   eventosNuevos() {
     const e = this.colaEventos;
@@ -113,4 +122,17 @@ export class EmisorInputs {
     this.ultimoEnvio = ahora;
     return m;
   }
+}
+
+/**
+ * Lo que el invitado vuelve a mandar al host tras una reconexión (lo que iba en vuelo se perdió):
+ *  - en el garaje, si ya había elegido y estaba esperando, su SELECCION (si no, los dos se quedaban
+ *    esperando al otro para siempre);
+ *  - en el lanzamiento, si ya lo había fijado, su LANZ.
+ * El host ignora lo que no toque en su fase, así que reenviar de más no hace daño.
+ */
+export function reenvioInvitado({ fase, esperando, sel, fijada, ang, pot }) {
+  if (fase === 'GARAJE' && esperando && sel) return [msg.seleccion(sel)];
+  if (fase === 'LANZAMIENTO' && fijada) return [msg.lanzamiento(ang, pot)];
+  return [];
 }

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ColaInputs, EmisorSnaps } from '../../docs/js/red/host.js';
 import { BufferSnaps, EmisorInputs, lerpAng } from '../../docs/js/red/invitado.js';
-import { escribir, leer, msg } from '../../docs/js/red/protocolo.js';
+import { DEL_INVITADO, escribir, leer, msg } from '../../docs/js/red/protocolo.js';
 import { CAT, CATALOGO, crearBey, lanzarB } from '../../docs/js/modelo.js';
 
 const bey = () => crearBey('T', CAT.map(c => CATALOGO[c][1]));
@@ -127,4 +127,34 @@ test('fuera del modo online la partida no tiene ganchos (el juego local no cambi
   const { ganchos, G } = await import('../../docs/js/partida.js');
   assert.deepEqual(ganchos, { pulsar: null, update: null, rival: null });
   assert.equal(G.online, null);
+});
+
+test('tras una reconexión, el host reenvía el PARTIDA si hay partida (si no, nada)', async () => {
+  const { reenvioHost } = await import('../../docs/js/red/host.js');
+  const p = msg.partida('PLANO', [0, 1, 2, 0], [1, 1, 1, 1]);
+  for (const fase of ['LANZAMIENTO', 'COMBATE', 'FIN_RONDA', 'FIN_PARTIDA']) assert.deepEqual(reenvioHost(fase, p), [p], fase);
+  assert.deepEqual(reenvioHost('GARAJE', p), [], 'entre partidas no hay nada que reenviar');
+  assert.deepEqual(reenvioHost('COMBATE', null), []);
+});
+
+test('tras una reconexión, el invitado reenvía su SELECCION si esperaba y su LANZ si lo había fijado', async () => {
+  const { reenvioInvitado } = await import('../../docs/js/red/invitado.js');
+  const base = { sel: [2, 1, 0, 1], ang: 0.25, pot: 0.8 };
+  assert.deepEqual(reenvioInvitado({ ...base, fase: 'GARAJE', esperando: true }), [msg.seleccion([2, 1, 0, 1])]);
+  assert.deepEqual(reenvioInvitado({ ...base, fase: 'GARAJE', esperando: false }), [], 'aún no había elegido');
+  assert.deepEqual(reenvioInvitado({ ...base, fase: 'LANZAMIENTO', fijada: true }), [msg.lanzamiento(0.25, 0.8)]);
+  assert.deepEqual(reenvioInvitado({ ...base, fase: 'LANZAMIENTO', fijada: false }), [], 'sin fijar, ya manda su apuntado cada 150 ms');
+  assert.deepEqual(reenvioInvitado({ ...base, fase: 'COMBATE', esperando: true, fijada: true }), []);
+  for (const m of [...reenvioInvitado({ ...base, fase: 'GARAJE', esperando: true }), ...reenvioInvitado({ ...base, fase: 'LANZAMIENTO', fijada: true })])
+    assert.ok(leer(escribir(m), DEL_INVITADO), `${m.t} pasa la validación del host`);
+});
+
+test('BufferSnaps.vaciar(): olvida fotos y eventos pero sigue descartando las viejas', () => {
+  const b = new BufferSnaps(100);
+  b.meter(foto(5, 0, 0, { ev: [{ t: 'PARED', x: 0, y: 0, nx: 1, ny: 0, int: 1 }] }), 0);
+  b.vaciar();
+  assert.equal(b.muestra(1000), null, 'sin fotos guardadas');
+  assert.deepEqual(b.eventosNuevos(), []);
+  assert.equal(b.meter(foto(4, 0, 0), 10), false, 'una foto anterior sigue siendo vieja');
+  assert.equal(b.meter(foto(6, 0, 0), 10), true);
 });
