@@ -262,7 +262,7 @@ medible. Esas reglas no están.
 | 0.4 | Habilidades por núcleo y sonido sintetizado |
 | 0.5 | Refactorización profesional: paquetes, tests, encapsulación, renderers, patrón State |
 | 1.0 | Menú, torneo, estadios, repetición, dificultad de la IA, récords, CI y nuevo nombre |
-| web | Paso fijo, física más creíble, táctil, IA con máquina de estados, tipos de peonza, online, inicio e idioma ES/EN ([ROADMAP](ROADMAP.md)) |
+| 2.0 | Web como versión principal: paso fijo, física más creíble, táctil, IA con máquina de estados y basada en reglas, tipos de peonza con ciclo de ventajas, online, inicio e idioma ES/EN ([ROADMAP](ROADMAP.md)) |
 
 👉 Detalle completo, fallos y soluciones en **[docs/HISTORIA.md](docs/HISTORIA.md)** · [CHANGELOG](CHANGELOG.md)
 
