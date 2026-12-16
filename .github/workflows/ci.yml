@@ -52,7 +52,7 @@ jobs:
 
       # Tipos de los JSDoc (tsconfig.json). Versión fija: npx la baja solo para este paso.
       - name: Comprobación de tipos del JavaScript (tsc, sin compilar)
-        run: npx -y typescript@7.0.2 tsc -p .
+        run: npx -y -p typescript@7.0.2 tsc -p .
 
       - name: Simulación de equilibrio de Java (humo; falla si un estilo pasa del 75 % de victorias)
         run: |
