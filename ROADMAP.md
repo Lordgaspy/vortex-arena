@@ -15,14 +15,21 @@ criterios de "terminado".
 | 3 | Tipos de peonza con stats y pantalla de selección | ✅ Hecho (PR #24) | #4 |
 | 4 | IA con máquina de estados, 3 dificultades, IA contra IA con semilla | ✅ Hecho (PR #23) | #5 |
 | 5 | Multijugador online: salas privadas con enlace (PeerJS / WebRTC) | ✅ Hecho (PR #20) · ⚠️ falta la prueba real (#30) | #6 |
-| 6 | Game feel activable desde opciones: zoom en el golpe final, estela por tipo y botón Efectos (todos / suaves / no) | En revisión | #7 |
+| 6 | Game feel activable desde opciones: zoom en el golpe final, estela por tipo y botón Efectos (todos / suaves / no) | ✅ Hecho (PR #61) | #7 |
 | 7 | README de portfolio ES / EN | ✅ Hecho (PR #28) | #8 |
-| 8 | Ranking mundial con Supabase (opcional) | Pendiente | #9 |
+| 8 | Ranking mundial con API propia (Spring Boot + PostgreSQL) en vez de Supabase | Pendiente: va en la v3.0 | #9 |
 
 > **Pendiente del paso 5:** el online solo se ha probado con dos navegadores en la misma máquina y
 > un servidor de señalización local. Falta jugar una partida entre dos ordenadores reales, en redes
 > distintas (por ejemplo, casa y datos del móvil), con el servidor de PeerJS. Si no conecta, ver los
 > riesgos de NAT/TURN en [docs/MULTIJUGADOR.md](docs/MULTIJUGADOR.md).
+
+## Versiones
+
+- **2.0.0**: todo lo hecho hasta el 16-dic-2026 (pasos 0-7, mejoras de abajo, animales, efectos,
+  sonido y seguridad). Detalle en el [CHANGELOG](CHANGELOG.md).
+- **3.0.0**: los cambios grandes. Ranking mundial con una API propia en Spring Boot y PostgreSQL
+  (paso 8), online de 3 jugadores y torneo online.
 
 ## Mejoras de presentación
 
@@ -36,8 +43,8 @@ PR; las grandes, en el suyo.
 | Licencia MIT visible también en la web (`LICENSE` ya existía) | ✅ Hecho (PR #19) | #14 |
 | Pantalla de inicio con instrucciones y botones *Jugar contra IA* / *Crear sala online* | ✅ Hecho (PR #27) | #15 |
 | Idioma ES / EN | ✅ Hecho (PR #27) | #16 |
-| Botón de silencio visible siempre y preferencia guardada (el sonido ya existe) | Pendiente | #17 |
-| GIF y capturas nuevas para el README | Pendiente | #32 |
+| Botón de silencio visible siempre y preferencia guardada (el sonido ya existe) | ✅ Hecho (PR #64) | #17 |
+| GIF y capturas nuevas para el README | GIF hecho (ES / EN); faltan capturas nuevas | #32 |
 
 ## Mejoras de la IA
 
