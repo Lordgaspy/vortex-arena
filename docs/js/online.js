@@ -12,13 +12,11 @@
  */
 import {
   DUR_LANZ,
-  FX,
   G,
   PTS_VICT,
   cambiar,
   construir,
   controlJugador,
-  efEsp,
   empezarPartida,
   ganchos,
   garaje,
@@ -28,6 +26,7 @@ import {
 } from './partida.js';
 import { CAT, CATALOGO, EST, TIPO_IDS, ampT, clamp, crearBey, enJuego, nombreAnimal, ratio, usarEstadio } from './modelo.js';
 import { SND } from './audio.js';
+import { FX, efEsp } from './reacciones.js';
 import { t as tr } from './i18n.js';
 import { ESTADO, SalaHost, SalaInvitado, textoError } from './red/sala.js';
 import { crearTransportePeerJS } from './red/transporte-peerjs.js';

@@ -3,18 +3,8 @@
  */
 import { CAT, CATALOGO, CAT_ETQ, EST, EST_ETQ, HAB, TIPOS, TIPO_IDS, TIPOS_PEONZA, TIPO_PEONZA_IDS, habilidad, piezaWeb, stats } from '../modelo.js';
 import { DIFICULTADES, DIF_IDS, ESTRAT, IA } from '../ia.js';
-import {
-  CONSEJO,
-  DUR_LANZ,
-  FIN,
-  G,
-  PTS_VICT,
-  REC,
-  RIVALES,
-  VIDAS,
-  rivalActual,
-  terminada,
-} from '../partida.js';
+import { DUR_LANZ, FIN, G, PTS_VICT, terminada } from '../partida.js';
+import { CONSEJO, REC, RIVALES, VIDAS, rivalActual } from '../torneo.js';
 import { C, CX, CY, H, W, barra, circ, ctx, hex2, mezcla, neon, rrect, tarjeta, txt } from './lienzo.js';
 import { dibujarBey } from './peonza.js';
 import { arenaTransform } from './arena.js';

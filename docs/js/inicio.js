@@ -3,7 +3,8 @@
  * contra la IA o crear una sala online, y selector de idioma. Sale la primera vez; después se
  * vuelve a ver con el botón "Cómo se juega" del menú.
  */
-import { FX, G } from './partida.js';
+import { G } from './partida.js';
+import { FX } from './reacciones.js';
 import { OPC } from './efectos.js';
 import { SND, etiquetarSonido } from './audio.js';
 import { alCambiarIdioma, fijarIdioma, idiomaActual, t, traducirDOM } from './i18n.js';

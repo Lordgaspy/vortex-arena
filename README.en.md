@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
-![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20198-brightgreen)
+![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20202-brightgreen)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **A 2D spinning-top battle game** I first built in **plain Java 21** (Swing + Java2D) and then took to the
@@ -77,6 +77,7 @@ flowchart LR
   main[main.js<br/>fixed-step loop] --> partida[partida.js<br/>phases and score]
   main --> render[render/<br/>canvas, HUD, screens]
   partida --> fisica[fisica.js] & ia[ia.js<br/>perception and movement]
+  partida --> torneo[torneo.js<br/>rivals and records] & reacciones[reacciones.js<br/>effects and sound per event]
   fisica --> modelo[modelo.js + parametros.js<br/>parts, types, stadiums]
   ia --> modelo
   ia --> reglas[reglasIA.js<br/>knowledge base] & motor[motorReglas.js<br/>inference engine] & patrones[patrones.js<br/>opponent style]

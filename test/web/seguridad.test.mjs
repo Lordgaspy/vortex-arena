@@ -219,3 +219,52 @@ test('trampa desde la consola: un mando gigante o NaN no da más fuerza ni rompe
   for (let i = 0; i < 30; i++) mover(b, [NaN, Infinity], 1 / 60);
   for (const k of ['x', 'y', 'vx', 'vy', 'rpm']) assert.ok(Number.isFinite(b[k]), `${k} = ${b[k]}`);
 });
+
+// ---- 16-dic: lo nuevo desde el 11-dic (animales, efectos, sonido real) ante un host trucado ----
+// El invitado convierte cada evento del host en efectos y sonido (online.js → procesarEvento). El
+// protocolo ya limita a 32 eventos por foto y la sala a 120 fotos/s, pero eso son ~3.800 eventos
+// por segundo: sin topes en efectos y audio, la memoria y las voces crecían sin freno.
+
+test('host trucado: mil estallidos no hacen crecer sin fin partículas ni ondas', async () => {
+  const { MAX_ONDAS, MAX_PARTICULAS, crearFX } = await import('../../docs/js/efectos.js');
+  const fx = crearFX();
+  for (let i = 0; i < 1000; i++) {
+    fx.fragmentos(0, 0, ['#fff', '#f00', '#0f0', '#00f']);
+    fx.chispas(0, 0, 1, 0, 50, '#fff');
+    fx.onda(0, 0, 220, 0.7, '#fff');
+    fx.onda(0, 0, 150, 0.5, '#f00');
+  }
+  assert.ok(fx.parts.length <= MAX_PARTICULAS, `partículas: ${fx.parts.length}`);
+  assert.ok(fx.ondas.length <= MAX_ONDAS, `ondas: ${fx.ondas.length}`);
+  fx.update(1 / 60);
+  assert.ok(fx.ondas.length > 0, 'las ondas recientes siguen pintándose');
+});
+
+test('host trucado: una lluvia de sonidos no pasa de MAX_VOCES a la vez y luego vuelve a sonar', async () => {
+  const { MAX_VOCES, SND } = await import('../../docs/js/audio.js');
+  let sonando = 0;
+  const ctx = {
+    currentTime: 0,
+    createBufferSource: () => ({ playbackRate: {}, connect() {}, start: () => sonando++ }),
+    createGain: () => ({ gain: {}, connect() {} }),
+  };
+  const antes = { ctx: SND.ctx, buf: SND.buf, real: SND.real, master: SND.master, mudo: SND.mudo, voces: SND.voces };
+  Object.assign(SND, { ctx, master: {}, mudo: false, buf: { CHOQUE: { duration: 0.3 } }, real: {}, voces: [] });
+  try {
+    for (let i = 0; i < 5000; i++) SND.play('CHOQUE', 3);
+    assert.equal(sonando, MAX_VOCES);
+    ctx.currentTime = 1; // los choques duran 0,3 s: ya han acabado
+    SND.play('CHOQUE', 3);
+    assert.equal(sonando, MAX_VOCES + 1, 'al acabar las voces, vuelve a sonar');
+  } finally {
+    Object.assign(SND, antes);
+  }
+});
+
+test('siluetas: un nombre heredado ("constructor") no es un animal ni rompe el render', async () => {
+  const { ANIMALES } = await import('../../docs/js/modelo.js');
+  const { siluetaDe } = await import('../../docs/js/siluetas.js');
+  for (const n of ['constructor', 'toString', '__proto__', 'hasOwnProperty', '', null, 7])
+    assert.deepEqual(siluetaDe(n), [], String(n));
+  for (const n of Object.values(ANIMALES).flatMap(Object.values)) assert.ok(siluetaDe(n).length > 0, n);
+});

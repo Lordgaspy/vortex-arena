@@ -4,6 +4,19 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Seguridad
+- Topes de memoria y de voces ante un host online trucado: partículas (700, ahora también los
+  fragmentos del estallido), ondas (48) y sonidos a la vez (24). Antes un host podía mandar unos
+  3.800 eventos por segundo y llenar la memoria o colgar el audio del invitado.
+- `siluetaDe()` comprueba el nombre del animal con `hasOwn` ("constructor" no es una silueta) y la
+  caché de dibujos solo guarda animales que existen.
+
+### Cambiado
+- `partida.js` se parte: los rivales del torneo, los récords y la dificultad guardada pasan a
+  `torneo.js`, y los efectos y el sonido de cada evento a `reacciones.js` (sin ciclos con la
+  partida). `partida.js` ya no importa `efectos.js`; el test de arquitectura lo vigila. Misma
+  partida sembrada antes y después: 47 capturas del canvas idénticas.
+
 ## [2.0.0] - 2026-12-16
 La versión web pasa a ser la principal: juego completo en el navegador, online con amigos, tipos de
 peonza con un ciclo real de ventajas y una IA explicable. Java queda congelado como referencia.

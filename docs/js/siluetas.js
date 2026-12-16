@@ -124,3 +124,8 @@ export const SILUETAS = {
     'M20 49 Q14 35 7 34 M27 48 Q29 34 36 31',
   ],
 };
+/**
+ * Trazos de la silueta de un animal, o [] si no hay. hasOwn: "constructor" o "toString" no son
+ * animales (SILUETAS hereda de Object y devolvería una función).
+ */
+export const siluetaDe = nombre => (typeof nombre === 'string' && Object.hasOwn(SILUETAS, nombre) ? SILUETAS[nombre] : []);

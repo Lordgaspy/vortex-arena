@@ -1,6 +1,9 @@
 /**
  * Partida: máquina de estados de fases (menú, garaje, lanzamiento, combate, fin de ronda/partida,
- * repetición y torneo), puntuación, récords y bucle de actualización `update(dt)`.
+ * repetición y torneo), puntuación y bucle de actualización `update(dt)`.
+ *
+ * Los datos del torneo y los récords están en torneo.js; los efectos y el sonido de cada evento,
+ * en reacciones.js.
  */
 import {
   CAT,
@@ -15,22 +18,20 @@ import {
   crearBey,
   nombreAnimal,
   enJuego,
-  habilidad,
   lanzarB,
   ratio,
   usarEstadio,
 } from './modelo.js';
 import { activarEspecial, pasoFisica } from './fisica.js';
 import { DIF_IDS, DIFICULTADES, ESTRAT, IA } from './ia.js';
-import { crearFX } from './efectos.js';
 import { SND } from './audio.js';
+import { FX, crearFX, efEsp, reaccionar, usarFX } from './reacciones.js';
+import { PREF_DIF, REC, VIDAS, registrarTorneo, rivalActual } from './torneo.js';
 import { lanzarBey, potenciaEn } from './lanzamiento.js';
 
-/** Se re-exporta para quien lo importaba de aquí. */
-export { lanzarBey };
-
-/** Efectos activos. La repetición los cambia por unos propios y luego los restaura. */
-export let FX = crearFX();
+/** Se re-exportan para quien los importaba de aquí (antes vivían en este archivo). */
+export { lanzarBey, FX, efEsp };
+export { CONSEJO, PREF_DIF, REC, RIVALES, VIDAS, registrarTorneo, rivalActual } from './torneo.js';
 export const FIN = {
   DESGASTE: ['DESGASTE', 1],
   EXPULSION: ['EXPULSIÓN', 1],
@@ -39,80 +40,6 @@ export const FIN = {
 };
 export const PTS_VICT = 3,
   DUR_LANZ = 3;
-export const RIVALES = [
-  // nivel: solo para la barra de la pantalla del torneo; dificultad: la de la IA (ver ia.js)
-  { nombre: 'Nilo', titulo: 'El aprendiz', estr: 'EQUILIBRADA', p: [2, 2, 2, 1], est: 'CLASICO', nivel: 0.25, dificultad: 'FACIL' },
-  { nombre: 'Brisa', titulo: 'La muralla', estr: 'DEFENSA', p: [1, 1, 1, 1], est: 'PROFUNDO', nivel: 0.5, dificultad: 'NORMAL' },
-  { nombre: 'Garfio', titulo: 'El cazador', estr: 'ATAQUE', p: [0, 0, 0, 0], est: 'PLANO', nivel: 0.75, dificultad: 'NORMAL' },
-  {
-    nombre: 'Oráculo',
-    titulo: 'Campeón invicto',
-    estr: 'RESISTENCIA',
-    p: [2, 1, 2, 2],
-    est: 'CLASICO',
-    nivel: 1.0,
-    dificultad: 'DIFICIL',
-  },
-];
-export const VIDAS = 3;
-export const rivalActual = t => RIVALES[Math.min(t.i, RIVALES.length - 1)];
-export function registrarTorneo(t, gano) {
-  if (gano) {
-    t.i++;
-    if (t.i === RIVALES.length) t.estado = 'CAMPEON';
-  } else {
-    t.vidas--;
-    if (t.vidas === 0) t.estado = 'ELIMINADO';
-  }
-}
-export const REC = {
-  mem: { mejor: 0, ganados: 0 },
-  /**
-   * Récords guardados. localStorage lo puede editar cualquiera (o venir de una versión vieja): un
-   * valor que no sea un objeto con dos enteros sensatos ("5", [], {"mejor":"x"}) acababa en NaN en
-   * la pantalla del torneo. Se sanea campo a campo.
-   */
-  get() {
-    let v = null;
-    try {
-      v = JSON.parse(localStorage.getItem('vortex-arena-records'));
-    } catch (e) {}
-    if (!v || typeof v !== 'object' || Array.isArray(v)) return { ...this.mem };
-    const entero = (x, max) => (Number.isInteger(x) && x >= 0 ? Math.min(x, max) : 0);
-    return { mejor: entero(v.mejor, RIVALES.length), ganados: entero(v.ganados, 1e6) };
-  },
-  guardar(vencidos, campeon) {
-    const r = { ...this.get() };
-    r.mejor = Math.max(r.mejor, vencidos);
-    if (campeon) r.ganados++;
-    this.mem = r;
-    try {
-      localStorage.setItem('vortex-arena-records', JSON.stringify(r));
-    } catch (e) {}
-  },
-};
-/** Dificultad del combate rápido, guardada entre visitas. */
-export const PREF_DIF = {
-  clave: 'vortex-arena-dificultad',
-  get() {
-    try {
-      const v = localStorage.getItem(this.clave);
-      if (DIF_IDS.includes(v)) return v;
-    } catch (e) {}
-    return 'NORMAL';
-  },
-  guardar(v) {
-    try {
-      localStorage.setItem(this.clave, v);
-    } catch (e) {}
-  },
-};
-export const CONSEJO = {
-  ATAQUE: 'Consejo: aguanta en el centro con resistencia y deja que gaste sus RPM.',
-  DEFENSA: 'Consejo: una defensa no sale fácil; gánale por resistencia o búscale el estallido.',
-  RESISTENCIA: 'Consejo: el ataque rompe a la resistencia; no le dejes girar tranquilo.',
-  EQUILIBRADA: 'Consejo: rival flexible; cualquier combo sólido sirve.',
-};
 export const G = {
   fase: 'MENU',
   menuOp: 0,
@@ -406,7 +333,7 @@ export function iniciarRep() {
     );
   G.j = copia(R.realJ);
   G.r = copia(R.realR);
-  FX = crearFX();
+  usarFX(crearFX());
   if (R.fotos.length) {
     Object.assign(G.j, R.fotos[0].j);
     Object.assign(G.r, R.fotos[0].r);
@@ -419,7 +346,7 @@ export function finRep() {
   if (!R) return;
   G.j = R.realJ;
   G.r = R.realR;
-  FX = R.realFX;
+  usarFX(R.realFX);
   G.rep = null;
   cambiar('FIN_RONDA');
   G.tf = 1.0;
@@ -452,51 +379,13 @@ export function actualizarRep(dt) {
   }
   for (; R.sig <= i; R.sig++) for (const e of R.fotos[R.sig].ev) procesarEvento(e, false);
 }
+/**
+ * Efectos y sonido de un evento de la física. `conHit`: si el golpe congela la partida un instante
+ * (hit-stop); la repetición y el invitado online lo reproducen sin congelar.
+ */
 export function procesarEvento(e, conHit) {
-  const hitAntes = G.hit;
-  SND.play(e.t === 'CHOQUE' && e.crit ? 'CRITICO' : e.t, e.int);
-  if (e.t === 'CHOQUE') {
-    FX.chispas(e.x, e.y, e.nx, e.ny, e.int, e.crit ? '#ff2e88' : e.origen.piezas.ANILLO.color);
-    FX.temblor(Math.min(18, e.int * 0.75));
-    if (e.int > 5) G.hit = 0.035;
-    if (e.crit) {
-      FX.onda(e.x, e.y, 110, 0.45, '#ff2e88');
-      G.hit = 0.07;
-    }
-  } else if (e.t === 'PARED') {
-    FX.chispas(e.x, e.y, e.nx, e.ny, e.int * 2, '#00f0ff');
-    FX.temblor(Math.min(6, e.int * 1.5));
-  } else if (e.t === 'EXPULSION') {
-    FX.onda(e.x, e.y, 160, 0.6, '#ff7a3d');
-    FX.chispas(e.x, e.y, e.nx, e.ny, 20, '#ff7a3d');
-    FX.temblor(14);
-  } else if (e.t === 'ESTALLIDO') {
-    FX.fragmentos(
-      e.x,
-      e.y,
-      CAT.map(c => e.origen.piezas[c].color),
-    );
-    FX.onda(e.x, e.y, 220, 0.7, '#ffffff');
-    FX.onda(e.x, e.y, 150, 0.5, '#ff2e88');
-    FX.temblor(22);
-    G.hit = 0.09;
-  }
-  if (!conHit) G.hit = hitAntes;
-}
-export function efEsp(b) {
-  const h = habilidad(b);
-  FX.animal(b);
-  if (h === 'EMBESTIDA') {
-    FX.onda(b.x, b.y, 120, 0.4, b.piezas.NUCLEO.color);
-    FX.temblor(6);
-  } else if (h === 'ESCUDO') {
-    FX.onda(b.x, b.y, 90, 0.5, '#2ee6a8');
-    FX.onda(b.x, b.y, 60, 0.35, '#ffffff');
-  } else {
-    FX.onda(b.x, b.y, 160, 0.8, '#ffb627');
-    FX.onda(b.x, b.y, 100, 0.6, '#fff3b0');
-  }
-  SND.play(h);
+  const hit = reaccionar(e);
+  if (conHit && hit !== null) G.hit = hit;
 }
 /** Peonzas que el render puede dibujar ahora mismo (para interpolar su movimiento entre pasos). */
 export const peonzasVisibles = () => [G.j, G.r, G.preview, G.prevRival].filter(Boolean);

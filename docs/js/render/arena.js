@@ -3,7 +3,8 @@
  */
 import { EST, TIPOS_PEONZA, enJuego, ratio } from '../modelo.js';
 import { OPC } from '../efectos.js';
-import { FX, G } from '../partida.js';
+import { G } from '../partida.js';
+import { FX } from '../reacciones.js';
 import { C, CX, CY, ESC_A, circ, ctx, hex2, txt } from './lienzo.js';
 import { dibujarBey } from './peonza.js';
 import { animales } from './animal.js';

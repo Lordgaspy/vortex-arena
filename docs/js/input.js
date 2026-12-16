@@ -6,7 +6,8 @@
 import { SND } from './audio.js';
 import { siguienteEfectos } from './inicio.js';
 import { t as tr } from './i18n.js';
-import { G, PREF_DIF, elegirTipo, pulsar } from './partida.js';
+import { G, elegirTipo, pulsar } from './partida.js';
+import { PREF_DIF } from './torneo.js';
 import { TIPO_PEONZA_IDS } from './modelo.js';
 import { DIF_IDS } from './ia.js';
 import { CX, CY, ESC_A, H, W, cv } from './render/lienzo.js';
