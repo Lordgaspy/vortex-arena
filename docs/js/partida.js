@@ -13,6 +13,7 @@ import {
   ampT,
   clamp,
   crearBey,
+  nombreAnimal,
   enJuego,
   habilidad,
   lanzarB,
@@ -162,7 +163,7 @@ export const G = {
 export const ganchos = { pulsar: null, update: null, rival: null };
 export const construir = () => {
   const p = CAT.map((c, i) => CATALOGO[c][G.sel[i]]);
-  return crearBey(p[0].nombre.split(' ')[0] + ' ' + p[1].nombre.split(' ')[0], p);
+  return crearBey(nombreAnimal(p), p);
 };
 export const rebuild = () => {
   G.preview = construir();
@@ -211,10 +212,8 @@ export function empezarTorneo() {
 export function irTorneo() {
   FX.limpiar();
   const r = rivalActual(G.torneo);
-  G.prevRival = crearBey(
-    r.nombre,
-    CAT.map((c, k) => CATALOGO[c][r.p[k]]),
-  );
+  const piezas = CAT.map((c, k) => CATALOGO[c][r.p[k]]);
+  G.prevRival = crearBey(nombreAnimal(piezas), piezas);
   lanzarB(G.prevRival, 0, 0, 0, 0, 5200);
   cambiar('TORNEO');
 }

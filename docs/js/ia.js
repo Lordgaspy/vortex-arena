@@ -20,7 +20,7 @@
  * Cada instancia tiene su propio estado; `IA` es la del rival en el juego. Todo el azar sale de
  * `azar` (por defecto Math.random), así que con Math.random sembrado el combate es reproducible.
  */
-import { CAT, CATALOGO, EST, crearBey, enJuego, enSalida, habActiva, habDisponible, habilidad, tamb } from './modelo.js';
+import { CAT, CATALOGO, EST, crearBey, enJuego, enSalida, nombreAnimal, habActiva, habDisponible, habilidad, tamb } from './modelo.js';
 import { F } from './parametros.js';
 import { inercia } from './fisica.js';
 import { inferir } from './motorReglas.js';
@@ -221,10 +221,8 @@ export function crearIA({ dificultad = 'NORMAL', estr = 'EQUILIBRADA', azar = Ma
     generarRival(r) {
       this.estr = r.estr;
       if (r.dificultad) this.dificultad = r.dificultad;
-      return crearBey(
-        r.nombre,
-        CAT.map((c, k) => CATALOGO[c][r.p[k]]),
-      );
+      const piezas = CAT.map((c, k) => CATALOGO[c][r.p[k]]);
+      return crearBey(nombreAnimal(piezas), piezas);
     },
     /** Rival al azar para el combate rápido (la dificultad es la elegida, no se toca). */
     generar() {
@@ -237,7 +235,7 @@ export function crearIA({ dificultad = 'NORMAL', estr = 'EQUILIBRADA', azar = Ma
           ? op.find(p => p.estilo === busc)
           : op[Math.floor(this.azar() * op.length)];
       });
-      return crearBey(sel[0].nombre.split(' ')[0] + ' ' + sel[1].nombre.split(' ')[0], sel);
+      return crearBey(nombreAnimal(sel), sel);
     },
     /** [potencia (0, 1], ángulo [-1, 1]] del lanzamiento. También reinicia la máquina de estados. */
     lanzamiento() {

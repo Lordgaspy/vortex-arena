@@ -5,6 +5,31 @@
  *  3. FRASES: trozos que se sustituyen dentro de textos compuestos ("GARAJE · Contra Nilo..."),
  *     también en mayúsculas. Los nombres propios (piezas, rivales) no se traducen.
  */
+/** Nombres de animal de las peonzas, en español (como en modelo.js) y en inglés. */
+export const ANIMALES_EN = {
+  León: 'Lion',
+  Tigre: 'Tiger',
+  Pantera: 'Panther',
+  Erizo: 'Hedgehog',
+  Armadillo: 'Armadillo',
+  Pangolín: 'Pangolin',
+  Tortuga: 'Tortoise',
+  Lobo: 'Wolf',
+  Camello: 'Camel',
+  Rinoceronte: 'Rhino',
+  Hipopótamo: 'Hippo',
+  Abeja: 'Bee',
+};
+function conMayusculas(o) {
+  const r = {};
+  for (const [es, en] of Object.entries(o)) {
+    r[es] = en;
+    r[es.toUpperCase()] = en.toUpperCase();
+  }
+  return r;
+}
+const animal = s => ANIMALES_EN[s] ?? s;
+
 export const EN = {
   // ---- Inicio y HTML
   'Vortex Arena · Combate de peonzas en el navegador': 'Vortex Arena · Spinning-top battles in your browser',
@@ -159,6 +184,9 @@ export const EN = {
   ESTALLADA: 'BURST',
   PARADA: 'STOPPED',
   FUERA: 'OUT',
+  // Animales de las peonzas (modelo.js, ANIMALES). Van aquí y no en FRASES para que no se traduzcan
+  // dentro de los nombres de pieza ("Tortuga Titán" sigue igual). El garaje los pinta en mayúsculas.
+  ...conMayusculas(ANIMALES_EN),
   // Iguales en los dos idiomas
   Normal: 'Normal',
   'VORTEX ARENA': 'VORTEX ARENA',
@@ -170,7 +198,7 @@ export const PATRONES = [
   [/^\+(\d+) PUNTOS? PARA TI$/, '+$1 POINT(S) FOR YOU'],
   [/^\+(\d+) PUNTOS? PARA TU RIVAL$/, '+$1 POINT(S) FOR YOUR RIVAL'],
   [/^\+(\d+) PUNTOS? PARA LA IA$/, '+$1 POINT(S) FOR THE AI'],
-  [/^Tu (.+) domina la arena\.$/, 'Your $1 rules the arena.'],
+  [/^Tu (.+) domina la arena\.$/, (m, a) => `Your ${animal(a)} rules the arena.`],
   [/^La IA \((.+)\) se lleva la partida\. Ajusta tu combo en el garaje\.$/, 'The AI ($1) takes the match. Tweak your combo in the garage.'],
   [/^Sin vidas: quedas eliminado tras vencer a (\d+) rivales\.$/, 'Out of lives: eliminated after beating $1 rivals.'],
   [/^Siguiente rival: (.+)$/, 'Next rival: $1'],
