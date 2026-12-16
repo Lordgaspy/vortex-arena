@@ -322,3 +322,45 @@ test('suplantación: quien se queda con el id de la sala tras un corte no engañ
   assert.equal(inv.error, 'SUPLANTACION');
   assert.match(textoError(inv.error), /no es el host/);
 });
+
+test('recargar la pestaña: el invitado vuelve con su sesión guardada y el host lo reconoce', async () => {
+  const { red, host, inv } = await conectados();
+  const sesion = inv.sesion;
+  assert.ok(sesion && sesion.token && sesion.secretoHost);
+  inv.t.cerrar(); // la pestaña se recarga: la conexión vieja desaparece
+  red.entregar();
+  assert.equal(host.estado, ESTADO.RECONECTANDO);
+  const otra = new SalaInvitado(red.transporte(), CODIGO, { nombre: 'Leo', sesion: JSON.parse(JSON.stringify(sesion)) });
+  await otra.unirse();
+  await correr(red, [host, otra], 0, 500);
+  assert.equal(otra.estado, ESTADO.CONECTADO);
+  assert.equal(otra.reconexiones, 1, 'cuenta como vuelta, no como partida nueva');
+  assert.equal(host.estado, ESTADO.CONECTADO);
+  assert.equal(host.reconexiones, 1);
+});
+
+test('una sesión guardada inventada o rota no sirve para colarse', async () => {
+  const { red, host } = await conectados();
+  for (const sesion of [{ token: 'aaaaa-aaaaa', secretoHost: 'bbbbb-bbbbb' }, { token: 1, secretoHost: [] }, 'x']) {
+    const intruso = new SalaInvitado(red.transporte(), CODIGO, { nombre: 'Eva', sesion });
+    await intruso.unirse();
+    await correr(red, [host, intruso], 0, 300);
+    assert.equal(intruso.estado, ESTADO.CERRADO);
+    assert.equal(intruso.error, 'LLENA');
+  }
+  assert.equal(host.estado, ESTADO.CONECTADO);
+});
+
+test('fin de ronda online: se sigue cuando confirman los dos, o 10 s después del primero', async () => {
+  const { FinCompartido, ESPERA_FIN_S } = await import('../../docs/js/red/host.js');
+  const f = new FinCompartido();
+  assert.equal(f.listo(60), false, 'si no confirma nadie, no sigue solo');
+  f.marcar('host', 1);
+  assert.equal(f.listo(2), false, 'uno solo no basta');
+  f.marcar('invitado', 3);
+  assert.equal(f.listo(3), true);
+  f.reiniciar();
+  f.marcar('invitado', 2);
+  assert.equal(f.listo(2 + ESPERA_FIN_S - 0.1), false);
+  assert.equal(f.listo(2 + ESPERA_FIN_S), true, 'el que espera no se queda colgado');
+});

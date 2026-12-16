@@ -127,3 +127,37 @@ export function margenLanzamiento(pingMs) {
 export function reenvioHost(fase, ultimaPartida) {
   return ultimaPartida && fase !== 'MENU' && fase !== 'GARAJE' ? [ultimaPartida] : [];
 }
+
+/** Segundos que se espera al otro jugador en el fin de ronda o de partida cuando uno ya ha confirmado. */
+export const ESPERA_FIN_S = 10;
+
+/**
+ * Fin de ronda (y de partida) compartido: se pasa a lo siguiente cuando confirman **los dos**, o
+ * pasados ESPERA_FIN_S. Antes bastaba con que uno pulsara: si el host seguía enseguida, el invitado
+ * no llegaba a ver el resultado de la ronda.
+ */
+export class FinCompartido {
+  constructor() {
+    this.reiniciar();
+  }
+  reiniciar() {
+    this.host = false;
+    this.invitado = false;
+    this.desde = null;
+  }
+  /**
+   * @param quien 'host' | 'invitado'
+   * @param tf segundos que lleva la fase
+   */
+  marcar(quien, tf) {
+    this[quien] = true;
+    this.desde ??= tf;
+  }
+  /**
+   * ¿Toca seguir? Cuando han confirmado los dos, o cuando uno lleva ESPERA_FIN_S esperando al otro
+   * (que puede haberse ido a por agua). Si no confirma nadie, no se sigue solo.
+   */
+  listo(tf) {
+    return (this.host && this.invitado) || (this.desde !== null && tf - this.desde >= ESPERA_FIN_S);
+  }
+}
