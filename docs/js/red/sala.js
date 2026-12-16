@@ -67,6 +67,14 @@ export const MENSAJES_ERROR = {
 };
 export const textoError = tipo => MENSAJES_ERROR[tipo] || 'Error de conexión (' + tipo + ').';
 
+/**
+ * Errores del servidor de señalización. Solo hacen falta para encontrarse: con la partida ya en
+ * marcha los datos van directos entre los dos navegadores, así que un corte de la señalización
+ * (wifi que parpadea, 0.peerjs.com que se reinicia) no debe cerrar una sala que sigue viva. PeerJS
+ * ya reintenta conectar con el servidor solo (transporte-peerjs.js, 'disconnected').
+ */
+export const ERRORES_SENALIZACION = Object.freeze(['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected']);
+
 /** Avisa del motivo y cierra (con un margen para que salga el aviso). Vale para Conexion y Enlace. */
 function rechazar(c, motivo) {
   c.enviar(c instanceof Enlace ? msg.adios(motivo) : escribir(msg.adios(motivo)));
@@ -146,7 +154,19 @@ class Sala {
     this.rival = null; // nombre del otro jugador
     this.enlace = null;
     this.oyentes = { estado: [], mensaje: [] };
-    transporte.alError(e => this.fallar(e && e.tipo ? e.tipo : 'server-error'));
+    /** Último error de señalización ignorado porque la partida seguía viva (para depurar). */
+    this.avisoSenal = null;
+    transporte.alError(e => this.errorTransporte(e && e.tipo ? e.tipo : 'server-error'));
+  }
+  /**
+   * Error del transporte. Con los dos jugadores ya conectados (o esperando una reconexión), los de
+   * la señalización solo se apuntan; antes cualquier error cerraba la sala aunque el canal directo
+   * siguiera vivo. Si el canal se cae de verdad, los latidos lo detectan igual.
+   */
+  errorTransporte(tipo) {
+    const enPartida = this.estado === ESTADO.CONECTADO || this.estado === ESTADO.RECONECTANDO;
+    if (enPartida && ERRORES_SENALIZACION.includes(tipo)) this.avisoSenal = tipo;
+    else this.fallar(tipo);
   }
   /** Suscribe a 'estado' (sin argumentos; leer sala.estado y sala.error) o 'mensaje' (m). */
   on(evento, cb) {
@@ -237,8 +257,8 @@ export class SalaHost extends Sala {
       con.cerrar();
       return;
     }
-    if ((this.estado === ESTADO.ESPERANDO && this.enlace) || this.pendientes.size >= MAX_PENDIENTES) {
-      rechazar(con, MOTIVO.LLENA); // ya hay alguien saludando
+    if (this.pendientes.size >= MAX_PENDIENTES) {
+      rechazar(con, MOTIVO.LLENA); // demasiadas conexiones saludando a la vez
       return;
     }
     const enlace = new Enlace(con, this.ahora, {
@@ -251,8 +271,10 @@ export class SalaHost extends Sala {
     });
     enlace.pendiente = true;
     enlace.desde = this.ahora;
+    // No se le reserva el sitio hasta que mande un HOLA válido: antes, una conexión que no saludaba
+    // ocupaba la sala 10 s y el invitado de verdad que llegaba en ese rato se encontraba "sala llena".
+    // Entra el primero que salude bien; los que saluden después reciben LLENA.
     this.pendientes.add(enlace);
-    if (this.estado === ESTADO.ESPERANDO) this.enlace = enlace;
   }
   tick(ahora) {
     super.tick(ahora);
@@ -369,6 +391,13 @@ export class SalaInvitado extends Sala {
   }
   recibir(m) {
     if (m.t === 'ADIOS') {
+      // Durante una reconexión, LLENA solo dice que el host está ocupado con otras conexiones
+      // saludando (o aún no ha visto caer la vieja): es un intento fallido y se reintenta hasta
+      // agotar RECONEXION_MS. Antes cerraba la partida.
+      if (this.estado === ESTADO.RECONECTANDO && m.motivo === MOTIVO.LLENA) {
+        this.perdido('desconexion');
+        return;
+      }
       this.fallar(m.motivo);
       return;
     }

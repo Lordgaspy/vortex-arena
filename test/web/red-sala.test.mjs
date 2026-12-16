@@ -218,3 +218,71 @@ test('error del servidor de señalización a mitad: se informa', async () => {
   assert.equal(host.error, 'network');
   assert.equal(avisos, 1);
 });
+
+test('un error de la señalización con la partida en marcha no cierra la sala (el canal directo sigue)', async () => {
+  for (const tipo of ['network', 'server-error', 'socket-error', 'socket-closed']) {
+    const red = crearRed();
+    const th = red.transporte(),
+      ti = red.transporte();
+    const host = await new SalaHost(th, CODIGO, { nombre: 'Ana' }).abrir();
+    const inv = new SalaInvitado(ti, CODIGO, { nombre: 'Leo' });
+    await inv.unirse();
+    red.entregar();
+    th.romper(tipo);
+    ti.romper(tipo);
+    assert.equal(host.estado, ESTADO.CONECTADO, `host con ${tipo}`);
+    assert.equal(inv.estado, ESTADO.CONECTADO, `invitado con ${tipo}`);
+    assert.equal(host.avisoSenal, tipo);
+    const recibidos = [];
+    host.on('mensaje', m => recibidos.push(m.t));
+    inv.enviar(msg.seleccion([0, 1, 2, 0]));
+    red.entregar();
+    assert.deepEqual(recibidos, ['SELECCION'], 'los mensajes siguen pasando');
+  }
+});
+
+test('un error que no es de señalización sí cierra la sala aunque haya partida', async () => {
+  const red = crearRed();
+  const th = red.transporte();
+  const host = await new SalaHost(th, CODIGO).abrir();
+  const inv = new SalaInvitado(red.transporte(), CODIGO);
+  await inv.unirse();
+  red.entregar();
+  th.romper('browser-incompatible');
+  assert.equal(host.estado, ESTADO.CERRADO);
+});
+
+test('una conexión que no saluda no le quita el sitio al invitado de verdad', async () => {
+  const red = crearRed();
+  const host = await new SalaHost(red.transporte(), CODIGO, { nombre: 'Ana' }).abrir();
+  const mudo = red.transporte();
+  await mudo.abrir(null);
+  await mudo.conectar('vortex-arena-' + CODIGO); // abre la conexión y no dice nada
+  red.entregar();
+  const inv = new SalaInvitado(red.transporte(), CODIGO, { nombre: 'Leo' });
+  await inv.unirse();
+  red.entregar();
+  assert.equal(inv.estado, ESTADO.CONECTADO);
+  assert.equal(host.estado, ESTADO.CONECTADO);
+  assert.equal(host.rival, 'Leo');
+});
+
+test('LLENA durante una reconexión es un intento fallido: el invitado sigue probando y vuelve', async () => {
+  const { red, host, inv } = await conectados();
+  host.enlace.con.cerrar();
+  red.entregar();
+  assert.equal(inv.estado, ESTADO.RECONECTANDO);
+  // El host responde LLENA al primer intento (por ejemplo, con los huecos de saludo ocupados)
+  const recibir = inv.recibir.bind(inv);
+  let llenas = 0;
+  inv.recibir = m => {
+    if (m.t === 'BIENVENIDA' && llenas === 0) {
+      llenas++;
+      return recibir(msg.adios('LLENA'));
+    }
+    return recibir(m);
+  };
+  await correr(red, [host, inv], 0, 6000);
+  assert.equal(llenas, 1);
+  assert.equal(inv.estado, ESTADO.CONECTADO, 'tras el LLENA reintenta y entra');
+});
