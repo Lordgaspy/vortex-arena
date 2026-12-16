@@ -82,6 +82,9 @@ export const EN = {
   'Copiar enlace': 'Copy link',
   '¡Copiado!': 'Copied!',
   'Partida online': 'Online match',
+  'Tu rival verá tu IP pública: así funciona la conexión directa (WebRTC). Juega con gente que conozcas.':
+    'Your rival will see your public IP: that is how the direct connection (WebRTC) works. Play with people you know.',
+  'Ocultar mi IP (pasa por un servidor intermedio: más lento y puede fallar)': 'Hide my IP (goes through a relay server: slower and may fail)',
   'Volver al menú': 'Back to menu',
   'Creando sala…': 'Creating room…',
   'Conectando con el servidor de salas.': 'Connecting to the room server.',
