@@ -1,9 +1,20 @@
 /**
- * Audio sintetizado con Web Audio, sin archivos: misma receta que audio/Sintetizador.java.
+ * Sonido del juego con Web Audio.
+ *
+ * - Golpes, habilidades y lanzamiento: grabaciones reales CC0 de Kenney en docs/sonidos/ (ver
+ *   CREDITOS.md). Se cargan al primer gesto del usuario y, mientras llegan o si fallan, suena la
+ *   versión sintetizada de siempre (misma receta que audio/Sintetizador.java).
+ * - Jingles (cuenta atrás, punto, victoria...) y Renacer: sintetizados, son música y no "uuuu".
+ * - Giro de las peonzas: ruido filtrado que sube de tono y vibra con las RPM (un siseo, no un tono).
+ *
+ * El azar del sonido es propio (crearAzar): no gasta Math.random, que la física usa, así que una
+ * partida sembrada es idéntica con sonido o sin él.
  */
 import { t } from './i18n.js';
+import { crearAzar } from './azar.js';
 export const TAU_TREM = Math.PI * 2;
 export function sintetizar(FS) {
+  const azar = crearAzar(3); // no Math.random: lo usa la física
   const TAU = Math.PI * 2,
     buf = sg => new Float32Array(Math.floor(sg * FS));
   const tono = (sg, f0, f1, caida, vol) => {
@@ -36,7 +47,7 @@ export function sintetizar(FS) {
       const t = i / FS;
       let x = 0;
       ps.forEach((f, k) => (x += (Math.sin(TAU * f * t) * Math.exp(-caida * (1 + k * 0.6) * t)) / (k + 1)));
-      x += (Math.random() * 2 - 1) * Math.exp(-220 * t) * 0.8;
+      x += (azar() * 2 - 1) * Math.exp(-220 * t) * 0.8;
       a[i] = x * vol;
     }
     return a;
@@ -45,7 +56,7 @@ export function sintetizar(FS) {
     const a = buf(sg);
     let y = 0;
     for (let i = 0; i < a.length; i++) {
-      y += (Math.random() * 2 - 1 - y) * 0.35;
+      y += (azar() * 2 - 1 - y) * 0.35;
       a[i] = y * Math.exp((-caida * i) / FS) * vol;
     }
     return a;
@@ -91,15 +102,48 @@ export function sintetizar(FS) {
   } // saturación suave (como el mezclador Java) + fundido: sin clics
   return b;
 }
+/**
+ * Archivos reales por sonido (docs/sonidos/). Varias variantes = se elige una al azar para que
+ * cien choques seguidos no suenen idénticos. CHOQUE_FUERTE es el choque con intensidad alta.
+ */
+export const ARCHIVOS = {
+  CHOQUE: ['choque-1', 'choque-2', 'choque-3', 'choque-4', 'choque-5'],
+  CHOQUE_FUERTE: ['choque-fuerte-1', 'choque-fuerte-2', 'choque-fuerte-3', 'choque-fuerte-4', 'choque-fuerte-5'],
+  CRITICO: ['critico'],
+  PARED: ['pared-1', 'pared-2', 'pared-3'],
+  EXPULSION: ['expulsion'],
+  ESTALLIDO: ['estallido'],
+  EMBESTIDA: ['embestida'],
+  ESCUDO: ['escudo'],
+  LANZAR: ['lanzar'],
+  UI: ['ui'],
+};
+/** A partir de esta intensidad de choque suena el golpe metálico medio en vez del ligero. */
+export const UMBRAL_FUERTE = 7;
+const CLAVE = 'vortex-arena-sonido';
+const VOL = 0.8;
+const DIR = new URL('../sonidos/', import.meta.url);
+
+function mudoInicial() {
+  try {
+    return localStorage.getItem(CLAVE) === 'no';
+  } catch {
+    return false;
+  }
+}
+
 export const SND = {
   ctx: null,
   master: null,
   buf: {},
-  mudo: false,
+  /** Grabaciones ya decodificadas: nombre → [AudioBuffer]. Vacío hasta que cargan. */
+  real: {},
+  mudo: mudoInicial(),
   hum: [],
+  azar: crearAzar(0x50da),
   init() {
     if (this.ctx) {
-      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      if (this.ctx.state === 'suspended' && !document.hidden) this.ctx.resume().catch(() => {});
       return;
     }
     try {
@@ -113,7 +157,7 @@ export const SND = {
     const c = this.ctx,
       comp = c.createDynamicsCompressor();
     this.master = c.createGain();
-    this.master.gain.value = this.mudo ? 0 : 0.8;
+    this.master.gain.value = this.mudo ? 0 : VOL;
     this.master.connect(comp);
     comp.connect(c.destination);
     for (const [k, a] of Object.entries(sintetizar(c.sampleRate))) {
@@ -121,45 +165,93 @@ export const SND = {
       ab.copyToChannel(a, 0);
       this.buf[k] = ab;
     }
-    // Zumbido de giro: fundamental + 2 armónicos por peonza
-    this.hum = [0.07, 0.045].map((base, j) => {
-      const g = c.createGain();
-      g.gain.value = 0;
-      g.connect(this.master);
-      const osc = [
-        [1, 1],
-        [2, 0.35],
-        [3.01, 0.18],
-      ].map(([m, v]) => {
-        const o = c.createOscillator(),
-          og = c.createGain();
-        og.gain.value = v;
-        o.frequency.value = 70 * m;
-        o.connect(og);
-        og.connect(g);
-        o.start();
-        return { o, m };
-      });
-      return { g, osc, base, f0: j ? 64 : 70, rango: j ? 210 : 230 };
+    this.cargar();
+    this.crearGiro();
+    // Pestaña oculta o app en segundo plano: el contexto se suspende y el giro deja de sonar
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) c.suspend().catch(() => {});
+      else c.resume().catch(() => {});
     });
+  },
+  /** Descarga y decodifica las grabaciones. Si alguna falla, ese sonido sigue sintetizado. */
+  cargar() {
+    const c = this.ctx;
+    for (const [k, nombres] of Object.entries(ARCHIVOS))
+      Promise.all(
+        nombres.map(n =>
+          fetch(new URL(n + '.mp3', DIR))
+            .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+            .then(b => new Promise((ok, mal) => c.decodeAudioData(b, ok, mal))),
+        ),
+      )
+        .then(bs => (this.real[k] = bs))
+        .catch(e => console.warn('[audio] sin grabación para', k, e?.message || e));
+  },
+  /**
+   * Giro de cada peonza: ruido blanco en bucle → filtro paso banda (su frecuencia sube con las RPM)
+   * → modulación rápida de volumen (el "rrrr" de la punta) → volumen. Sustituye al zumbido de
+   * osciladores, que sonaba a "uuuu".
+   */
+  crearGiro() {
+    const c = this.ctx,
+      az = crearAzar(7),
+      ruido = c.createBuffer(1, c.sampleRate * 2, c.sampleRate),
+      d = ruido.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = az() * 2 - 1;
+    this.hum = [0.11, 0.08].map((base, j) => {
+      const src = c.createBufferSource(),
+        filtro = c.createBiquadFilter(),
+        am = c.createGain(),
+        lfo = c.createOscillator(),
+        prof = c.createGain(),
+        g = c.createGain();
+      src.buffer = ruido;
+      src.loop = true;
+      filtro.type = 'bandpass';
+      filtro.Q.value = 1.4;
+      filtro.frequency.value = 600;
+      am.gain.value = 0.7;
+      prof.gain.value = 0.3;
+      lfo.frequency.value = 20;
+      lfo.connect(prof);
+      prof.connect(am.gain);
+      g.gain.value = 0;
+      src.connect(filtro);
+      filtro.connect(am);
+      am.connect(g);
+      g.connect(this.master);
+      src.start(0, j * 0.7); // cada peonza empieza en otro punto del ruido: no suenan "en fase"
+      lfo.start();
+      return { g, filtro, lfo, base, f0: j ? 520 : 600, rango: j ? 2200 : 2400 };
+    });
+  },
+  /** Elige el buffer de un sonido: una grabación al azar si ya cargó, si no la versión sintetizada. */
+  elegir(n) {
+    const vs = Object.hasOwn(this.real, n) ? this.real[n] : null;
+    if (vs && vs.length) return vs[Math.floor(this.azar() * vs.length)];
+    return Object.hasOwn(this.buf, n) ? this.buf[n] : null;
   },
   play(n, int = 1) {
     // hasOwn: el nombre llega de eventos de red; "constructor" o "toString" no son sonidos
     if (!this.ctx || this.mudo || typeof n !== 'string' || !Object.hasOwn(this.buf, n)) return;
     const c = this.ctx,
-      src = c.createBufferSource(),
+      fuerte = n === 'CHOQUE' && int >= UMBRAL_FUERTE,
+      b = this.elegir(fuerte && this.real.CHOQUE_FUERTE ? 'CHOQUE_FUERTE' : n);
+    if (!b) return;
+    const src = c.createBufferSource(),
       g = c.createGain();
-    src.buffer = this.buf[n];
+    src.buffer = b;
     let vol = 0.8,
       rate = 1;
     if (n === 'CHOQUE') {
-      vol = Math.min(1, 0.25 + int / 22);
-      rate = 0.85 + Math.random() * 0.3;
+      vol = Math.min(1, 0.3 + int / 20);
+      rate = 0.9 + this.azar() * 0.2;
     } else if (n === 'CRITICO') vol = 1;
     else if (n === 'PARED') {
-      vol = Math.min(0.6, 0.15 + int / 10);
-      rate = 0.9 + Math.random() * 0.25;
-    } else if (n === 'UI' || n === 'CUENTA') vol = 0.45;
+      vol = Math.min(0.55, 0.12 + int / 10);
+      rate = 0.9 + this.azar() * 0.2;
+    } else if (n === 'UI') vol = 0.5;
+    else if (n === 'CUENTA') vol = 0.45;
     src.playbackRate.value = rate;
     g.gain.value = vol;
     src.connect(g);
@@ -173,17 +265,34 @@ export const SND = {
       [rj, tb],
       [rr, 0],
     ].forEach(([r, tbl], j) => {
-      const h = this.hum[j],
-        f = h.f0 + h.rango * r;
-      h.osc.forEach(({ o, m }) => o.frequency.setTargetAtTime(f * m, t, 0.05));
+      const h = this.hum[j];
+      h.filtro.frequency.setTargetAtTime(h.f0 + h.rango * r, t, 0.05);
+      h.lfo.frequency.setTargetAtTime(14 + 38 * r, t, 0.05);
       const trem = 1 - tbl * 0.7 * (0.5 + 0.5 * Math.sin(tg * TAU_TREM * (7 + 6 * tbl)));
       h.g.gain.setTargetAtTime(r > 0 ? h.base * Math.sqrt(r) * trem : 0, t, 0.03);
     });
   },
   alternar() {
     this.mudo = !this.mudo;
-    if (this.master) this.master.gain.setTargetAtTime(this.mudo ? 0 : 0.8, this.ctx.currentTime, 0.02);
-    const b = document.getElementById('mute');
-    if (b) b.textContent = t(this.mudo ? 'Sonido: no' : 'Sonido: sí');
+    try {
+      localStorage.setItem(CLAVE, this.mudo ? 'no' : 'si');
+    } catch {}
+    if (this.master) this.master.gain.setTargetAtTime(this.mudo ? 0 : VOL, this.ctx.currentTime, 0.02);
+    etiquetarSonido();
   },
 };
+
+/** Pone el estado del sonido en sus botones: el de la botonera táctil y el icono 🔊/🔇. */
+export function etiquetarSonido() {
+  if (typeof document === 'undefined') return;
+  const m = document.getElementById('mute');
+  if (m) m.textContent = t(SND.mudo ? 'Sonido: no' : 'Sonido: sí');
+  const b = document.getElementById('btn-sonido');
+  if (b) {
+    b.textContent = SND.mudo ? '🔇' : '🔊';
+    b.setAttribute('aria-pressed', String(SND.mudo));
+    // Botón conmutador: la etiqueta no cambia, aria-pressed="true" = silenciado
+    b.setAttribute('aria-label', t('Silenciar (M)'));
+    b.title = t('Silenciar (M)');
+  }
+}

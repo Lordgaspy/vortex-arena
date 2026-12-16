@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Política de seguridad: solo se ejecuta JS propio (nada inline ni de otros dominios). Si se cuela un nombre con HTML en algún sitio, no puede ejecutar nada ni mandar datos fuera. Ver CLAUDE.md. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="description" content="Vortex Arena: juego de peonzas 2D con física, IA, torneo y sonido sintetizado. Demo web del proyecto Java 21.">
+<meta name="description" content="Vortex Arena: juego de peonzas 2D con física, IA, torneo y sonido. Demo web del proyecto Java 21.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vortex Arena · Combate de peonzas en el navegador</title>
 <meta name="author" content="Lordgaspy">
@@ -85,6 +85,9 @@ button:focus-visible{outline:2px solid var(--cian);outline-offset:2px}
 #pausa button{min-height:52px;font-size:20px}
 /* Modo online: botón en el menú, panel de sala y barra de estado */
 #menu-arriba{position:fixed;top:12px;right:12px;z-index:2;display:flex;gap:8px}
+/* Silencio siempre visible en escritorio (#17); en táctil ya está en la botonera */
+#btn-sonido{min-width:40px;padding:0 8px}
+.coarse #btn-sonido{display:none}
 #btn-online{border-color:var(--cian);color:var(--cian)}
 #inicio{position:fixed;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;background:#07070df0;padding:16px;overflow:auto}
 #inicio .caja{width:min(720px,100%);background:#0d1024;border:1.5px solid #2a2f55;border-radius:16px;padding:22px 26px;display:flex;flex-direction:column;gap:12px;position:relative}
@@ -148,6 +151,7 @@ button:focus-visible{outline:2px solid var(--cian);outline-offset:2px}
   <button id="btn-idioma" hidden aria-label="Idioma / Language">ES · EN</button>
   <button id="btn-efectos" class="efectos" hidden title="E">Efectos: todos</button>
   <button id="btn-online" hidden data-t>Jugar online</button>
+  <button id="btn-sonido" aria-pressed="false" aria-label="Silenciar (M)" title="Silenciar (M)">🔊</button>
 </div>
 <div id="online-estado" role="status" hidden></div>
 <div id="online-panel" role="dialog" aria-modal="true" aria-labelledby="op-titulo" hidden>
@@ -175,7 +179,7 @@ button:focus-visible{outline:2px solid var(--cian);outline-offset:2px}
     <p data-t>Combate de peonzas con física de verdad: lanza la tuya, empuja al rival y aguanta girando más que él.</p>
     <h2 data-t>Cómo se juega</h2>
     <ul>
-      <li><b data-t>Teclado:</b> <span data-t>WASD o flechas para inclinar tu peonza, Espacio para la habilidad, R repite la ronda y Esc vuelve atrás.</span></li>
+      <li><b data-t>Teclado:</b> <span data-t>WASD o flechas para inclinar tu peonza, Espacio para la habilidad, R repite la ronda, M silencia y Esc vuelve atrás.</span></li>
       <li><b data-t>Ratón o dedo:</b> <span data-t>mantén pulsado y arrastra hacia donde quieras ir. En el móvil hay joystick y botones en pantalla.</span></li>
       <li><b data-t>Cómo se gana:</b> <span data-t>por Desgaste (el rival se para, 1 punto), Expulsión (sale por una tronera, 1 punto) o Estallido (su Integridad llega a 0, 2 puntos). La partida es a 3 puntos.</span></li>
       <li><b data-t>Tipos de peonza:</b> <span data-t>Ataque, Defensa, Resistencia o Equilibrio, según el estilo de tus piezas. El Ataque gana a la Resistencia, la Resistencia a la Defensa y la Defensa al Ataque; el Equilibrio aguanta contra todos.</span></li>

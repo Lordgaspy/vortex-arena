@@ -4,12 +4,13 @@
 
 [![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
-![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20191-brightgreen)
+![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20198-brightgreen)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **A 2D spinning-top battle game** I first built in **plain Java 21** (Swing + Java2D) and then took to the
 browser. It has spinning-top physics, an AI opponent, a tournament mode, special skills, slow-motion replays and
-sound generated in code. No game engine, no libraries and no image or audio files: everything is programmed.
+sound generated in code. No game engine and no libraries. The web version plays real public-domain metal
+impacts (CC0, by Kenney; see the [credits](docs/sonidos/CREDITOS.md)); everything else is programmed.
 
 ![Vortex Arena gameplay](docs/img/gameplay.gif)
 
