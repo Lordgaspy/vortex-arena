@@ -1,0 +1,12 @@
+{
+  "name": "vortex-arena-e2e",
+  "private": true,
+  "description": "Pruebas de extremo a extremo en un navegador real (solo para la CI; el juego no tiene dependencias).",
+  "scripts": {
+    "test": "node e2e.cjs"
+  },
+  "devDependencies": {
+    "peer": "1.0.2",
+    "playwright": "1.63.0"
+  }
+}

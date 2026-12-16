@@ -106,6 +106,7 @@ cd vortex-arena
 ./run.sh          # compila y abre el juego
 ./test.sh         # compila y pasa los 61 tests (descarga JUnit 5 la primera vez)
 node --test test/web/*.test.mjs   # tests de la versión web (Node 22, sin instalar nada)
+(cd test/e2e && npm ci && npx playwright install chromium && node e2e.cjs)   # E2E en Chromium: IA y online
 python3 -m http.server -d docs    # versión web en local: http://localhost:8000 (los módulos ES no cargan con file://)
 ```
 
@@ -141,6 +142,7 @@ src/
 test/           61 tests JUnit 5: física, modelo, IA, torneo y reglas de la partida
 tools/          SimulacionIA (combates IA contra IA para equilibrar) y ExportarSonidos (WAV)
 test/web/       tests de la versión web (node --test): física, IA, partida y paridad con Java
+test/e2e/       E2E en Chromium con Playwright (partida contra la IA y online entre dos pestañas), solo CI
 docs/           versión web jugable (index.html + js/), capturas e historia del proyecto
 docs/js/        modelo, fisica, ia (+ motorReglas, reglasIA, patrones), partida (+ torneo, reacciones), audio, efectos, input, main y render/
 ```

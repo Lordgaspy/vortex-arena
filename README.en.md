@@ -64,6 +64,7 @@ cd vortex-arena
 ./run.sh                          # Java version (needs JDK 21)
 ./test.sh                         # 61 JUnit 5 tests
 node --test test/web/*.test.mjs   # web tests (Node 22, nothing to install)
+(cd test/e2e && npm ci && npx playwright install chromium && node e2e.cjs)   # E2E in Chromium: AI and online
 python3 -m http.server -d docs    # web version at http://localhost:8000
 ```
 
