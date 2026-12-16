@@ -4,25 +4,22 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
-### Seguridad
-- Topes de memoria y de voces ante un host online trucado: partículas (700, ahora también los
-  fragmentos del estallido), ondas (48) y sonidos a la vez (24). Antes un host podía mandar unos
-  3.800 eventos por segundo y llenar la memoria o colgar el audio del invitado.
-- `siluetaDe()` comprueba el nombre del animal con `hasOwn` ("constructor" no es una silueta) y la
-  caché de dibujos solo guarda animales que existen.
-
-### Cambiado
-- `partida.js` se parte: los rivales del torneo, los récords y la dificultad guardada pasan a
-  `torneo.js`, y los efectos y el sonido de cada evento a `reacciones.js` (sin ciclos con la
-  partida). `partida.js` ya no importa `efectos.js`; el test de arquitectura lo vigila. Misma
-  partida sembrada antes y después: 47 capturas del canvas idénticas.
-
 ## [2.0.0] - 2026-12-16
 La versión web pasa a ser la principal: juego completo en el navegador, online con amigos, tipos de
 peonza con un ciclo real de ventajas y una IA explicable. Java queda congelado como referencia.
-180 tests web (`node --test`) y 61 tests Java.
+202 tests web (`node --test`) y 61 tests Java.
 
 ### Añadido
+- **Animales**: cada peonza se llama como un animal de su tipo (León, Erizo, Tortuga, Rinoceronte...)
+  en ES y EN, y el Núcleo de Defensa pasa a ser el **Cangrejo Titán** en la web (PR #60).
+- **El animal aparece al usar la habilidad**: silueta de neón propia (12 trazos SVG dibujados con
+  `Path2D`) durante 0,75 s sobre la peonza (PR #63).
+- **Game feel**: cámara lenta y zoom en el golpe final, estela con el color del tipo que brilla con
+  las RPM y botón **Efectos** (todos / suaves / no, tecla E, se recuerda). Las chispas usan su propio
+  azar y ya no cambian una partida con semilla (PR #61).
+- **Sonido real**: golpes metálicos CC0 de Kenney, giro hecho con ruido filtrado y silencio que se
+  recuerda entre visitas (PR #64).
+- GIF de un combate real de la web (ES y EN) arriba del README.
 - **Multijugador online** con salas privadas por enlace (PeerJS / WebRTC), host autoritativo,
   nombres de jugador y reconexión tras un corte (PR #20, #26).
 - **Controles táctiles**: joystick analógico y botones de juego solo en pantallas táctiles (PR #22).
@@ -58,6 +55,10 @@ peonza con un ciclo real de ventajas y una IA explicable. Java queda congelado c
   ciclo de tipos: Desgaste 47-54 %, Expulsión 23-29 % y Estallido 19-25 % según el estadio (PR #57).
 - Textos de estadios, tipos y pantalla de inicio acordes con la física, en ES y EN (PR #57).
 - El lanzamiento pasa al núcleo de la lógica, fuera de la vista (PR #47).
+- `partida.js` se parte: los rivales del torneo, los récords y la dificultad guardada pasan a
+  `torneo.js`, y los efectos y el sonido de cada evento a `reacciones.js` (sin ciclos con la
+  partida). `partida.js` ya no importa `efectos.js`; el test de arquitectura lo vigila. Misma
+  partida sembrada antes y después: 47 capturas del canvas idénticas (PR #66).
 
 ### Corregido
 - El rasgo "carga" de la IA medía la velocidad relativa en vez de la del rival (PR #48).
@@ -76,9 +77,17 @@ peonza con un ciclo real de ventajas y una IA explicable. Java queda congelado c
 - Tests que prohíben `innerHTML`/`eval` en el juego y claves en `docs/`; PeerJS se carga con SRI (PR #52).
 - La física y la IA no se fían de mandos ni estados imposibles: un mando de 50 ya no da 50 veces más
   fuerza y un NaN no rompe la peonza ni la lectura de estilo de la IA (PR #53).
+- Topes de memoria y de voces ante un host online trucado: partículas (700, también los fragmentos
+  del estallido), ondas (48) y sonidos a la vez (24). Antes un host podía mandar unos 3.800 eventos
+  por segundo y llenar la memoria o colgar el audio del invitado (PR #66).
+- `siluetaDe()` comprueba el nombre del animal con `hasOwn` ("constructor" no es una silueta) y la
+  caché de dibujos solo guarda animales que existen (PR #66).
 
 ### Pendiente
-- Probar el online entre dos ordenadores reales en redes distintas (#30).
+- Probar el online entre dos ordenadores reales en redes distintas (#30); entre dos navegadores ya
+  funciona sin errores.
+- Para la 3.0: ranking mundial con API propia (Spring Boot + PostgreSQL), online de 3 jugadores y
+  torneo online.
 
 ## [1.0.0] - 2026-12-03
 ### Añadido

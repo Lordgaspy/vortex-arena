@@ -12,7 +12,7 @@ browser. It has spinning-top physics, an AI opponent, a tournament mode, special
 sound generated in code. No game engine and no libraries. The web version plays real public-domain metal
 impacts (CC0, by Kenney; see the [credits](docs/sonidos/CREDITOS.md)); everything else is programmed.
 
-![Vortex Arena gameplay](docs/img/gameplay.gif)
+![A real fight in the web version: the Lion uses its Rush, the Tortoise its Revive and the final hit bursts the rival top in slow motion](docs/img/combate-en.gif)
 
 ### ▶ [Play it in your browser](https://Lordgaspy.github.io/vortex-arena/) · or run the Java version ([how](#running-it))
 

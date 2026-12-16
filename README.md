@@ -13,7 +13,7 @@ estrategias, modo torneo, habilidades, repetición a cámara lenta y sonido gene
 Sin motores de juego ni librerías. La versión web suena con golpes metálicos reales de dominio
 público (CC0, de Kenney; ver [créditos](docs/sonidos/CREDITOS.md)); el resto está programado.
 
-![Partida de Vortex Arena](docs/img/gameplay.gif)
+![Combate real de la versión web: el León usa su Embestida, la Tortuga su Renacer y el golpe final hace estallar la peonza rival a cámara lenta](docs/img/combate-es.gif)
 
 ### ▶ [Juégalo en el navegador](https://Lordgaspy.github.io/vortex-arena/) · o descárgalo y ejecútalo con Java ([cómo](#cómo-ejecutarlo))
 
@@ -266,7 +266,8 @@ medible. Esas reglas no están.
 | 0.4 | Habilidades por núcleo y sonido sintetizado |
 | 0.5 | Refactorización profesional: paquetes, tests, encapsulación, renderers, patrón State |
 | 1.0 | Menú, torneo, estadios, repetición, dificultad de la IA, récords, CI y nuevo nombre |
-| 2.0 | Web como versión principal: paso fijo, física más creíble, táctil, IA con máquina de estados y basada en reglas, tipos de peonza con ciclo de ventajas, online, inicio e idioma ES/EN ([ROADMAP](ROADMAP.md)) |
+| 2.0 | Web como versión principal: paso fijo, física más creíble, táctil, IA con máquina de estados y basada en reglas, tipos de peonza con ciclo de ventajas, online, inicio e idioma ES/EN, animales con su silueta en la habilidad, cámara lenta en el golpe final y sonido real CC0 ([ROADMAP](ROADMAP.md)) |
+| 3.0 (próxima) | Ranking mundial con API propia en Spring Boot y PostgreSQL, online de 3 jugadores y torneo online |
 
 👉 Detalle completo, fallos y soluciones en **[docs/HISTORIA.md](docs/HISTORIA.md)** · [CHANGELOG](CHANGELOG.md)
 
