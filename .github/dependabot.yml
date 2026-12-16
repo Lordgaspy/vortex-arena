@@ -1,0 +1,7 @@
+# Solo las acciones de la CI (fijadas por SHA): el juego no tiene dependencias que actualizar.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

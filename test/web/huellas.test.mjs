@@ -9,11 +9,18 @@ import { test } from 'node:test';
 import { ARCHIVO, calcular } from './huellas.mjs';
 
 test('los combates con semilla dan exactamente las huellas guardadas', () => {
-  const guardadas = JSON.parse(readFileSync(ARCHIVO, 'utf8')).combates;
+  const { node, combates: guardadas } = JSON.parse(readFileSync(ARCHIVO, 'utf8'));
   const actuales = calcular();
   assert.equal(Object.keys(actuales).length, 60);
   const distintos = Object.keys(guardadas).filter(k => JSON.stringify(guardadas[k]) !== JSON.stringify(actuales[k]));
-  assert.deepEqual(distintos, [], `combates que han cambiado: ${distintos.join(', ')}`);
+  // Las huellas dependen del último decimal de Math.* en cada versión de V8: con otro Node pueden
+  // cambiar sin que cambie el código. Que el fallo lo diga, para no perseguir un bug que no existe.
+  const otroNode =
+    process.version !== node
+      ? `\nOjo: las huellas se guardaron con Node ${node} y esto corre con ${process.version}. ` +
+        'Prueba con esa versión (la de la CI) antes de buscar un cambio de comportamiento.'
+      : '';
+  assert.deepEqual(distintos, [], `combates que han cambiado: ${distintos.join(', ')}${otroNode}`);
 });
 
 test('las huellas guardadas no son triviales (hay variedad de ganadores y finales)', () => {
