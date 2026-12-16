@@ -5,7 +5,7 @@
 [![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
 ![Sin dependencias](https://img.shields.io/badge/dependencias-0-brightgreen)
-![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20229-brightgreen)
+![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20231-brightgreen)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
 **Juego 2D de combates de peonzas** hecho en **Java 21 puro** (Swing + Java2D): física de peonza, IA con
@@ -13,7 +13,7 @@ estrategias, modo torneo, habilidades, repetición a cámara lenta y sonido gene
 Sin motores de juego ni librerías. La versión web suena con golpes metálicos reales de dominio
 público (CC0, de Kenney; ver [créditos](docs/sonidos/CREDITOS.md)); el resto está programado.
 
-![Combate real de la versión web: el León usa su Embestida, la Tortuga su Renacer y el golpe final hace estallar la peonza rival a cámara lenta](docs/img/combate-es.gif)
+![Combate real de la versión web: el León usa su Embestida, la Tortuga su Renacer y el golpe final hace estallar la peonza rival a cámara lenta](media/combate-es.gif)
 
 ### ▶ [Juégalo en el navegador](https://Lordgaspy.github.io/vortex-arena/) · o descárgalo y ejecútalo con Java ([cómo](#cómo-ejecutarlo))
 
@@ -50,13 +50,13 @@ cada versión, los fallos que encontré y cómo los resolví.
 
 | | |
 |---|---|
-| ![Menú](docs/img/01-menu.png) | ![Torneo](docs/img/03-torneo.png) |
+| ![Menú](media/01-menu.png) | ![Torneo](media/03-torneo.png) |
 | **Menú**: combate rápido (eliges estadio) o torneo | **Torneo**: 4 rivales cada vez más difíciles, 3 vidas |
-| ![Garaje](docs/img/02-garaje.png) | ![Lanzamiento](docs/img/04-lanzamiento.png) |
+| ![Garaje](media/02-garaje.png) | ![Lanzamiento](media/04-lanzamiento.png) |
 | **Garaje**: montas tu peonza con 4 piezas (81 combinaciones) | **Lanzamiento**: fijas la potencia (4500–6000 rpm) y el ángulo |
-| ![Combate](docs/img/05-combate.png) | ![Habilidad](docs/img/06-habilidad.png) |
+| ![Combate](media/05-combate.png) | ![Habilidad](media/06-habilidad.png) |
 | **Combate**: guías tu peonza mientras pierde giro | **Habilidades**: cada núcleo tiene la suya (aquí, el Escudo) |
-| ![Repetición](docs/img/07-repeticion.png) | ![Victoria](docs/img/08-victoria.png) |
+| ![Repetición](media/07-repeticion.png) | ![Victoria](media/08-victoria.png) |
 | **Repetición** a cámara lenta tras un estallido o una expulsión | **Victoria**: y a por el siguiente rival |
 
 **Objetivo:** el primero en llegar a 3 puntos gana la partida.
@@ -183,7 +183,7 @@ Artificial y los Algoritmos*** (180 h). Para aplicarlo a algo real, rehíce la I
 antes era una máquina de estados con los `if` escritos a mano; ahora es un **sistema basado en
 conocimiento** con un motor de inferencia que he escrito yo, sin librerías.
 
-![Modo explicar IA (F3)](docs/img/09-explicar-ia.png)
+![Modo explicar IA (F3)](media/09-explicar-ia.png)
 
 ```mermaid
 flowchart LR
@@ -225,7 +225,7 @@ medible. Esas reglas no están.
 
 ## Calidad
 
-- **61 tests en Java y 229 en la web** que comprueban leyes (conservación del momento, restitución, que el muro contenga...) en
+- **61 tests en Java y 231 en la web** que comprueban leyes (conservación del momento, restitución, que el muro contenga...) en
   vez de números concretos, para que sigan siendo válidos aunque se reequilibre el juego.
 - **Simulador de equilibrio**: combates IA contra IA con semilla para medir qué estilo gana y cuánto
   dura una ronda (`node test/web/jugabilidad.mjs garaje 1000 21` y `node test/web/finales.mjs`). Estado
