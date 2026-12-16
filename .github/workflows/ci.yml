@@ -1,20 +1,30 @@
 name: CI
 
+# En los PR basta con la ejecución del pull_request; el push solo se prueba en main (antes cada
+# push de una rama con PR lanzaba la CI dos veces).
 on:
   push:
+    branches: [main]
   pull_request:
 
 # La CI solo necesita leer el código: el token de GitHub no puede escribir en el repo.
 permissions:
   contents: read
 
+# Un push nuevo a la misma rama cancela la ejecución anterior, que ya no sirve.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      # Acciones fijadas por SHA (la etiqueta se puede mover; el commit no). Dependabot las actualiza.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: '21'
@@ -22,17 +32,27 @@ jobs:
       - name: Compilar (sin dependencias, con todos los avisos como error)
         run: javac -Xlint:all -Werror -d bin $(find src -name '*.java')
 
+      # El JAR de JUnit se guarda entre ejecuciones: Maven Central responde a menudo 429 (límite de
+      # peticiones) a los runners de GitHub. test.sh comprueba igualmente su sha256 antes de usarlo.
+      - name: Caché de JUnit
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: lib
+          key: junit-${{ hashFiles('test.sh') }}
+
       - name: Tests (JUnit 5)
         run: bash test.sh
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22.23.5' # exacta: las huellas guardadas dependen del último decimal de Math.*
 
       - name: Tests de la versión web (node --test, sin dependencias)
         run: node --test test/web/*.test.mjs
 
-      - name: Simulación de equilibrio (humo)
+      - name: Simulación de equilibrio de Java (humo; falla si un estilo pasa del 75 % de victorias)
         run: |
           javac -cp bin -d bin tools/*.java
-          for e in CLASICO PLANO PROFUNDO; do java -cp bin SimulacionIA 200 $e; done
+          for e in CLASICO PLANO PROFUNDO; do java -cp bin SimulacionIA 200 $e | tee sim.txt
+            awk '/\(([0-9]+)%\)/ { gsub(/[()%]/, "", $NF); if ($NF + 0 > 75) { print "Estilo dominante: " $0; exit 1 } }' sim.txt
+          done

@@ -12,6 +12,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ### Seguridad
 - Online: solo se aceptan conexiones con serialización JSON y hay un límite de bytes por segundo además del de mensajes (#68).
 
+### Cambiado
+- CI: caché del JAR de JUnit (Maven Central responde 429), acciones fijadas por SHA con Dependabot, sin ejecuciones dobles, con tiempo máximo, y la simulación de Java falla si un estilo pasa del 75 %. Si las huellas fallan con otro Node, el test lo avisa (#68).
+
 ## [2.0.0] - 2026-12-16
 La versión web pasa a ser la principal: juego completo en el navegador, online con amigos, tipos de
 peonza con un ciclo real de ventajas y una IA explicable. Java queda congelado como referencia.
