@@ -22,8 +22,9 @@ sequenceDiagram
 ```
 
 - **Host autoritativo.** Solo el host ejecuta la física (60 UPS) y el azar. El invitado manda sus
-  mandos y dibuja lo que recibe, 100 ms por detrás e interpolando entre fotos. No hay dos físicas
-  que se puedan desincronizar.
+  mandos y dibuja lo que recibe, 100 ms por detrás e interpolando entre fotos colocadas por su
+  tick (no por cuándo llegaron, que con pérdidas llegan a ráfagas); si faltan fotos, extrapola con
+  la velocidad hasta 100 ms. No hay dos físicas que se puedan desincronizar.
 - **Todo lo que llega se valida** (`red/protocolo.js`): tipos conocidos, números finitos y en rango,
   inclinación de módulo ≤ 1, acciones de una lista cerrada. Lo inválido se descarta en silencio.
   Los eventos de una foto solo pueden ser CHOQUE, PARED, EXPULSION o ESTALLIDO, con todos sus campos.

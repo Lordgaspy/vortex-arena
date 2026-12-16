@@ -11,6 +11,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Esc en partida abre la pausa (también en escritorio) en vez de rendirse al momento: en el torneo costaba una vida sin preguntar (#68).
 - Online: tras una reconexión, el host reenvía la partida en curso y el invitado su elección o su lanzamiento, que podían perderse en el corte y dejar a los dos esperando; al empezar partida, el invitado olvida las fotos de la anterior (#68).
 - Online: la red se atiende con un temporizador propio y no solo desde requestAnimationFrame. Cambiar de pestaña o bloquear el móvil ya no corta la partida (se queda quieta y sigue); el invitado que oculta la pestaña suelta el mando y ve un aviso si es el host quien la oculta (#68).
+- Online: el invitado coloca las fotos del host por su tick y no por cuándo llegan, y extrapola hasta 100 ms si faltan; con pérdidas de red el movimiento ya no da tirones (#68).
 ### Seguridad
 - Online: solo se aceptan conexiones con serialización JSON y hay un límite de bytes por segundo además del de mensajes (#68).
 - Online: al reconectar, el host demuestra que es el mismo (firma con HMAC-SHA-256 un reto del invitado con el secreto de la sala); quien ocupe el id de la sala sabiendo el código ya no puede suplantarlo. Protocolo v3 (#68).
