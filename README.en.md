@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
-![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20188-brightgreen)
+![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20191-brightgreen)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **A 2D spinning-top battle game** I first built in **plain Java 21** (Swing + Java2D) and then took to the
@@ -29,7 +29,7 @@ automated tests and continuous integration**.
 | 🌐 **Online 1 vs 1** | Create a room, send the link and play from two computers with no server of my own (WebRTC via PeerJS). Each player picks a name, and if the connection drops the match waits 30 s for the other player to come back. It is a **technical demo**: tested over a simulated network, but the test between two real networks is still pending ([#30](https://github.com/Lordgaspy/vortex-arena/issues/30)), and the host plays with no delay while the guest sees the fight about 150 ms late. |
 | 🤖 **AI with 3 difficulties** | A rule-based system with its own inference engine (attack, dodge or hold) that decides from both tops' spin and Integrity and **recognises your play style**. Press `F3` during a fight and it explains which rule fired and why. See [how I applied my AI course](#knowledge-based-ai-ai-course). |
 | 🧩 **Top types** | Attack, Defense, Stamina and Balance, from the style of your parts. They form a cycle: Attack beats Stamina, Stamina beats Defense (grazes hurt it less) and Defense beats Attack (it barely gets knocked back), each around 60 %. Balance sits at 46-51 % against all. |
-| 🦁 **Animals** | Every top is named after an animal of its type: predators for Attack (Lion, Tiger, Panther), armour or spines for Defense (Hedgehog, Armadillo, Pangolin), endurance for Stamina (Tortoise, Wolf, Camel) and animals that only fight when provoked for Balance (Rhino, Hippo, Bee). The Core picks which one. |
+| 🦁 **Animals** | Every top is named after an animal of its type: predators for Attack (Lion, Tiger, Panther), armour or spines for Defense (Hedgehog, Armadillo, Pangolin), endurance for Stamina (Tortoise, Wolf, Camel) and animals that only fight when provoked for Balance (Rhino, Hippo, Bee). The Core picks which one. When you use your skill, its animal flashes above the top (hand-made outlines in `docs/js/siluetas.js`). |
 | ✨ **Effects** | Sparks, screen shake, a trail in the type colour that glows brighter the faster the top spins, and a slow-motion zoom on the final blow. *Effects* button (or E key): all, light (no shake or zoom, for slow phones or motion sickness) or off. They never change the match: they have their own randomness. |
 | 📱 **Mobile** | Virtual joystick and buttons that only appear on touch screens. |
 | 🗣️ **ES / EN** | Starts in your browser's language, and you can switch. |
