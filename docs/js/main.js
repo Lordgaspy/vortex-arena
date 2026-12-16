@@ -7,7 +7,8 @@ import { actualizarTactil, instalarEntrada, pausado } from './input.js';
 import { instalarOnline } from './online.js';
 import { instalarInicio } from './inicio.js';
 import { PasoFijo, DT } from './pasoFijo.js';
-import { peonzasVisibles, update } from './partida.js';
+import { FIN, G, PTS_VICT, peonzasVisibles, update } from './partida.js';
+import { anunciar } from './accesibilidad.js';
 import { capturar, fijarAlpha } from './render/interpolacion.js';
 import { debug } from './render/debug.js';
 import { cv } from './render/lienzo.js';
@@ -49,6 +50,7 @@ function fotograma(now) {
   }
   fijarAlpha(paso.alpha);
   render();
+  anunciar(G, PTS_VICT, f => FIN[f]?.[1] ?? 0);
 
   frames++;
   updates += pasos;

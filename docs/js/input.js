@@ -4,7 +4,7 @@
  * joystick además a un vector analógico en `G.stick`.
  */
 import { SND } from './audio.js';
-import { siguienteEfectos } from './inicio.js';
+import { alternarColores, siguienteEfectos } from './inicio.js';
 import { t as tr } from './i18n.js';
 import { G, elegirTipo, pulsar, sePuedeRepetir } from './partida.js';
 import { PREF_DIF } from './torneo.js';
@@ -50,6 +50,10 @@ export function instalarEntrada() {
     }
     if (e.code === 'KeyE') {
       siguienteEfectos();
+      return;
+    }
+    if (e.code === 'KeyC') {
+      alternarColores();
       return;
     }
     if (e.code === 'Escape' && teclaEscape(pausa, pausable()) !== 'SALIR') {
