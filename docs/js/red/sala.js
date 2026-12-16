@@ -15,6 +15,7 @@
  * latidos y los tiempos de espera se prueban sin esperar de verdad.
  */
 import { DEL_HOST, DEL_INVITADO, MOTIVO, VERSION, crearCodigoSala, escribir, idPeer, leer, limpiarNombre, msg } from './protocolo.js';
+import { hmac, iguales } from './firma.js';
 
 export const LATIDO_MS = 1000;
 /** Sin recibir nada durante este tiempo, se da al otro por desconectado. */
@@ -69,6 +70,9 @@ export const MENSAJES_ERROR = {
   [MOTIVO.LLENA]: 'La sala ya está llena: solo caben dos jugadores.',
   [MOTIVO.VERSION]: 'El otro jugador tiene otra versión del juego. Recargad los dos la página.',
   [MOTIVO.SALIR]: 'El otro jugador ha salido de la sala.',
+  [MOTIVO.SUPLANTACION]:
+    'Al reconectar contestó alguien que no es el host de la partida (no conoce el secreto de la sala). ' +
+    'Por seguridad se ha cortado. Pedid un enlace nuevo.',
   'sin-respuesta': 'El host no responde. Puede que haya cerrado la pestaña.',
   desconexion: 'Se ha perdido la conexión con el otro jugador.',
 };
@@ -329,7 +333,13 @@ export class SalaHost extends Sala {
       this.enlace = enlace;
       this.token = m.token;
       this.rival = limpiarNombre(m.nombre);
-      enlace.enviar(msg.bienvenida(this.nombre));
+      // La primera vez se le da al invitado un secreto de la sala; al volver, se le demuestra que
+      // este host lo conoce firmando su reto. Quien se quede con el id de la sala en el servidor
+      // de señalización (sabiendo el código) no puede hacerse pasar por el host.
+      if (!vuelve) this.secreto = crearCodigoSala();
+      enlace.enviar(
+        msg.bienvenida(this.nombre, vuelve ? { prueba: m.reto ? hmac(this.secreto, m.reto) : null } : { secreto: this.secreto }),
+      );
       this.cambiar(ESTADO.CONECTADO);
       return;
     }
@@ -385,7 +395,9 @@ export class SalaInvitado extends Sala {
       alCerrar: () => enlace === this.enlace && this.perdido(this.estado === ESTADO.CONECTANDO ? 'sin-respuesta' : 'desconexion'),
     });
     this.enlace = enlace;
-    enlace.enviar(msg.hola(this.nombre, this.token));
+    // Al reconectar, un reto nuevo que solo el host de verdad (el que conoce el secreto) sabe firmar
+    this.reto = this.estado === ESTADO.RECONECTANDO ? crearCodigoSala() : null;
+    enlace.enviar(msg.hola(this.nombre, this.token, this.reto));
   }
   /** Un intento de volver a conectar durante RECONECTANDO. */
   async reintentar() {
@@ -416,6 +428,16 @@ export class SalaInvitado extends Sala {
       if (m.t !== 'BIENVENIDA') return;
       if (m.v !== VERSION) {
         this.fallar(MOTIVO.VERSION);
+        return;
+      }
+      if (this.estado === ESTADO.CONECTANDO) {
+        if (!m.secreto) {
+          this.fallar(MOTIVO.VERSION); // un host de esta versión siempre lo manda
+          return;
+        }
+        this.secretoHost = m.secreto;
+      } else if (!this.secretoHost || !this.reto || !iguales(m.prueba, hmac(this.secretoHost, this.reto))) {
+        this.fallar(MOTIVO.SUPLANTACION);
         return;
       }
       if (this.estado === ESTADO.RECONECTANDO) this.reconexiones++;

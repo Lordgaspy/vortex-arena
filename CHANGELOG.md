@@ -12,7 +12,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Online: tras una reconexión, el host reenvía la partida en curso y el invitado su elección o su lanzamiento, que podían perderse en el corte y dejar a los dos esperando; al empezar partida, el invitado olvida las fotos de la anterior (#68).
 ### Seguridad
 - Online: solo se aceptan conexiones con serialización JSON y hay un límite de bytes por segundo además del de mensajes (#68).
-
+- Online: al reconectar, el host demuestra que es el mismo (firma con HMAC-SHA-256 un reto del invitado con el secreto de la sala); quien ocupe el id de la sala sabiendo el código ya no puede suplantarlo. Protocolo v3 (#68).
 ### Cambiado
 - CI: caché del JAR de JUnit (Maven Central responde 429), acciones fijadas por SHA con Dependabot, sin ejecuciones dobles, con tiempo máximo, y la simulación de Java falla si un estilo pasa del 75 %. Si las huellas fallan con otro Node, el test lo avisa (#68).
 
