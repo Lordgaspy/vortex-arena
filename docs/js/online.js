@@ -30,8 +30,8 @@ import { FX, efEsp } from './reacciones.js';
 import { t as tr } from './i18n.js';
 import { ESTADO, SalaHost, SalaInvitado, textoError } from './red/sala.js';
 import { crearTransportePeerJS } from './red/transporte-peerjs.js';
-import { ColaInputs, EmisorSnaps, margenLanzamiento, potenciaCreible, potenciaEn } from './red/host.js';
-import { BufferSnaps, EmisorInputs } from './red/invitado.js';
+import { ColaInputs, EmisorSnaps, margenLanzamiento, potenciaCreible, potenciaEn, reenvioHost } from './red/host.js';
+import { BufferSnaps, EmisorInputs, reenvioInvitado } from './red/invitado.js';
 import { crearCodigoSala, enlaceSala, limpiarNombre, msg, salaDeUrl } from './red/protocolo.js';
 
 const LANZ_CADA_MS = 150;
@@ -116,10 +116,21 @@ function empezar(rol, sala) {
     if (sala.estado === ESTADO.CONECTADO) {
       ui.ocultar();
       SND.play('UI');
-      // Tras un corte la partida sigue donde estaba: solo la primera vez se va al garaje
+      // Tras un corte la partida sigue donde estaba: solo la primera vez se va al garaje. Al volver,
+      // cada lado reenvía lo que pudo perderse en el corte.
       if (sala.reconexiones === 0) garaje();
+      else resincronizar();
     } else if (sala.estado === ESTADO.CERRADO) terminar(sala.error ? textoError(sala.error) : null);
   });
+}
+
+/** Tras una reconexión, reenvía lo que el otro necesita y pudo perderse con el canal viejo. */
+function resincronizar() {
+  const msgs =
+    O.rol === 'HOST'
+      ? reenvioHost(G.fase, O.ultimaPartida)
+      : reenvioInvitado({ fase: G.fase, esperando: O.esperando, sel: G.sel, fijada: G.fijada, ang: G.angL, pot: G.pot });
+  for (const m of msgs) O.sala.enviar(m);
 }
 
 /** Sale del modo online y vuelve al menú. Con `texto`, lo enseña en el panel. */
@@ -152,6 +163,7 @@ export function crearSala(transporte = crearTransportePeerJS(), nombre = miNombr
     cola: new ColaInputs(),
     snaps: new EmisorSnaps(),
     selRival: null,
+    ultimaPartida: null,
     listo: false,
     incl: [0, 0],
     especial: false,
@@ -195,7 +207,8 @@ function intentarEmpezar() {
     O.esperando = O.listo;
     return;
   }
-  O.sala.enviar(msg.partida(EST.tipo, G.sel, O.selRival));
+  O.ultimaPartida = msg.partida(EST.tipo, G.sel, O.selRival);
+  O.sala.enviar(O.ultimaPartida);
   const rival = { bey: beyDe(O.selRival), nombre: O.sala.rival + ' · online' };
   O.listo = O.esperando = false;
   O.selRival = null;
@@ -277,6 +290,7 @@ export function unirse(codigo, transporte = crearTransportePeerJS(), nombre = mi
 function alMensajeInvitado(m) {
   if (m.t === 'SNAP') O.buffer.meter(m, ahora());
   else if (m.t === 'PARTIDA') {
+    O.buffer.vaciar(); // que no se aplique una foto vieja (del garaje) a las peonzas nuevas
     usarEstadio(m.est);
     G.j = beyDe(m.sr);
     G.r = beyDe(m.sj);

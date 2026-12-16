@@ -9,6 +9,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Cada ronda empieza sin el enfriamiento de choques de la anterior y las chispas salen del color de la peonza que embiste (#68).
 - Online: un corte del servidor de salas ya no cierra una partida en marcha (el canal directo sigue vivo); LLENA durante una reconexión se reintenta, y una conexión que no saluda ya no ocupa el sitio del invitado (#68).
 - Esc en partida abre la pausa (también en escritorio) en vez de rendirse al momento: en el torneo costaba una vida sin preguntar (#68).
+- Online: tras una reconexión, el host reenvía la partida en curso y el invitado su elección o su lanzamiento, que podían perderse en el corte y dejar a los dos esperando; al empezar partida, el invitado olvida las fotos de la anterior (#68).
 ### Seguridad
 - Online: solo se aceptan conexiones con serialización JSON y hay un límite de bytes por segundo además del de mensajes (#68).
 

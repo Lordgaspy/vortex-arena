@@ -114,3 +114,16 @@ export function margenLanzamiento(pingMs) {
   const p = Number.isFinite(pingMs) ? Math.max(0, pingMs) : 300;
   return Math.min(MARGEN_MAX_LANZ, Math.max(MARGEN_MIN_LANZ, (p + RETRASO_MS) / 1000 + 0.1));
 }
+
+/**
+ * Lo que el host vuelve a mandar al invitado tras una reconexión. Lo que estaba en vuelo cuando se
+ * cortó el canal se perdió: si era el PARTIDA, el invitado se quedaba en el garaje sin aplicar
+ * ninguna foto mientras su peonza estaba en la arena. Se reenvía el último PARTIDA si hay una
+ * partida en marcha (es idempotente: el invitado rehace las peonzas y la foto siguiente pone el
+ * marcador).
+ * @param fase fase del host
+ * @param ultimaPartida último mensaje PARTIDA enviado, o null
+ */
+export function reenvioHost(fase, ultimaPartida) {
+  return ultimaPartida && fase !== 'MENU' && fase !== 'GARAJE' ? [ultimaPartida] : [];
+}
