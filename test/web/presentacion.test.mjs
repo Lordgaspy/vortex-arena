@@ -3,7 +3,7 @@
  * Comprueba que las etiquetas existen y que los ficheros a los que apuntan están en docs/.
  */
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 
 const DOCS = new URL('../../docs/', import.meta.url);
@@ -72,4 +72,31 @@ test('los README declaran el número real de tests web (auditoría #40: decía 1
     const txt = readFileSync(new URL('../../' + r, import.meta.url), 'utf8');
     assert.match(txt, new RegExp(`web%20${n}-brightgreen`), `${r}: la insignia tiene que decir web ${n}`);
   }
+});
+
+test('las imágenes de los README existen y viven fuera de docs/ (auditoría v2: GIF de 3 MB en Pages)', () => {
+  const RAIZ = new URL('../../', import.meta.url);
+  for (const r of ['README.md', 'README.en.md']) {
+    const txt = readFileSync(new URL(r, RAIZ), 'utf8');
+    const rutas = [...txt.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)].map(m => m[1]).filter(u => !/^https?:/.test(u));
+    assert.ok(rutas.length > 0, `${r}: sin imágenes locales`);
+    for (const ruta of rutas) {
+      assert.ok(existsSync(new URL(ruta, RAIZ)), `${r}: no existe ${ruta}`);
+      assert.ok(!ruta.startsWith('docs/'), `${r}: ${ruta} se publicaría en GitHub Pages sin que la web la use`);
+    }
+  }
+});
+
+test('docs/ no publica GIF ni imágenes de más de 300 KB', () => {
+  const pesadas = [];
+  const recorrer = dir => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const url = new URL(e.name + (e.isDirectory() ? '/' : ''), dir);
+      if (e.isDirectory()) recorrer(url);
+      else if (/\.(gif|png|jpe?g|webp)$/i.test(e.name) && (/\.gif$/i.test(e.name) || statSync(url).size > 300 * 1024))
+        pesadas.push(url.pathname);
+    }
+  };
+  recorrer(DOCS);
+  assert.deepEqual(pesadas, []);
 });
