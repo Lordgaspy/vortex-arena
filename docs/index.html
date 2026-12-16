@@ -121,10 +121,12 @@ button:focus-visible{outline:2px solid var(--cian);outline-offset:2px}
 #op-ok{border-color:var(--cian);color:var(--cian)}
 #online-estado{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2;font-weight:700;font-size:14px;color:var(--soft);background:#0d1024e0;border:1px solid #2a2f55;border-radius:999px;padding:3px 14px;pointer-events:none;white-space:nowrap;max-width:96vw;overflow:hidden;text-overflow:ellipsis}
 </style>
+<link rel="stylesheet" href="movil.css">
 </head>
 <body>
 <div id="wrap">
   <canvas id="c" width="1280" height="800" tabindex="0" aria-label="Vortex Arena: juego de peonzas" data-t-aria></canvas>
+  <p id="girar" data-t>Gira el móvil para ver el estadio en grande</p>
   <div id="pad" aria-label="Controles táctiles" data-t-aria>
     <div class="joy" id="joy" role="application" aria-label="Joystick: arrastra para mover la peonza" data-t-aria><div class="pomo" id="pomo"></div></div>
     <div class="acc">

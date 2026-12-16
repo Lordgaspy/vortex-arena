@@ -17,7 +17,7 @@ export const inicioAbierto = () => !$('inicio').hidden;
 export function abrirInicio() {
   $('inicio').hidden = false;
   marcarIdioma();
-  setTimeout(() => $('in-ia').focus(), 0);
+  setTimeout(() => $('in-ia').focus({ preventScroll: true }), 0);
 }
 
 function cerrarInicio() {
