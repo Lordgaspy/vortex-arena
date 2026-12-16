@@ -28,7 +28,7 @@ export const P = (nombre, tipo, estilo, peso, fric, agr, imp, color) => ({
 export const CATALOGO = {
   NUCLEO: [
     P('Dragón Carmesí', 'NUCLEO', 'ATAQUE', 3, 0.05, 0.3, 1.35, '#ff2e63'),
-    P('Tortuga Titán', 'NUCLEO', 'DEFENSA', 4.5, 0.05, 0, 0.9, '#2ee6a8'),
+    P('Cangrejo Titán', 'NUCLEO', 'DEFENSA', 4.5, 0.05, 0, 0.9, '#2ee6a8'),
     P('Fénix Eterno', 'NUCLEO', 'RESISTENCIA', 3.5, 0.02, 0.1, 1.0, '#ffb627'),
   ],
   ANILLO: [
@@ -88,6 +88,25 @@ export function tipoDe(piezas) {
   for (const p of piezas) n[p.estilo] = (n[p.estilo] ?? 0) + 1;
   return Object.keys(n).find(e => n[e] >= 3) ?? 'EQUILIBRIO';
 }
+/**
+ * Animal de cada peonza: lo decide su tipo y, dentro del tipo, el estilo del Núcleo. Las peonzas de
+ * referencia (las del botón de cada tipo) llevan el animal que mejor lo representa.
+ *  - Ataque: depredadores que van a por la presa.
+ *  - Defensa: animales con coraza o púas, que se cierran y aguantan.
+ *  - Resistencia: animales que aguantan esfuerzos largos.
+ *  - Equilibrio: animales tranquilos que solo atacan si los molestas.
+ * Las piezas conservan los nombres del motor Java salvo el Núcleo de Defensa, que en Java es
+ * "Tortuga Titán" y aquí "Cangrejo Titán" para no chocar con la Tortuga de Resistencia
+ * (ver paridad-java.test.mjs).
+ */
+export const ANIMALES = {
+  ATAQUE: { ATAQUE: 'León', DEFENSA: 'Tigre', RESISTENCIA: 'Pantera' },
+  DEFENSA: { DEFENSA: 'Erizo', ATAQUE: 'Armadillo', RESISTENCIA: 'Pangolín' },
+  RESISTENCIA: { RESISTENCIA: 'Tortuga', ATAQUE: 'Lobo', DEFENSA: 'Camello' },
+  EQUILIBRIO: { ATAQUE: 'Rinoceronte', DEFENSA: 'Hipopótamo', RESISTENCIA: 'Abeja' },
+};
+/** Nombre de la peonza que forman unas piezas (en el orden de CAT): su animal. */
+export const nombreAnimal = piezas => ANIMALES[tipoDe(piezas)][piezas[0].estilo];
 /** Pieza tal como la usa la web: la del catálogo (= Java) con sus ajustes de equilibrio. */
 export const piezaWeb = p => (AJUSTE_PIEZA[p.nombre] ? { ...p, ...AJUSTE_PIEZA[p.nombre] } : p);
 export function crearBey(nombre, piezas) {

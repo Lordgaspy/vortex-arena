@@ -26,7 +26,7 @@ import {
   procesarEvento,
   pulsar,
 } from './partida.js';
-import { CAT, CATALOGO, EST, TIPO_IDS, ampT, clamp, crearBey, enJuego, ratio, usarEstadio } from './modelo.js';
+import { CAT, CATALOGO, EST, TIPO_IDS, ampT, clamp, crearBey, enJuego, nombreAnimal, ratio, usarEstadio } from './modelo.js';
 import { SND } from './audio.js';
 import { t as tr } from './i18n.js';
 import { ESTADO, SalaHost, SalaInvitado, textoError } from './red/sala.js';
@@ -55,11 +55,11 @@ function guardarNombre(n) {
 /** Estado del modo online. `null` fuera de él. */
 let O = null;
 const ahora = () => performance.now();
-const beyDe = (nombre, sel) =>
-  crearBey(
-    nombre,
-    CAT.map((c, i) => CATALOGO[c][sel[i]]),
-  );
+/** Peonza de una selección de piezas; se llama como su animal (el nombre del jugador va aparte). */
+const beyDe = sel => {
+  const piezas = CAT.map((c, i) => CATALOGO[c][sel[i]]);
+  return crearBey(nombreAnimal(piezas), piezas);
+};
 
 // ---- Interfaz HTML --------------------------------------------------------------------------
 
@@ -197,7 +197,7 @@ function intentarEmpezar() {
     return;
   }
   O.sala.enviar(msg.partida(EST.tipo, G.sel, O.selRival));
-  const rival = { bey: beyDe(O.sala.rival, O.selRival), nombre: O.sala.rival + ' · online' };
+  const rival = { bey: beyDe(O.selRival), nombre: O.sala.rival + ' · online' };
   O.listo = O.esperando = false;
   O.selRival = null;
   empezarPartida(construir(), rival);
@@ -279,8 +279,8 @@ function alMensajeInvitado(m) {
   if (m.t === 'SNAP') O.buffer.meter(m, ahora());
   else if (m.t === 'PARTIDA') {
     usarEstadio(m.est);
-    G.j = beyDe(construir().nombre, m.sr);
-    G.r = beyDe(O.sala.rival, m.sj);
+    G.j = beyDe(m.sr);
+    G.r = beyDe(m.sj);
     G.nombreRival = O.sala.rival + ' · online';
     G.pj = G.pr = 0;
     O.enPartida = true;
