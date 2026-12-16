@@ -12,7 +12,7 @@
  */
 
 /** Sube este número si cambia el formato: un host y un invitado de versiones distintas no juegan. */
-export const VERSION = 2; // 2: nombre limpio y token de reconexión en HOLA
+export const VERSION = 3; // 2: nombre limpio y token de reconexión en HOLA · 3: el host se autentica al reconectar
 
 /** Acciones discretas que el invitado puede mandar. Cualquier otra se ignora. */
 export const ACCIONES_RED = ['ACCION', 'CONFIRMAR', 'REINICIAR', 'SALIR'];
@@ -22,6 +22,7 @@ export const MOTIVO = {
   LLENA: 'LLENA',
   VERSION: 'VERSION',
   SALIR: 'SALIR',
+  SUPLANTACION: 'SUPLANTACION',
 };
 
 const LIM_COORD = 5000; // px de arena; un estadio mide unos 300 de radio
@@ -124,9 +125,21 @@ export function limpiarNombre(n) {
 
 export const msg = {
   /** Invitado → host, nada más abrir la conexión. */
-  hola: (nombre, token = crearCodigoSala()) => ({ t: 'HOLA', v: VERSION, nombre: limpiarNombre(nombre), token: String(token).slice(0, MAX_TEXTO) }),
-  /** Host → invitado: aceptado. El invitado es siempre el lado derecho (el "rival"). */
-  bienvenida: nombre => ({ t: 'BIENVENIDA', v: VERSION, nombre: limpiarNombre(nombre) }),
+  hola: (nombre, token = crearCodigoSala(), reto = null) => {
+    const m = { t: 'HOLA', v: VERSION, nombre: limpiarNombre(nombre), token: String(token).slice(0, MAX_TEXTO) };
+    if (reto) m.reto = reto; // al reconectar: el host tiene que firmarlo (ver sala.js)
+    return m;
+  },
+  /**
+   * Host → invitado: aceptado. El invitado es siempre el lado derecho (el "rival"). La primera vez
+   * lleva el `secreto` de la sala; al reconectar, la `prueba` de que el host lo conoce.
+   */
+  bienvenida: (nombre, { secreto = null, prueba = null } = {}) => {
+    const m = { t: 'BIENVENIDA', v: VERSION, nombre: limpiarNombre(nombre) };
+    if (secreto) m.secreto = secreto;
+    if (prueba) m.prueba = prueba;
+    return m;
+  },
   /** Cualquiera → el otro: cierro y por qué. */
   adios: motivo => ({ t: 'ADIOS', motivo }),
   /** Latido para medir el ping y detectar desconexiones. `eco` es el `ms` del latido que se responde. */
@@ -178,8 +191,12 @@ const esSeleccion = sel => Array.isArray(sel) && sel.length === 4 && sel.every(i
 
 const VALIDAR = {
   // El token tiene el formato de un código de sala: uno vacío o trivial no sirve para colarse en un corte
-  HOLA: m => esEntero(m.v, 0, 1e6) && esTexto(m.nombre) && codigoValido(m.token),
-  BIENVENIDA: m => esEntero(m.v, 0, 1e6) && esTexto(m.nombre),
+  HOLA: m => esEntero(m.v, 0, 1e6) && esTexto(m.nombre) && codigoValido(m.token) && (m.reto === undefined || codigoValido(m.reto)),
+  BIENVENIDA: m =>
+    esEntero(m.v, 0, 1e6) &&
+    esTexto(m.nombre) &&
+    (m.secreto === undefined || codigoValido(m.secreto)) &&
+    (m.prueba === undefined || (typeof m.prueba === 'string' && /^[0-9a-f]{64}$/.test(m.prueba))),
   ADIOS: m => Object.values(MOTIVO).includes(m.motivo),
   LATIDO: m => enRango(m.ms, 0, Number.MAX_SAFE_INTEGER) && (m.eco === null || enRango(m.eco, 0, Number.MAX_SAFE_INTEGER)),
   INPUT: m =>

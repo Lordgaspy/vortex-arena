@@ -114,6 +114,8 @@ export const EN = {
   'El otro jugador tiene otra versión del juego. Recargad los dos la página.':
     'The other player has a different version of the game. Both of you, reload the page.',
   'El otro jugador ha salido de la sala.': 'The other player left the room.',
+  'Al reconectar contestó alguien que no es el host de la partida (no conoce el secreto de la sala). Por seguridad se ha cortado. Pedid un enlace nuevo.':
+    "On reconnecting, someone who isn't the match host answered (they don't know the room secret). It was cut off for safety. Ask for a new link.",
   'El host no responde. Puede que haya cerrado la pestaña.': 'The host is not responding. They may have closed the tab.',
   'Se ha perdido la conexión con el otro jugador.': 'Lost connection to the other player.',
 

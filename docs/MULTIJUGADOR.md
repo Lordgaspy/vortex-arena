@@ -86,6 +86,7 @@ Lo que llega por la red se trata como hostil. Cada defensa tiene su test en
 |---|---|
 | Mensajes trucados (valores fuera de rango, -1, NaN, tipos inventados) | `leer()` valida tipo, rangos y listas cerradas; lo inválido se tira sin lanzar |
 | El invitado se hace pasar por el host (o al revés) | Cada lado solo acepta los tipos del otro (`DEL_INVITADO` / `DEL_HOST`) |
+| Alguien con el código ocupa el id de la sala tras un corte y se hace pasar por el host | La primera bienvenida da al invitado un secreto; al reconectar, el host firma su reto con HMAC-SHA-256 (`red/firma.js`) y, si no cuadra, el invitado corta |
 | Potencia de lanzamiento inventada | `potenciaCreible()`: solo vale una potencia que la barra haya tenido, con ventana acotada |
 | Repetir SELECCION o LANZ fuera de su momento | El host solo los acepta en el garaje y en el lanzamiento |
 | Inundación de mensajes (miles por segundo) | Cubo de fichas por conexión: 120/s con ráfagas de 240; el resto se tira sin parsear |

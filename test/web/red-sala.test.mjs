@@ -286,3 +286,39 @@ test('LLENA durante una reconexión es un intento fallido: el invitado sigue pro
   assert.equal(llenas, 1);
   assert.equal(inv.estado, ESTADO.CONECTADO, 'tras el LLENA reintenta y entra');
 });
+
+test('firma: HMAC-SHA-256 propio igual que node:crypto', async () => {
+  const { createHmac } = await import('node:crypto');
+  const { hmac, iguales } = await import('../../docs/js/red/firma.js');
+  for (const [k, m] of [['abcde-fghjk', 'mnpqr-stuvw'], ['', ''], ['k'.repeat(100), 'm'.repeat(300)], ['ñ', '€😀']])
+    assert.equal(hmac(k, m), createHmac('sha256', k).update(m).digest('hex'));
+  assert.ok(iguales('abc', 'abc'));
+  assert.ok(!iguales('abc', 'abd') && !iguales('abc', 'ab') && !iguales(undefined, undefined));
+});
+
+test('reconexión: el host de verdad firma el reto y el invitado vuelve', async () => {
+  const { red, host, inv } = await conectados();
+  assert.ok(inv.secretoHost, 'la primera bienvenida trae el secreto de la sala');
+  host.enlace.con.cerrar();
+  red.entregar();
+  await correr(red, [host, inv], 0, 3000);
+  assert.equal(inv.estado, ESTADO.CONECTADO);
+  assert.equal(inv.reconexiones, 1);
+});
+
+test('suplantación: quien se queda con el id de la sala tras un corte no engaña al invitado', async () => {
+  const { red, host, inv } = await conectados();
+  // El host desaparece del servidor de señalización y un impostor (que sabe el código) ocupa su id
+  host.t.cerrar();
+  red.entregar();
+  assert.equal(inv.estado, ESTADO.RECONECTANDO);
+  const falso = await new SalaHost(red.transporte(), CODIGO, { nombre: 'Ana' }).abrir();
+  // El impostor imita a un host que "vuelve": conoce el token del invitado (le llega en el HOLA)
+  falso.estado = ESTADO.RECONECTANDO;
+  falso.token = inv.token;
+  falso.secreto = 'zzzzz-zzzzz'; // no conoce el de verdad
+  await correr(red, [falso, inv], 0, 4000);
+  assert.equal(inv.estado, ESTADO.CERRADO);
+  assert.equal(inv.error, 'SUPLANTACION');
+  assert.match(textoError(inv.error), /no es el host/);
+});
