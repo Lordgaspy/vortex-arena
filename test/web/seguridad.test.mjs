@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ESTADO, MENSAJES_POR_SEG, RAFAGA_MENSAJES, SalaHost, SalaInvitado } from '../../docs/js/red/sala.js';
+import { BYTES_POR_SEG, ESTADO, MENSAJES_POR_SEG, RAFAGA_BYTES, RAFAGA_MENSAJES, SalaHost, SalaInvitado } from '../../docs/js/red/sala.js';
 import { DEL_HOST, DEL_INVITADO, escribir, leer, msg } from '../../docs/js/red/protocolo.js';
 import { crearRed } from './red-falsa.mjs';
 
@@ -267,4 +267,28 @@ test('siluetas: un nombre heredado ("constructor") no es un animal ni rompe el r
   for (const n of ['constructor', 'toString', '__proto__', 'hasOwnProperty', '', null, 7])
     assert.deepEqual(siluetaDe(n), [], String(n));
   for (const n of Object.values(ANIMALES).flatMap(Object.values)) assert.ok(siluetaDe(n).length > 0, n);
+});
+
+test('inundación por tamaño: pocos mensajes muy grandes también se cortan (límite de bytes)', async () => {
+  const { red, host, inv } = await conectados();
+  // 100 textos de 15 KB (cabrían en el límite de mensajes, pero son 1,5 MB)
+  const grande = escribir({ t: 'LATIDO', ms: 1, eco: null, relleno: 'x'.repeat(15000) });
+  for (let i = 0; i < 100; i++) inv.enlace.con.enviar(grande);
+  red.entregar();
+  assert.ok(host.enlace.descartados >= 100 - Math.ceil(RAFAGA_BYTES / grande.length), `descartados ${host.enlace.descartados}`);
+  assert.equal(host.estado, ESTADO.CONECTADO);
+});
+
+test('el tráfico real del host (30 SNAP/s con eventos) cabe de sobra en el límite de bytes', () => {
+  const ev = Array.from({ length: 8 }, () => ({ t: 'CHOQUE', x: 123.45, y: -67.89, nx: 0.71, ny: -0.71, int: 12.34, origen: 'j', crit: true }));
+  const snap = escribir({ ...SNAP, ev });
+  assert.ok(snap.length * 30 * 2 < BYTES_POR_SEG, `un SNAP pesa ${snap.length} bytes`);
+});
+
+test('el transporte solo acepta conexiones con serialización JSON', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../docs/js/red/transporte-peerjs.js', import.meta.url), 'utf8');
+  assert.match(src, /dc\.serialization !== SERIALIZACION/);
+  const { SERIALIZACION } = await import('../../docs/js/red/transporte-peerjs.js');
+  assert.equal(SERIALIZACION, 'json');
 });

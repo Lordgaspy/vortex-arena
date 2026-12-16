@@ -35,6 +35,13 @@ export const MAX_PENDIENTES = 4;
  */
 export const MENSAJES_POR_SEG = 120;
 export const RAFAGA_MENSAJES = 240;
+/**
+ * Límite de bytes por conexión (otro cubo de fichas): el de mensajes no basta, porque 120 mensajes
+ * de 16 KB por segundo siguen siendo 2 MB/s de JSON que parsear. Un SNAP pesa menos de 1 KB y van
+ * 30 por segundo: 64 KB/s con ráfagas de 128 KB deja mucho margen al tráfico normal.
+ */
+export const BYTES_POR_SEG = 64 * 1024;
+export const RAFAGA_BYTES = 128 * 1024;
 
 export const ESTADO = {
   ABRIENDO: 'ABRIENDO',
@@ -90,15 +97,18 @@ class Enlace {
     this.ping = null;
     this.vivo = true;
     this.fichas = RAFAGA_MENSAJES;
+    this.bytes = RAFAGA_BYTES;
     this.ultimoRelleno = ahora;
     /** Mensajes tirados por pasar del límite (para depurar). */
     this.descartados = 0;
     con.alMensaje(texto => {
-      if (this.fichas < 1) {
+      const largo = typeof texto === 'string' ? texto.length : 0;
+      if (this.fichas < 1 || this.bytes < largo) {
         this.descartados++;
         return;
       }
       this.fichas--;
+      this.bytes -= largo;
       const m = leer(texto, permitidos);
       if (!m || !this.vivo) return; // lo inválido se descarta sin más
       this.recibido = true; // tick() lo convierte en marca de tiempo
@@ -125,6 +135,7 @@ class Enlace {
     const pasado = Math.max(0, ahora - this.ultimoRelleno);
     this.ultimoRelleno = ahora;
     this.fichas = Math.min(RAFAGA_MENSAJES, this.fichas + (pasado * MENSAJES_POR_SEG) / 1000);
+    this.bytes = Math.min(RAFAGA_BYTES, this.bytes + (pasado * BYTES_POR_SEG) / 1000);
     if (this.recibido) {
       this.ultimoRecibido = ahora;
       this.recibido = false;
