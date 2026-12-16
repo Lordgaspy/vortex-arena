@@ -119,6 +119,10 @@ button:focus-visible{outline:2px solid var(--cian);outline-offset:2px}
 #op-nombre-fila{display:flex;align-items:center;gap:10px}
 #op-nombre{flex:1;font:600 18px Rajdhani,sans-serif;color:var(--ink);background:#07070d;border:1.5px solid #2a2f55;border-radius:10px;padding:0 10px;min-height:44px}
 #op-ok{border-color:var(--cian);color:var(--cian)}
+#op-privacidad{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--soft)}
+#op-privacidad[hidden]{display:none}
+#op-privacidad label{display:flex;align-items:center;gap:8px;cursor:pointer}
+#op-relay{width:18px;height:18px;accent-color:var(--cian)}
 #online-estado{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2;font-weight:700;font-size:14px;color:var(--soft);background:#0d1024e0;border:1px solid #2a2f55;border-radius:999px;padding:3px 14px;pointer-events:none;white-space:nowrap;max-width:96vw;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
@@ -165,6 +169,10 @@ button:focus-visible{outline:2px solid var(--cian);outline-offset:2px}
     <div id="op-nombre-fila" hidden>
       <label for="op-nombre" data-t>Tu nombre</label>
       <input id="op-nombre" maxlength="16" autocomplete="nickname" spellcheck="false">
+    </div>
+    <div id="op-privacidad" hidden>
+      <p class="nota" data-t>Tu rival verá tu IP pública: así funciona la conexión directa (WebRTC). Juega con gente que conozcas.</p>
+      <label><input type="checkbox" id="op-relay"> <span data-t>Ocultar mi IP (pasa por un servidor intermedio: más lento y puede fallar)</span></label>
     </div>
     <div class="fila"><button id="op-cerrar">Cancelar</button><button id="op-ok" hidden>Aceptar</button></div>
   </div>

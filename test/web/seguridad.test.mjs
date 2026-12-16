@@ -292,3 +292,19 @@ test('el transporte solo acepta conexiones con serialización JSON', async () =>
   const { SERIALIZACION } = await import('../../docs/js/red/transporte-peerjs.js');
   assert.equal(SERIALIZACION, 'json');
 });
+
+test('privacidad: "ocultar mi IP" fuerza solo candidatos relay con los servidores de PeerJS', async () => {
+  const { ICE_PEERJS, opcionesRelay } = await import('../../docs/js/red/transporte-peerjs.js');
+  const o = opcionesRelay({ host: 'x' });
+  assert.equal(o.host, 'x', 'respeta el resto de opciones');
+  assert.equal(o.config.iceTransportPolicy, 'relay');
+  assert.ok(o.config.iceServers.some(s => [].concat(s.urls).some(u => u.startsWith('turn:'))), 'hay un TURN');
+  assert.deepEqual(o.config.iceServers, ICE_PEERJS);
+  // Con servidores propios (pruebas o un TURN de pago), se usan esos
+  const propio = opcionesRelay({ config: { iceServers: [{ urls: 'turn:mio' }] } });
+  assert.deepEqual(propio.config.iceServers, [{ urls: 'turn:mio' }]);
+  // Y la copia de los servidores de PeerJS coincide con los de la librería
+  const { readFileSync } = await import('node:fs');
+  const lib = readFileSync(new URL('../../docs/vendor/peerjs-1.5.4.min.js', import.meta.url), 'utf8');
+  for (const s of ICE_PEERJS) for (const u of [].concat(s.urls)) assert.ok(lib.includes(u), `${u} está en PeerJS`);
+});

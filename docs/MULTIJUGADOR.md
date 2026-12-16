@@ -70,7 +70,10 @@ sequenceDiagram
    (Metered, Cloudflare), que necesita credenciales y queda para más adelante.
 2. **Servidor de señalización sin SLA.** `0.peerjs.com` es gratuito. Si se cae no se pueden crear
    salas; las partidas ya conectadas siguen. Alternativa: desplegar `peer` (npm) en un hosting gratis.
-3. **Privacidad.** WebRTC enseña la IP pública de cada uno al otro jugador. Jugad con gente conocida.
+3. **Privacidad.** WebRTC enseña la IP pública de cada uno al otro jugador; el panel online lo avisa
+   antes de crear o unirse. La casilla "Ocultar mi IP" conecta solo por TURN
+   (`iceTransportPolicy: 'relay'`), así el otro ve la IP del servidor y no la tuya; es más lento y
+   depende del TURN público de PeerJS. Jugad con gente conocida.
 4. **Trampas.** El host manda: podría modificar su física y el invitado no tiene forma de
    comprobarlo (no hay servidor). Es un riesgo aceptado: el online es una demo técnica para jugar
    entre amigos. El invitado, en cambio, no puede hacer trampas: ver "Defensas" más abajo.

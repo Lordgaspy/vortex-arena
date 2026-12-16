@@ -29,7 +29,7 @@ import { SND } from './audio.js';
 import { FX, efEsp } from './reacciones.js';
 import { t as tr } from './i18n.js';
 import { ESTADO, SalaHost, SalaInvitado, textoError } from './red/sala.js';
-import { crearTransportePeerJS } from './red/transporte-peerjs.js';
+import { crearTransportePeerJS, opcionesRelay } from './red/transporte-peerjs.js';
 import { ColaInputs, EmisorSnaps, FinCompartido, margenLanzamiento, potenciaCreible, potenciaEn, reenvioHost } from './red/host.js';
 import { BufferSnaps, EmisorInputs, reenvioInvitado } from './red/invitado.js';
 import { crearCodigoSala, enlaceSala, limpiarNombre, msg, salaDeUrl } from './red/protocolo.js';
@@ -72,6 +72,26 @@ function guardarSesion(codigo, sesion) {
   } catch {}
 }
 
+/** "Ocultar mi IP" (conexión solo por TURN), guardado entre visitas. */
+const CLAVE_RELAY = 'vortex-arena-relay';
+function quiereRelay() {
+  try {
+    return localStorage.getItem(CLAVE_RELAY) === '1';
+  } catch {
+    return false;
+  }
+}
+function guardarRelay(v) {
+  try {
+    localStorage.setItem(CLAVE_RELAY, v ? '1' : '0');
+  } catch {}
+}
+/** Transporte con la preferencia de privacidad del jugador. */
+const transporte = () => {
+  const base = globalThis.VORTEX_PEERJS ?? {};
+  return crearTransportePeerJS(quiereRelay() ? opcionesRelay(base) : base);
+};
+
 /** Estado del modo online. `null` fuera de él. */
 let O = null;
 const ahora = () => performance.now();
@@ -90,11 +110,12 @@ const ui = {
     $('op-texto').textContent = tr(texto);
     $('op-enlace').hidden = !enlace;
     // Con pedirNombre = { boton, alAceptar }, el panel pide el nombre antes de seguir
-    $('op-nombre-fila').hidden = $('op-ok').hidden = !pedirNombre;
+    $('op-nombre-fila').hidden = $('op-ok').hidden = $('op-privacidad').hidden = !pedirNombre;
     ui.alAceptar = pedirNombre?.alAceptar ?? null;
     if (pedirNombre) {
       $('op-ok').textContent = tr(pedirNombre.boton);
       $('op-nombre').value = miNombre() === 'Jugador' ? '' : miNombre();
+      $('op-relay').checked = quiereRelay();
       setTimeout(() => $('op-nombre').focus(), 0);
     }
     if (enlace) $('op-url').value = enlace;
@@ -191,11 +212,11 @@ function terminar(texto = null) {
 
 // ---- Host -----------------------------------------------------------------------------------
 
-export function crearSala(transporte = crearTransportePeerJS(), nombre = miNombre()) {
+export function crearSala(trans = transporte(), nombre = miNombre()) {
   if (O) return;
   const codigo = crearCodigoSala();
   usarEstadio(TIPO_IDS[G.menuEst]);
-  const sala = new SalaHost(transporte, codigo, { nombre, ahora: ahora() });
+  const sala = new SalaHost(trans, codigo, { nombre, ahora: ahora() });
   empezar('HOST', sala);
   Object.assign(O, {
     cola: new ColaInputs(),
@@ -339,9 +360,9 @@ function pasoHost() {
 
 // ---- Invitado -------------------------------------------------------------------------------
 
-export function unirse(codigo, transporte = crearTransportePeerJS(), nombre = miNombre()) {
+export function unirse(codigo, trans = transporte(), nombre = miNombre()) {
   if (O) return;
-  const sala = new SalaInvitado(transporte, codigo, { nombre, ahora: ahora(), sesion: leerSesion(codigo) });
+  const sala = new SalaInvitado(trans, codigo, { nombre, ahora: ahora(), sesion: leerSesion(codigo) });
   empezar('INVITADO', sala);
   Object.assign(O, { buffer: new BufferSnaps(), inputs: new EmisorInputs(), ultLanz: 0 });
   sala.on('mensaje', alMensajeInvitado);
@@ -527,6 +548,7 @@ export function instalarOnline() {
     const f = ui.alAceptar;
     if (!f) return;
     guardarNombre($('op-nombre').value);
+    guardarRelay($('op-relay').checked);
     f(miNombre());
   };
   $('btn-online').addEventListener('click', () => {
