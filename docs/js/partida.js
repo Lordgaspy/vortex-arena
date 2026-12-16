@@ -485,6 +485,7 @@ export function procesarEvento(e, conHit) {
 }
 export function efEsp(b) {
   const h = habilidad(b);
+  FX.animal(b);
   if (h === 'EMBESTIDA') {
     FX.onda(b.x, b.y, 120, 0.4, b.piezas.NUCLEO.color);
     FX.temblor(6);

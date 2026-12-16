@@ -5,7 +5,7 @@
 [![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
 ![Sin dependencias](https://img.shields.io/badge/dependencias-0-brightgreen)
-![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20188-brightgreen)
+![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20191-brightgreen)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
 **Juego 2D de combates de peonzas** hecho en **Java 21 puro** (Swing + Java2D): física de peonza, IA con
@@ -40,7 +40,7 @@ cada versión, los fallos que encontré y cómo los resolví.
 | 🌐 **Online 1 contra 1** | Creas una sala, mandas el enlace y jugáis desde dos ordenadores, sin servidor propio (WebRTC con PeerJS). Cada uno pone su nombre y, si se corta la conexión, la partida espera 30 s a que vuelva el otro. Es una **demo técnica**: está probado con una red simulada en los tests, pero falta la prueba entre dos redes reales ([#30](https://github.com/Lordgaspy/vortex-arena/issues/30)), y el anfitrión juega sin retardo mientras el invitado ve el combate unos 150 ms tarde. |
 | 🤖 **IA con 3 dificultades** | Un sistema basado en reglas con motor de inferencia propio (atacar, esquivar o aguantar) que decide según el giro y la Integridad de las dos peonzas y **reconoce tu estilo de juego**. Pulsa `F3` en combate y te explica qué regla ha disparado y por qué. [Más abajo](#ia-basada-en-conocimiento-curso-de-ia) cómo apliqué el curso de IA. |
 | 🧩 **Tipos de peonza** | Ataque, Defensa, Resistencia y Equilibrio, según el estilo de tus piezas. Forman un ciclo: el Ataque gana a la Resistencia, la Resistencia a la Defensa (sus roces le dañan menos) y la Defensa al Ataque (casi no retrocede), cada uno alrededor del 60 %. El Equilibrio queda entre el 46 % y el 51 % contra todos. |
-| 🦁 **Animales** | Cada peonza se llama como un animal de su tipo: depredadores en Ataque (León, Tigre, Pantera), coraza o púas en Defensa (Erizo, Armadillo, Pangolín), aguante en Resistencia (Tortuga, Lobo, Camello) y animales que solo atacan si los molestas en Equilibrio (Rinoceronte, Hipopótamo, Abeja). El Núcleo decide cuál. |
+| 🦁 **Animales** | Cada peonza se llama como un animal de su tipo: depredadores en Ataque (León, Tigre, Pantera), coraza o púas en Defensa (Erizo, Armadillo, Pangolín), aguante en Resistencia (Tortuga, Lobo, Camello) y animales que solo atacan si los molestas en Equilibrio (Rinoceronte, Hipopótamo, Abeja). El Núcleo decide cuál. Al usar la habilidad, su animal aparece sobre la peonza con un destello (siluetas propias en `docs/js/siluetas.js`). |
 | ✨ **Efectos** | Chispas, temblor, estela del color del tipo que brilla más cuanto más gira, y zoom a cámara lenta en el golpe final. Botón *Efectos* (o tecla E): todos, suaves (sin temblor ni zoom, para móviles lentos o si mareas) o ninguno. No cambian la partida: tienen su propio azar. |
 | 📱 **Móvil** | Joystick virtual y botones que solo aparecen en pantallas táctiles. |
 | 🗣️ **ES / EN** | Sale en el idioma del navegador y se puede cambiar. |
@@ -223,7 +223,7 @@ medible. Esas reglas no están.
 
 ## Calidad
 
-- **61 tests en Java y 188 en la web** que comprueban leyes (conservación del momento, restitución, que el muro contenga...) en
+- **61 tests en Java y 191 en la web** que comprueban leyes (conservación del momento, restitución, que el muro contenga...) en
   vez de números concretos, para que sigan siendo válidos aunque se reequilibre el juego.
 - **Simulador de equilibrio**: combates IA contra IA con semilla para medir qué estilo gana y cuánto
   dura una ronda (`node test/web/jugabilidad.mjs garaje 1000 21` y `node test/web/finales.mjs`). Estado

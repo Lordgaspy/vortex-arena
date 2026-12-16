@@ -9,9 +9,9 @@ import { crearAzar } from './azar.js';
 
 /** Niveles de efectos, de más a menos. "Suaves" quita lo que marea o pesa en un móvil lento. */
 export const NIVELES_FX = {
-  TODOS: { nombre: 'todos', particulas: 1, temblor: true, estela: true, zoom: true },
-  SUAVES: { nombre: 'suaves', particulas: 0.4, temblor: false, estela: true, zoom: false },
-  NINGUNO: { nombre: 'no', particulas: 0, temblor: false, estela: false, zoom: false },
+  TODOS: { nombre: 'todos', particulas: 1, temblor: true, estela: true, zoom: true, animal: true },
+  SUAVES: { nombre: 'suaves', particulas: 0.4, temblor: false, estela: true, zoom: false, animal: true },
+  NINGUNO: { nombre: 'no', particulas: 0, temblor: false, estela: false, zoom: false, animal: false },
 };
 const CLAVE = 'vortex-arena-efectos';
 
@@ -60,6 +60,8 @@ export function crearFX() {
   return {
     parts: [],
     ondas: [],
+    /** Animales de la habilidad: { b (la peonza), vida, vm }. Uno por peonza a la vez. */
+    animales: [],
     shake: 0,
     sx: 0,
     sy: 0,
@@ -111,6 +113,12 @@ export function crearFX() {
           });
         }
     },
+    /** El animal de la peonza sale sobre ella al usar la habilidad (render/animal.js lo pinta). */
+    animal(b, dur = 0.75) {
+      if (!OPC.v.animal) return;
+      this.animales = this.animales.filter(a => a.b !== b);
+      this.animales.push({ b, vida: dur, vm: dur });
+    },
     onda(x, y, rm, dur, c) {
       this.ondas.push({ x, y, rm, vida: dur, vm: dur, c });
     },
@@ -135,6 +143,7 @@ export function crearFX() {
         if (p.va) p.ang += p.va * dt;
       }
       this.ondas = this.ondas.filter(o => (o.vida -= dt) > 0);
+      this.animales = this.animales.filter(a => (a.vida -= dt) > 0);
       this.shake *= Math.exp(-9 * dt);
       if (this.shake < 0.2) this.shake = 0;
       this.sx = (azar() * 2 - 1) * this.shake;
@@ -143,6 +152,7 @@ export function crearFX() {
     limpiar() {
       this.parts = [];
       this.ondas = [];
+      this.animales = [];
       this.shake = this.sx = this.sy = 0;
     },
   };

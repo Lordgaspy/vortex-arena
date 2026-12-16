@@ -6,6 +6,7 @@ import { OPC } from '../efectos.js';
 import { FX, G } from '../partida.js';
 import { C, CX, CY, ESC_A, circ, ctx, hex2, txt } from './lienzo.js';
 import { dibujarBey } from './peonza.js';
+import { animales } from './animal.js';
 import { ix, iy } from './interpolacion.js';
 
 export let cacheEst = null,
@@ -324,5 +325,6 @@ export function arena() {
     }
   }
   ctx.globalAlpha = 1;
+  animales();
   ctx.restore();
 }
