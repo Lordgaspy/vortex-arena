@@ -14,6 +14,12 @@ export const NIVELES_FX = {
   NINGUNO: { nombre: 'no', particulas: 0, temblor: false, estela: false, zoom: false, animal: false },
 };
 const CLAVE = 'vortex-arena-efectos';
+/**
+ * Topes de memoria. En el online los eventos llegan del host: uno trucado podría mandar cientos de
+ * estallidos por segundo y, sin tope, las listas crecerían hasta congelar el render.
+ */
+export const MAX_PARTICULAS = 700;
+export const MAX_ONDAS = 48;
 
 function nivelInicial() {
   try {
@@ -69,7 +75,7 @@ export function crearFX() {
       const k = OPC.v.particulas;
       if (!k) return;
       const n = Math.min(60, (6 + int * 2.2) * k) | 0;
-      for (let i = 0; i < n && this.parts.length < 700; i++) {
+      for (let i = 0; i < n && this.parts.length < MAX_PARTICULAS; i++) {
         const base = Math.atan2(nx, -ny) + (azar() < 0.5 ? 0 : Math.PI),
           a = base + gauss() * 0.7,
           v = 180 + azar() * (220 + int * 25),
@@ -86,7 +92,7 @@ export function crearFX() {
           c: azar() < 0.6 ? '#fff3b0' : color,
         });
       }
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 4 && this.parts.length < MAX_PARTICULAS; i++) {
         const vida = 0.12 + azar() * 0.1;
         this.parts.push({ t: 'B', x, y, vx: 0, vy: 0, vida, vm: vida, tam: 10 + int * 1.5, c: '#fff' });
       }
@@ -94,7 +100,7 @@ export function crearFX() {
     fragmentos(x, y, cols) {
       if (!OPC.v.particulas) return;
       for (const c of cols)
-        for (let k = 0; k < 3; k++) {
+        for (let k = 0; k < 3 && this.parts.length < MAX_PARTICULAS; k++) {
           const a = azar() * 6.283,
             v = 220 + azar() * 360,
             vida = 1.4 + azar() * 0.8;
@@ -120,6 +126,7 @@ export function crearFX() {
       this.animales.push({ b, vida: dur, vm: dur });
     },
     onda(x, y, rm, dur, c) {
+      if (this.ondas.length >= MAX_ONDAS) this.ondas.shift(); // la más vieja ya casi se ha apagado
       this.ondas.push({ x, y, rm, vida: dur, vm: dur, c });
     },
     temblor(f) {

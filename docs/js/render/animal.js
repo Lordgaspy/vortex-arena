@@ -4,7 +4,7 @@
  * Solo pinta: los datos están en FX.animales (efectos.js) y las siluetas en siluetas.js.
  */
 import { TIPOS_PEONZA } from '../modelo.js';
-import { SILUETAS } from '../siluetas.js';
+import { siluetaDe } from '../siluetas.js';
 import { FX } from '../partida.js';
 import { CX, CY, ctx, hex2, txt } from './lienzo.js';
 import { ix, iy } from './interpolacion.js';
@@ -12,11 +12,9 @@ import { ix, iy } from './interpolacion.js';
 /** Path2D de cada silueta, creados la primera vez que se pintan (Path2D solo existe en el navegador). */
 const cache = new Map();
 function trazos(nombre) {
-  if (!cache.has(nombre))
-    cache.set(
-      nombre,
-      (SILUETAS[nombre] ?? []).map(d => ({ p: new Path2D(d), relleno: d.trim().endsWith('Z') })),
-    );
+  const ds = siluetaDe(nombre);
+  if (!ds.length) return ds; // nombre sin silueta: no se guarda, así la caché no crece
+  if (!cache.has(nombre)) cache.set(nombre, ds.map(d => ({ p: new Path2D(d), relleno: d.trim().endsWith('Z') })));
   return cache.get(nombre);
 }
 const salida = t => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2; // ease-out con un poco de rebote

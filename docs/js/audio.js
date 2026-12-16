@@ -120,6 +120,12 @@ export const ARCHIVOS = {
 };
 /** A partir de esta intensidad de choque suena el golpe metálico medio en vez del ligero. */
 export const UMBRAL_FUERTE = 7;
+/**
+ * Voces sonando a la vez como mucho. En el online los eventos llegan del host (hasta 32 por foto):
+ * uno trucado podría pedir miles de sonidos por segundo y colgar el audio del navegador. Pasado el
+ * tope, el sonido nuevo se descarta (los golpes duran décimas: el tope casi nunca se nota).
+ */
+export const MAX_VOCES = 24;
 const CLAVE = 'vortex-arena-sonido';
 const VOL = 0.8;
 const DIR = new URL('../sonidos/', import.meta.url);
@@ -140,6 +146,8 @@ export const SND = {
   real: {},
   mudo: mudoInicial(),
   hum: [],
+  /** Hora (ctx.currentTime) a la que acaba cada voz que suena ahora; ver MAX_VOCES. */
+  voces: [],
   azar: crearAzar(0x50da),
   init() {
     if (this.ctx) {
@@ -238,6 +246,9 @@ export const SND = {
       fuerte = n === 'CHOQUE' && int >= UMBRAL_FUERTE,
       b = this.elegir(fuerte && this.real.CHOQUE_FUERTE ? 'CHOQUE_FUERTE' : n);
     if (!b) return;
+    const ahora = c.currentTime ?? 0;
+    this.voces = this.voces.filter(fin => fin > ahora);
+    if (this.voces.length >= MAX_VOCES) return;
     const src = c.createBufferSource(),
       g = c.createGain();
     src.buffer = b;
@@ -253,6 +264,7 @@ export const SND = {
     } else if (n === 'UI') vol = 0.5;
     else if (n === 'CUENTA') vol = 0.45;
     src.playbackRate.value = rate;
+    this.voces.push(ahora + (b.duration ?? 0) / rate);
     g.gain.value = vol;
     src.connect(g);
     g.connect(this.master);
