@@ -3,7 +3,54 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
+
+## [2.0.0] - 2026-12-16
+La versión web pasa a ser la principal: juego completo en el navegador, online con amigos, tipos de
+peonza con un ciclo real de ventajas y una IA explicable. Java queda congelado como referencia.
+180 tests web (`node --test`) y 61 tests Java.
+
+### Añadido
+- **Multijugador online** con salas privadas por enlace (PeerJS / WebRTC), host autoritativo,
+  nombres de jugador y reconexión tras un corte (PR #20, #26).
+- **Controles táctiles**: joystick analógico y botones de juego solo en pantallas táctiles (PR #22).
+- **Paso fijo** a 60 actualizaciones por segundo con interpolación y overlay de depuración F3 (PR #18).
+- **Tipos de peonza** (Ataque, Defensa, Resistencia, Equilibrio) con stats y pantalla de selección,
+  persecución guiada y más expulsiones (PR #24).
+- **Contrapesos entre tipos**: Anclaje de la Defensa (menos retroceso) y Roce de la Resistencia (menos
+  daño en roces lentos). Ciclo Ataque > Resistencia > Defensa > Ataque con un 56-60 %, y el Equilibrio
+  sin puntos débiles (46-51 % contra todos) (PR #57).
+- **IA con máquina de estados**, 3 dificultades e IA contra IA con semilla (PR #23).
+- IA del rival como sistema basado en conocimiento: motor de inferencia de encadenamiento hacia
+  delante (`motorReglas.js`), base de reglas por dificultad (`reglasIA.js`), reconocimiento del estilo
+  del rival (`patrones.js`) y modo "explicar IA" en F3. Sección en el README que vincula el curso
+  IFCT155PO con el código (PR #34).
+- **Pantalla de inicio** con instrucciones e **idioma ES / EN** (PR #27).
+- README de portfolio en español e inglés (PR #28).
+- Web: vista previa al compartir el enlace (Open Graph y Twitter Card 1200×630), favicon propio,
+  título de pestaña descriptivo y licencia MIT declarada en la página (PR #19).
+- Herramientas de medición con IA contra IA y semilla: `test/web/jugabilidad.mjs` (PR #35) y
+  `test/web/finales.mjs` (PR #56).
+- Tests de la versión web con `node --test` (sin dependencias) en la CI: test de paridad que lee el
+  código Java, huellas guardadas de combates con semilla (PR #46) y test de arquitectura (PR #47).
+
+### Cambiado
+- Versión web dividida en módulos ES (`docs/js/`): modelo, física, IA, partida, audio, efectos, entrada
+  y render. Mismo comportamiento, comprobado frame a frame con azar sembrado (PR #1).
+- Los finales pasan a llamarse **Desgaste**, **Expulsión** y **Estallido**, y la barra "Burst" pasa a
+  **Integridad**, en Java y en la web: nombres propios en vez de términos de una franquicia comercial.
+- En inglés, el grito del lanzamiento pasa de "LET IT RIP!" a "SPIN IT!".
+- Física más creíble con todos los parámetros en un único catálogo (PR #21).
+- Equilibrado de piezas, tipos y lanzamiento medido con datos (PR #39).
+- Reparto de finales: más Expulsiones, Estallido en rango y desempate de dobles KO (PR #56). Tras el
+  ciclo de tipos: Desgaste 47-54 %, Expulsión 23-29 % y Estallido 19-25 % según el estadio (PR #57).
+- Textos de estadios, tipos y pantalla de inicio acordes con la física, en ES y EN (PR #57).
+- El lanzamiento pasa al núcleo de la lógica, fuera de la vista (PR #47).
+
+### Corregido
+- El rasgo "carga" de la IA medía la velocidad relativa en vez de la del rival (PR #48).
+
 ### Seguridad
+- Auditoría de seguridad y blindaje del online y la web (PR #36).
 - `test.sh` comprueba el sha256 del JAR de JUnit en cada ejecución y la CI corre con
   `permissions: contents: read` (PR #41).
 - La fuente Rajdhani va en `docs/fonts/` (licencia OFL) en vez de Google Fonts; la CSP queda en
@@ -17,22 +64,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - La física y la IA no se fían de mandos ni estados imposibles: un mando de 50 ya no da 50 veces más
   fuerza y un NaN no rompe la peonza ni la lectura de estilo de la IA (PR #53).
 
-### Cambiado
-- En inglés, el grito del lanzamiento pasa de "LET IT RIP!" (lema de una franquicia comercial) a
-  "SPIN IT!", en línea con el cambio de nombres de los finales.
-- Versión web dividida en módulos ES (`docs/js/`): modelo, física, IA, partida, audio, efectos, entrada y render.
-  Mismo comportamiento (comprobado frame a frame con azar sembrado).
-- Los finales pasan a llamarse **Desgaste**, **Expulsión** y **Estallido**, y la barra "Burst" pasa a
-  **Integridad**, en Java y en la web: nombres propios en vez de términos de una franquicia comercial.
-### Añadido
-- IA del rival de la web como sistema basado en conocimiento: motor de inferencia de encadenamiento
-  hacia delante (`motorReglas.js`), base de reglas por dificultad (`reglasIA.js`), reconocimiento del
-  estilo del rival (`patrones.js`) y modo "explicar IA" en el overlay F3. Sección en el README que
-  vincula el curso IFCT155PO con el código.
-- Tests de la versión web con `node --test` (sin dependencias) en la CI, incluido un test de paridad que
-  lee el código Java y comprueba catálogo, estadios y constantes físicas.
-- Web: vista previa al compartir el enlace (Open Graph y Twitter Card con imagen 1200×630), favicon
-  propio (SVG, PNG y `apple-touch-icon`), título de pestaña descriptivo y licencia MIT declarada en la página.
+### Pendiente
+- Probar el online entre dos ordenadores reales en redes distintas (#30).
 
 ## [1.0.0] - 2026-12-03
 ### Añadido
