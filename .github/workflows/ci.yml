@@ -56,3 +56,27 @@ jobs:
           for e in CLASICO PLANO PROFUNDO; do java -cp bin SimulacionIA 200 $e | tee sim.txt
             awk '/\(([0-9]+)%\)/ { gsub(/[()%]/, "", $NF); if ($NF + 0 > 75) { print "Estilo dominante: " $0; exit 1 } }' sim.txt
           done
+
+  # Navegador real (Chromium): la CSP de producción, los módulos ES y el online entre dos pestañas
+  # con un servidor de señalización local. Las dependencias son solo de esta prueba (test/e2e).
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22.23.5'
+          cache: npm
+          cache-dependency-path: test/e2e/package-lock.json
+
+      - name: Dependencias de la prueba y Chromium
+        working-directory: test/e2e
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Partida contra la IA y online en el navegador
+        working-directory: test/e2e
+        run: node e2e.cjs
