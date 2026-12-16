@@ -99,3 +99,22 @@ test('Renacer recupera RPM y solo se usa una vez por ronda', () => {
   r.espiritu = 100;
   assert.equal(activarEspecial(r, x), false);
 });
+
+test('el choque sale de la peonza que embiste (color de las chispas), no siempre de la A', async () => {
+  const { colisionar, reiniciarFisica } = await import('../../docs/js/fisica.js');
+  const { CAT, CATALOGO, crearBey } = await import('../../docs/js/modelo.js');
+  const bey = () => crearBey('t', CAT.map(c => CATALOGO[c][0]));
+  for (const [va, vb, quien] of [
+    [300, 0, 'a'],
+    [0, -300, 'b'],
+  ]) {
+    reiniciarFisica();
+    const a = bey(),
+      b = bey();
+    Object.assign(a, { x: -20, y: 0, vx: va, vy: 0, rpm: 5000 });
+    Object.assign(b, { x: 20, y: 0, vx: vb, vy: 0, rpm: 5000 });
+    const ev = [];
+    colisionar(a, b, ev);
+    assert.equal(ev[0].origen, quien === 'a' ? a : b);
+  }
+});

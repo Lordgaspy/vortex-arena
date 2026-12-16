@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Corregido
+- R solo repite el lanzamiento en los primeros 1,5 s del combate rápido; en el torneo ya no reinicia la ronda sin coste (#68).
+- Cada ronda empieza sin el enfriamiento de choques de la anterior y las chispas salen del color de la peonza que embiste (#68).
+
 ## [2.0.0] - 2026-12-16
 La versión web pasa a ser la principal: juego completo en el navegador, online con amigos, tipos de
 peonza con un ciclo real de ventajas y una IA explicable. Java queda congelado como referencia.

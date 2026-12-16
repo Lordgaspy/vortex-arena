@@ -6,7 +6,7 @@
 import { SND } from './audio.js';
 import { siguienteEfectos } from './inicio.js';
 import { t as tr } from './i18n.js';
-import { G, elegirTipo, pulsar } from './partida.js';
+import { G, elegirTipo, pulsar, sePuedeRepetir } from './partida.js';
 import { PREF_DIF } from './torneo.js';
 import { TIPO_PEONZA_IDS } from './modelo.js';
 import { DIF_IDS } from './ia.js';
@@ -159,8 +159,8 @@ function fijarPausa(v) {
   pausa = v;
   $('pausa').hidden = !v;
   if (v) {
-    // R solo repite el lanzamiento en pleno combate; en las demás fases no haría nada.
-    $('repetir-lanz').hidden = G.fase !== 'COMBATE';
+    // R solo repite el lanzamiento al principio del combate rápido (ver sePuedeRepetir)
+    $('repetir-lanz').hidden = !sePuedeRepetir();
     $('rendirse').textContent = tr(G.fase === 'LANZAMIENTO' ? 'Volver al garaje' : 'Rendirse');
     G.held = {};
     G.stick = null;
