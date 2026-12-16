@@ -147,8 +147,8 @@ export const BONUS_TIPO = {
  * Ajustado con test/web/jugabilidad.mjs (garaje) para que ninguna pieza ni combinación domine.
  */
 export const AJUSTE_PIEZA = {
-  // Núcleos: la Tortuga (Escudo) perdía el 66 % de sus combates y el Fénix (Renacer) ganaba el 63 %
-  'Tortuga Titán': { imp: 1.2, fric: 0.03 }, // Java: imp 0.9, fric 0.05
+  // Núcleos: el Cangrejo (Escudo) perdía el 66 % de sus combates y el Fénix (Renacer) ganaba el 63 %
+  'Cangrejo Titán': { imp: 1.2, fric: 0.03 }, // Java: imp 0.9, fric 0.05
   // Con el Equilibrio reforzado, las mezclas Dragón + Garra (Dragón/Garra/Bastión/Bola) ganaban el 80-82 %
   'Dragón Carmesí': { imp: 1.3 }, // Java: 1.35
   'Garra Triple': { imp: 1.32 }, // Java: 1.4

@@ -28,7 +28,7 @@ export const P = (nombre, tipo, estilo, peso, fric, agr, imp, color) => ({
 export const CATALOGO = {
   NUCLEO: [
     P('Dragón Carmesí', 'NUCLEO', 'ATAQUE', 3, 0.05, 0.3, 1.35, '#ff2e63'),
-    P('Tortuga Titán', 'NUCLEO', 'DEFENSA', 4.5, 0.05, 0, 0.9, '#2ee6a8'),
+    P('Cangrejo Titán', 'NUCLEO', 'DEFENSA', 4.5, 0.05, 0, 0.9, '#2ee6a8'),
     P('Fénix Eterno', 'NUCLEO', 'RESISTENCIA', 3.5, 0.02, 0.1, 1.0, '#ffb627'),
   ],
   ANILLO: [
@@ -95,7 +95,9 @@ export function tipoDe(piezas) {
  *  - Defensa: animales con coraza o púas, que se cierran y aguantan.
  *  - Resistencia: animales que aguantan esfuerzos largos.
  *  - Equilibrio: animales tranquilos que solo atacan si los molestas.
- * Los nombres de las piezas no cambian: son los del motor Java (ver paridad-java.test.mjs).
+ * Las piezas conservan los nombres del motor Java salvo el Núcleo de Defensa, que en Java es
+ * "Tortuga Titán" y aquí "Cangrejo Titán" para no chocar con la Tortuga de Resistencia
+ * (ver paridad-java.test.mjs).
  */
 export const ANIMALES = {
   ATAQUE: { ATAQUE: 'León', DEFENSA: 'Tigre', RESISTENCIA: 'Pantera' },

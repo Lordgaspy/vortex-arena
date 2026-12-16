@@ -74,7 +74,7 @@ menos daño. Las mezclas son **Equilibrio**: sin ventaja ni desventaja clara con
 
 **Habilidades** (al llenar la barra de espíritu chocando):
 - **Embestida** (núcleo Dragón): impulso hacia el rival con el doble de impacto.
-- **Escudo** (Tortuga): 1,6 s sin daño a la integridad y con la mitad de retroceso.
+- **Escudo** (Cangrejo): 1,6 s sin daño a la integridad y con la mitad de retroceso.
 - **Renacer** (Fénix): recupera el 25 % del giro, una vez por ronda.
 
 **Estadios:** **Clásico** (troneras anchas: el que más expulsiones da), **Plano** (poca pendiente: combates

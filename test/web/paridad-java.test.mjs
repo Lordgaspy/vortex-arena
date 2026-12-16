@@ -16,13 +16,19 @@ import { UPS, DT } from '../../docs/js/pasoFijo.js';
 
 const java = ruta => readFileSync(new URL('../../src/' + ruta, import.meta.url), 'utf8');
 
-test('el catálogo de piezas es idéntico en Java y en la web', () => {
+/**
+ * Nombres que la web cambió a propósito: el Núcleo de Defensa se llamaba como la Tortuga, que ahora
+ * es el animal de Resistencia (modelo.js, ANIMALES). Sus valores siguen siendo los de Java.
+ */
+const NOMBRE_SOLO_WEB = { 'Tortuga Titán': 'Cangrejo Titán' };
+
+test('el catálogo de piezas es idéntico en Java y en la web (salvo los nombres cambiados a propósito)', () => {
   const re = /new Pieza\("([^"]+)", Categoria\.(\w+), Estilo\.(\w+), ([\d.]+), ([\d.]+), ([\d.]+), ([\d.]+), "(#\w+)"\)/g;
   const piezasJava = [...java('model/Pieza.java').matchAll(re)];
   const piezasWeb = Object.values(CATALOGO).flat();
   assert.equal(piezasJava.length, piezasWeb.length);
   for (const [, nombre, tipo, estilo, peso, fric, agr, imp, color] of piezasJava) {
-    const w = piezasWeb.find(p => p.nombre === nombre);
+    const w = piezasWeb.find(p => p.nombre === (NOMBRE_SOLO_WEB[nombre] ?? nombre));
     assert.ok(w, `falta ${nombre} en la web`);
     assert.deepEqual(
       [w.tipo, w.estilo, w.peso, w.fric, w.agr, w.imp, w.color],

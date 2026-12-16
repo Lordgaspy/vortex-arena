@@ -45,7 +45,7 @@ test('cada animal tiene nombre en inglés, también en mayúsculas y en la frase
       assert.equal(t(n.toUpperCase()), t(n).toUpperCase());
     }
     assert.equal(t('Tu Erizo domina la arena.'), 'Your Hedgehog rules the arena.');
-    assert.equal(t('◀  Tortuga Titán  ▶'), '◀  Tortuga Titán  ▶', 'los nombres de pieza no se traducen');
+    assert.equal(t('◀  Cangrejo Titán  ▶'), '◀  Cangrejo Titán  ▶', 'los nombres de pieza no se traducen');
   } finally {
     fijarIdioma(antes);
   }

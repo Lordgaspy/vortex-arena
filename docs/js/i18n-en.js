@@ -185,7 +185,7 @@ export const EN = {
   PARADA: 'STOPPED',
   FUERA: 'OUT',
   // Animales de las peonzas (modelo.js, ANIMALES). Van aquí y no en FRASES para que no se traduzcan
-  // dentro de los nombres de pieza ("Tortuga Titán" sigue igual). El garaje los pinta en mayúsculas.
+  // dentro de los nombres de pieza ("Cangrejo Titán" sigue igual). El garaje los pinta en mayúsculas.
   ...conMayusculas(ANIMALES_EN),
   // Iguales en los dos idiomas
   Normal: 'Normal',
