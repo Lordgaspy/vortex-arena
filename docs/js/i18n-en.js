@@ -217,10 +217,14 @@ export const PATRONES = [
   [/^ESPACIO   habilidad \(espíritu (\d+)%\)$/, 'SPACE   skill (spirit $1%)'],
   [/^Se cortó la conexión con (.+) · reconectando… (\d+) s$/, 'Connection to $1 lost · reconnecting… $2 s'],
   [
-    /^ONLINE · (.+) contra (.+?)( · \d+ ms)?( · Esperando a que tu rival elija peonza…| · Tu rival tiene el juego en segundo plano: la partida sigue cuando vuelva)?$/,
+    /^ONLINE · (.+) contra (.+?)( · \d+ ms)?( · Esperando a que tu rival elija peonza…| · Esperando a que tu rival siga…| · Tu rival tiene el juego en segundo plano: la partida sigue cuando vuelva)?$/,
     (m, a, b, p = '', e = '') =>
       `ONLINE · ${a} vs ${b}${p}${
-        !e ? '' : e.includes('Esperando') ? ' · Waiting for your rival to pick a top…' : ' · Your rival has the game in the background: the match resumes when they return'
+        {
+          '': '',
+          ' · Esperando a que tu rival elija peonza…': ' · Waiting for your rival to pick a top…',
+          ' · Esperando a que tu rival siga…': ' · Waiting for your rival to continue…',
+        }[e] ?? ' · Your rival has the game in the background: the match resumes when they return'
       }`,
   ],
   [/^Error de conexión \((.+)\)\.$/, 'Connection error ($1).'],

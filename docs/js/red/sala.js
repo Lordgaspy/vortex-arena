@@ -14,7 +14,7 @@
  * El tiempo no se lee del reloj: `tick(ahoraMs)` se llama desde el bucle del juego. Así los
  * latidos y los tiempos de espera se prueban sin esperar de verdad.
  */
-import { DEL_HOST, DEL_INVITADO, MOTIVO, VERSION, crearCodigoSala, escribir, idPeer, leer, limpiarNombre, msg } from './protocolo.js';
+import { DEL_HOST, DEL_INVITADO, MOTIVO, VERSION, codigoValido, crearCodigoSala, escribir, idPeer, leer, limpiarNombre, msg } from './protocolo.js';
 import { hmac, iguales } from './firma.js';
 
 export const LATIDO_MS = 1000;
@@ -366,11 +366,23 @@ export class SalaHost extends Sala {
 
 /** Sala del invitado: se une con el código del enlace y espera la bienvenida del host. */
 export class SalaInvitado extends Sala {
-  constructor(transporte, codigo, { nombre = 'Invitado', ahora = 0 } = {}) {
+  /**
+   * @param sesion { token, secretoHost } de una conexión anterior a esta misma sala (guardada en
+   *   sessionStorage): así, si el invitado recarga la pestaña en plena partida, vuelve como el mismo
+   *   jugador y comprueba que el host es el mismo de antes.
+   */
+  constructor(transporte, codigo, { nombre = 'Invitado', ahora = 0, sesion = null } = {}) {
     super(transporte, nombre, ahora);
     this.codigo = codigo;
+    const valida = sesion && codigoValido(sesion.token) && codigoValido(sesion.secretoHost);
     /** Identifica a este invitado ante el host para poder volver tras un corte. */
-    this.token = crearCodigoSala();
+    this.token = valida ? sesion.token : crearCodigoSala();
+    /** Secreto que dio el host en la primera bienvenida (para comprobarlo al reconectar). */
+    this.secretoHost = valida ? sesion.secretoHost : null;
+  }
+  /** Lo que hay que guardar para volver a esta sala tras recargar, o null si aún no hay nada. */
+  get sesion() {
+    return this.secretoHost ? { token: this.token, secretoHost: this.secretoHost } : null;
   }
   async unirse() {
     let con;
@@ -396,7 +408,7 @@ export class SalaInvitado extends Sala {
     });
     this.enlace = enlace;
     // Al reconectar, un reto nuevo que solo el host de verdad (el que conoce el secreto) sabe firmar
-    this.reto = this.estado === ESTADO.RECONECTANDO ? crearCodigoSala() : null;
+    this.reto = this.estado === ESTADO.RECONECTANDO || this.secretoHost ? crearCodigoSala() : null;
     enlace.enviar(msg.hola(this.nombre, this.token, this.reto));
   }
   /** Un intento de volver a conectar durante RECONECTANDO. */
@@ -430,17 +442,21 @@ export class SalaInvitado extends Sala {
         this.fallar(MOTIVO.VERSION);
         return;
       }
-      if (this.estado === ESTADO.CONECTANDO) {
+      if (!this.reto) {
+        // Primera vez en esta sala: el host da su secreto
         if (!m.secreto) {
           this.fallar(MOTIVO.VERSION); // un host de esta versión siempre lo manda
           return;
         }
         this.secretoHost = m.secreto;
-      } else if (!this.secretoHost || !this.reto || !iguales(m.prueba, hmac(this.secretoHost, this.reto))) {
-        this.fallar(MOTIVO.SUPLANTACION);
-        return;
+      } else {
+        // Vuelta (tras un corte o tras recargar la pestaña): el host tiene que probar que lo conoce
+        if (!iguales(m.prueba, hmac(this.secretoHost, this.reto))) {
+          this.fallar(MOTIVO.SUPLANTACION);
+          return;
+        }
+        this.reconexiones++;
       }
-      if (this.estado === ESTADO.RECONECTANDO) this.reconexiones++;
       this.rival = limpiarNombre(m.nombre);
       this.cambiar(ESTADO.CONECTADO);
       return;
