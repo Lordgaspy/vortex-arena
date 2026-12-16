@@ -5,3 +5,7 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # Las versiones mayores se revisan a mano (pueden cambiar entradas o el Node que usan)
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
