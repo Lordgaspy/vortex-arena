@@ -3,7 +3,8 @@
  * contra la IA o crear una sala online, y selector de idioma. Sale la primera vez; después se
  * vuelve a ver con el botón "Cómo se juega" del menú.
  */
-import { G } from './partida.js';
+import { FX, G } from './partida.js';
+import { OPC } from './efectos.js';
 import { SND } from './audio.js';
 import { alCambiarIdioma, fijarIdioma, idiomaActual, t, traducirDOM } from './i18n.js';
 
@@ -43,6 +44,17 @@ function yaVisto() {
 function etiquetasVivas() {
   const m = $('mute');
   if (m) m.textContent = t(SND.mudo ? 'Sonido: no' : 'Sonido: sí');
+  etiquetaEfectos();
+}
+/** Pone en los botones de efectos el nivel actual (menú y pausa). */
+export function etiquetaEfectos() {
+  for (const b of document.querySelectorAll('.efectos')) b.textContent = t(OPC.etiqueta);
+}
+/** Cambia al siguiente nivel de efectos (botón o tecla E). */
+export function siguienteEfectos() {
+  OPC.siguiente();
+  if (OPC.v.particulas === 0) FX.limpiar();
+  etiquetaEfectos();
 }
 
 export function instalarInicio() {
@@ -69,6 +81,7 @@ export function instalarInicio() {
     marcarIdioma();
   });
   $('btn-ayuda').addEventListener('click', abrirInicio);
+  for (const b of document.querySelectorAll('.efectos')) b.addEventListener('click', siguienteEfectos);
   // Con el inicio abierto, el teclado no llega al juego: Enter o Espacio = jugar contra la IA
   addEventListener(
     'keydown',
@@ -84,7 +97,7 @@ export function instalarInicio() {
   );
   setInterval(() => {
     const menu = G.fase === 'MENU' && $('btn-online') && !$('btn-online').hidden;
-    $('btn-ayuda').hidden = $('btn-idioma').hidden = !menu;
+    $('btn-ayuda').hidden = $('btn-idioma').hidden = $('btn-efectos').hidden = !menu;
   }, 250);
   // Primera visita (y no viene de un enlace de sala, que ya abre su propio panel)
   if (!yaVisto() && !new URL(location.href).searchParams.has('sala')) abrirInicio();

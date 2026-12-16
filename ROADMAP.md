@@ -15,7 +15,7 @@ criterios de "terminado".
 | 3 | Tipos de peonza con stats y pantalla de selección | ✅ Hecho (PR #24) | #4 |
 | 4 | IA con máquina de estados, 3 dificultades, IA contra IA con semilla | ✅ Hecho (PR #23) | #5 |
 | 5 | Multijugador online: salas privadas con enlace (PeerJS / WebRTC) | ✅ Hecho (PR #20) · ⚠️ falta la prueba real (#30) | #6 |
-| 6 | Game feel activable desde opciones | Pendiente | #7 |
+| 6 | Game feel activable desde opciones: zoom en el golpe final, estela por tipo y botón Efectos (todos / suaves / no) | En revisión | #7 |
 | 7 | README de portfolio ES / EN | ✅ Hecho (PR #28) | #8 |
 | 8 | Ranking mundial con Supabase (opcional) | Pendiente | #9 |
 

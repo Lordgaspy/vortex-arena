@@ -4,6 +4,7 @@
  * joystick además a un vector analógico en `G.stick`.
  */
 import { SND } from './audio.js';
+import { siguienteEfectos } from './inicio.js';
 import { t as tr } from './i18n.js';
 import { G, PREF_DIF, elegirTipo, pulsar } from './partida.js';
 import { TIPO_PEONZA_IDS } from './modelo.js';
@@ -44,6 +45,10 @@ export function instalarEntrada() {
     }
     if (e.code === 'KeyM') {
       SND.alternar();
+      return;
+    }
+    if (e.code === 'KeyE') {
+      siguienteEfectos();
       return;
     }
     const a = TECLAS[e.code];

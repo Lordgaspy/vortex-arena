@@ -1,7 +1,8 @@
 /**
  * Dibujo de la arena: estadio (cacheado en un canvas aparte), estelas, indicador de control y partículas.
  */
-import { EST, enJuego } from '../modelo.js';
+import { EST, TIPOS_PEONZA, enJuego, ratio } from '../modelo.js';
+import { OPC } from '../efectos.js';
 import { FX, G } from '../partida.js';
 import { C, CX, CY, ESC_A, circ, ctx, hex2, txt } from './lienzo.js';
 import { dibujarBey } from './peonza.js';
@@ -122,17 +123,23 @@ export function estadio() {
   }
   return (cacheEst = oc);
 }
+/**
+ * Estela del color del tipo (rojo Ataque, verde Defensa...). Cuanto más gira la peonza, más se ve y
+ * más brilla su centro: de un vistazo se sabe quién va sobrado de giro.
+ */
 export function estela(b) {
   const e = b.estela,
     n = e.length / 2;
-  if (n < 2 || b.estado === 'ESTALLADA') return;
-  const base = b.estado === 'FUERA' ? Math.max(0, 1 - b.tFuera) : 1;
+  if (!OPC.v.estela || n < 2 || b.estado === 'ESTALLADA') return;
+  const base = (b.estado === 'FUERA' ? Math.max(0, 1 - b.tFuera) : 1) * (0.35 + 0.65 * ratio(b)),
+    col = TIPOS_PEONZA[b.tipo]?.col ?? b.piezas.ANILLO.color,
+    brillo = Math.max(0, ratio(b) - 0.35) / 0.65; // 0 con poco giro, 1 al máximo
   ctx.save();
   ctx.lineCap = 'round';
-  ctx.strokeStyle = b.piezas.ANILLO.color;
+  ctx.strokeStyle = col;
   for (let i = 1; i < n; i++) {
     const t = i / n;
-    ctx.globalAlpha = t * 0.32 * base;
+    ctx.globalAlpha = t * 0.36 * base;
     if (ctx.globalAlpha <= 0.01) continue;
     ctx.lineWidth = b.radio * 1.7 * t;
     ctx.beginPath();
@@ -140,7 +147,36 @@ export function estela(b) {
     ctx.lineTo(CX + e[i * 2], CY + e[i * 2 + 1]);
     ctx.stroke();
   }
+  if (brillo > 0) {
+    // Núcleo luminoso: una sola polilínea en modo aditivo (barata también en móvil)
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.5 * brillo * base;
+    ctx.strokeStyle = hex2(col, 1);
+    ctx.lineWidth = b.radio * 0.35;
+    ctx.beginPath();
+    const i0 = Math.floor(n / 3);
+    ctx.moveTo(CX + e[i0 * 2], CY + e[i0 * 2 + 1]);
+    for (let i = i0 + 1; i < n; i++) ctx.lineTo(CX + e[i * 2], CY + e[i * 2 + 1]);
+    ctx.stroke();
+  }
   ctx.restore();
+}
+/**
+ * Zoom del golpe final: durante la cámara lenta del fin de ronda la cámara se acerca a la peonza que
+ * cae. Devuelve [zoom, x, y] del punto (en coordenadas de pantalla) o null si no toca.
+ */
+export function zoomFinal() {
+  if (!OPC.v.zoom || G.fase !== 'FIN_RONDA' || G.ganoJ == null) return null;
+  const t = G.tf;
+  if (t >= 1.4) return null;
+  // sube en 0,25 s, se mantiene mientras dura la cámara lenta (0,9 s) y vuelve en 0,5 s
+  const sube = Math.min(1, t / 0.25),
+    baja = t < 0.9 ? 1 : Math.max(0, 1 - (t - 0.9) / 0.5),
+    k = sube * sube * (3 - 2 * sube) * baja;
+  const b = G.ganoJ ? G.r : G.j,
+    d = Math.hypot(b.x, b.y),
+    m = d > EST.radio ? EST.radio / d : 1; // la que sale por una tronera, sin perder el estadio de vista
+  return [1 + 0.32 * k, CX + b.x * m * ESC_A * 0.75 * k, CY + b.y * m * ESC_A * 0.75 * k];
 }
 export function indicador(j) {
   if (!enJuego(j)) return;
@@ -201,6 +237,13 @@ export function arenaTransform() {
 export function arena() {
   ctx.save();
   ctx.translate(FX.sx, FX.sy);
+  const zf = zoomFinal();
+  if (zf) {
+    const [z, fx, fy] = zf;
+    ctx.translate(CX, CY);
+    ctx.scale(z, z);
+    ctx.translate(-fx, -fy);
+  }
   arenaTransform();
   const e = estadio();
   ctx.drawImage(e, CX - e.width / 2, CY - e.height / 2);
