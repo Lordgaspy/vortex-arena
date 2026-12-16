@@ -18,6 +18,8 @@ import { DEL_HOST, DEL_INVITADO, MOTIVO, VERSION, codigoValido, crearCodigoSala,
 import { hmac, iguales } from './firma.js';
 
 export const LATIDO_MS = 1000;
+/** Medidas de ping que se recuerdan (una por latido). */
+export const MEDIDAS_PING = 5;
 /** Sin recibir nada durante este tiempo, se da al otro por desconectado. */
 export const TIMEOUT_MS = 5000;
 /** Tiempo máximo para que el host conteste al saludo. */
@@ -99,6 +101,7 @@ class Enlace {
     this.ultimoRecibido = ahora;
     this.ultimoLatido = ahora;
     this.ping = null;
+    this.pings = [];
     this.vivo = true;
     this.fichas = RAFAGA_MENSAJES;
     this.bytes = RAFAGA_BYTES;
@@ -118,7 +121,14 @@ class Enlace {
       this.recibido = true; // tick() lo convierte en marca de tiempo
       if (m.t === 'LATIDO') {
         if (m.eco === null) this.enviar(msg.latido(m.ms, m.ms));
-        else if (this.ahora != null) this.ping = Math.max(0, this.ahora - m.eco);
+        else if (this.ahora != null) {
+          // El ping que se usa es el menor de las últimas medidas: no salta con el jitter y, como
+          // decide la ventana que el host concede a la potencia del lanzamiento (red/host.js), al
+          // invitado no le sirve de nada retrasar algún eco suelto para agrandarla.
+          this.pings.push(Math.max(0, this.ahora - m.eco));
+          if (this.pings.length > MEDIDAS_PING) this.pings.shift();
+          this.ping = Math.min(...this.pings);
+        }
         return;
       }
       alMensaje(m);
