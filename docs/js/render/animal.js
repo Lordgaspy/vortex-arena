@@ -5,7 +5,7 @@
  */
 import { TIPOS_PEONZA } from '../modelo.js';
 import { siluetaDe } from '../siluetas.js';
-import { FX } from '../partida.js';
+import { FX } from '../reacciones.js';
 import { CX, CY, ctx, hex2, txt } from './lienzo.js';
 import { ix, iy } from './interpolacion.js';
 

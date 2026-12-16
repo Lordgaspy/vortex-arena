@@ -2,8 +2,8 @@
  * Fronteras entre capas (auditoría P1, #45). Lee los `import` de cada módulo y comprueba que nadie
  * depende de quien no debe:
  *  - El núcleo de la simulación solo importa del núcleo: así se puede simular sin DOM, red ni audio.
- *  - partida.js no importa de la red ni del render. Excepciones conocidas: audio y efectos (se
- *    quitarán al partir partida.js); la lista solo puede encogerse.
+ *  - partida.js no importa de la red ni del render. Excepción conocida: el audio (la lista solo
+ *    puede encogerse). El torneo y las reacciones (efectos + sonido de cada evento) van aparte.
  *  - Los módulos de red/ son puros: no importan la partida, el online ni el render.
  */
 import assert from 'node:assert/strict';
@@ -39,10 +39,19 @@ test('el núcleo de la simulación solo importa módulos del núcleo', () => {
     for (const i of importsDe(m)) assert.ok(NUCLEO.includes(i), `${m} importa ${i}, que no es del núcleo`);
 });
 
+/** Módulos de juego que partida.js puede usar: el torneo (datos y récords) y las reacciones. */
+const JUEGO = ['torneo.js', 'reacciones.js'];
+
 test('partida.js no depende de la red, el render ni la entrada', () => {
-  const EXCEPCIONES = ['audio.js', 'efectos.js']; // solo puede encogerse
+  const EXCEPCIONES = ['audio.js']; // solo puede encogerse (efectos.js salió el 16-dic a reacciones.js)
   for (const i of importsDe('partida.js'))
-    assert.ok(NUCLEO.includes(i) || EXCEPCIONES.includes(i), `partida.js importa ${i}`);
+    assert.ok(NUCLEO.includes(i) || JUEGO.includes(i) || EXCEPCIONES.includes(i), `partida.js importa ${i}`);
+});
+
+test('torneo.js solo usa el núcleo; reacciones.js, el núcleo, los efectos y el audio (sin ciclos con partida)', () => {
+  for (const i of importsDe('torneo.js')) assert.ok(NUCLEO.includes(i), `torneo.js importa ${i}`);
+  for (const i of importsDe('reacciones.js'))
+    assert.ok(NUCLEO.includes(i) || ['efectos.js', 'audio.js'].includes(i), `reacciones.js importa ${i}`);
 });
 
 test('los módulos de red/ no importan la partida, el online ni el render', () => {
