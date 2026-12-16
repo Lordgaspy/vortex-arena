@@ -12,7 +12,9 @@ JAR="lib/junit-platform-console-standalone-$VERSION.jar"
 if [[ ! -f "$JAR" ]]; then
   echo "Descargando JUnit $VERSION (una sola vez)..."
   mkdir -p lib
-  curl -fsSL -o "$JAR.tmp" \
+  # --retry: Maven Central a veces responde 429 (límite de peticiones) a los runners de GitHub;
+  # curl reintenta 429 y 5xx respetando Retry-After.
+  curl -fsSL --retry 5 --retry-delay 3 -o "$JAR.tmp" \
     "https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/$VERSION/junit-platform-console-standalone-$VERSION.jar"
   mv "$JAR.tmp" "$JAR"
 fi
