@@ -246,14 +246,17 @@ test('transporte: una conexión entrante que nunca se abre se cierra; solo pasa 
     const entrantes = [];
     tr.alEntrante(c => entrantes.push(c));
     await tr.abrir('vortex-arena-' + CODIGO);
-    const nuevoDc = () => ({ ...emisor(), cerrado: false, open: true, close() {
+    const nuevoDc = (serialization = 'json') => ({ ...emisor(), serialization, cerrado: false, open: true, close() {
       this.cerrado = true;
     }, send() {} });
     const colgado = nuevoDc();
     const bueno = nuevoDc();
+    const binario = nuevoDc('binary');
     const host = Peer.ultimo; // el Peer del transporte (no se expone)
     host.emit('connection', colgado);
     host.emit('connection', bueno);
+    host.emit('connection', binario);
+    assert.equal(binario.cerrado, true, 'otra serialización se cierra sin esperar');
     bueno.emit('open');
     mock.timers.tick(20000);
     assert.equal(colgado.cerrado, true, 'el que nunca abrió se cierra');

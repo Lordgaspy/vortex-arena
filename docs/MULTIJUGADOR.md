@@ -89,7 +89,8 @@ Lo que llega por la red se trata como hostil. Cada defensa tiene su test en
 | Potencia de lanzamiento inventada | `potenciaCreible()`: solo vale una potencia que la barra haya tenido, con ventana acotada |
 | Repetir SELECCION o LANZ fuera de su momento | El host solo los acepta en el garaje y en el lanzamiento |
 | Inundación de mensajes (miles por segundo) | Cubo de fichas por conexión: 120/s con ráfagas de 240; el resto se tira sin parsear |
-| Conexiones que no saludan o que llenan la sala | Tiempo máximo de saludo y como mucho 4 pendientes |
+| Mensajes enormes o serialización binaria de PeerJS | Otro cubo de 64 KB/s (ráfagas de 128 KB) y solo se aceptan conexiones con serialización JSON |
+| Conexiones que no saludan o que llenan la sala | Tiempo máximo de saludo, como mucho 4 pendientes y el sitio es del primero que saluda bien |
 | Script o caracteres bidi en el nombre | `limpiarNombre()`, todo se pinta con `textContent` o en el canvas, CSP sin scripts en línea y un test que prohíbe `innerHTML`/`eval` en `docs/js` |
 | Adivinar o cambiar el código de la sala en la URL | 10 caracteres aleatorios con `crypto.getRandomValues` (31^10); el enlace se valida antes de usarse |
 | PeerJS cambiado en el repo o por el camino | Copia idéntica a la de npm y carga con huella SRI |

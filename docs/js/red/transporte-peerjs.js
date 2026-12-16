@@ -23,6 +23,9 @@ export const SRI_PEERJS = 'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RX
  */
 export const TIMEOUT_CONEXION_MS = 20000;
 
+/** Serialización de PeerJS que usa el juego (el protocolo ya va en texto JSON). Ninguna otra se acepta. */
+export const SERIALIZACION = 'json';
+
 let carga = null;
 /** Carga PeerJS una sola vez y devuelve la clase Peer. */
 export function cargarPeerJS(url = URL_PEERJS, integridad = SRI_PEERJS) {
@@ -81,6 +84,13 @@ export function crearTransportePeerJS(opciones = globalThis.VORTEX_PEERJS ?? {})
       // Si se cae solo la señalización, las partidas abiertas siguen: se reintenta en silencio
       peer.on('disconnected', () => !peer.destroyed && peer.reconnect());
       peer.on('connection', dc => {
+        // Solo se acepta la serialización que usa el juego (JSON). Con 'binary', PeerJS junta en
+        // memoria mensajes troceados de cualquier tamaño y los decodifica antes de que el juego
+        // pueda filtrarlos: un cliente trucado podía hacer gastar memoria y CPU al host.
+        if (dc.serialization !== SERIALIZACION) {
+          dc.close();
+          return;
+        }
         // Una conexión entrante que no llega a abrirse (NAT, o alguien probando) se cierra: si no,
         // cada intento dejaba un RTCPeerConnection vivo en el host
         const reloj = setTimeout(() => dc.close(), TIMEOUT_CONEXION_MS);
@@ -93,7 +103,7 @@ export function crearTransportePeerJS(opciones = globalThis.VORTEX_PEERJS ?? {})
     },
     conectar(id) {
       return new Promise((ok, mal) => {
-        const dc = peer.connect(id, { reliable: true, serialization: 'json' });
+        const dc = peer.connect(id, { reliable: true, serialization: SERIALIZACION });
         let hecho = false;
         const fin = (fn, v) => {
           if (hecho) return;

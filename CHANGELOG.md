@@ -9,6 +9,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Cada ronda empieza sin el enfriamiento de choques de la anterior y las chispas salen del color de la peonza que embiste (#68).
 - Online: un corte del servidor de salas ya no cierra una partida en marcha (el canal directo sigue vivo); LLENA durante una reconexión se reintenta, y una conexión que no saluda ya no ocupa el sitio del invitado (#68).
 
+### Seguridad
+- Online: solo se aceptan conexiones con serialización JSON y hay un límite de bytes por segundo además del de mensajes (#68).
+
 ## [2.0.0] - 2026-12-16
 La versión web pasa a ser la principal: juego completo en el navegador, online con amigos, tipos de
 peonza con un ciclo real de ventajas y una IA explicable. Java queda congelado como referencia.
