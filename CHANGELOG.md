@@ -27,6 +27,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ### Añadido
 - Accesibilidad: paleta para daltonismo (botón *Colores* o tecla C), letra del tipo junto a cada peonza y región `aria-live` que anuncia fase, marcador y resultado (#68).
 - Pruebas de extremo a extremo en Chromium (`test/e2e/`, Playwright) dentro de la CI: partida contra la IA con la CSP de producción y online entre dos pestañas con señalización local, fin de ronda compartido y recarga del invitado (#68).
+- Comprobación de tipos de todo `docs/js` con los JSDoc (`tsconfig.json`, `tsc` 7.0.2 en la CI, sin compilar). Encontró una traducción repetida y varios accesos al DOM sin tipo (#68).
 
 ## [2.0.0] - 2026-12-16
 La versión web pasa a ser la principal: juego completo en el navegador, online con amigos, tipos de

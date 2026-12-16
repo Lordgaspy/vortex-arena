@@ -29,6 +29,8 @@ export function pomoJoystick(dx, dy, radio) {
 /**
  * Direcciones digitales (las mismas acciones que el teclado) que marca un vector analógico.
  * Hasta dos a la vez (diagonales), en orden horizontal y luego vertical.
+ * @param {number[]} v vector [x, y]
+ * @param {number} [umbral]
  */
 export function direcciones([x, y], umbral = UMBRAL_DIR) {
   const r = [];

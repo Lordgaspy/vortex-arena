@@ -11,6 +11,7 @@ import { SND, etiquetarSonido } from './audio.js';
 import { alCambiarIdioma, fijarIdioma, idiomaActual, t, traducirDOM } from './i18n.js';
 
 const CLAVE_VISTO = 'vortex-arena-inicio-visto';
+/** @type {(id: string) => any} */
 const $ = id => document.getElementById(id);
 
 export const inicioAbierto = () => !$('inicio').hidden;
@@ -30,7 +31,7 @@ function cerrarInicio() {
 }
 
 function marcarIdioma() {
-  for (const b of document.querySelectorAll('[data-idioma]')) b.setAttribute('aria-pressed', String(b.dataset.idioma === idiomaActual()));
+  for (const b of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-idioma]'))) b.setAttribute('aria-pressed', String(b.dataset.idioma === idiomaActual()));
   $('btn-idioma').textContent = idiomaActual() === 'es' ? 'English' : 'Español';
 }
 
@@ -85,7 +86,7 @@ export function instalarInicio() {
     cerrarInicio();
     $('btn-online').click(); // pide el nombre y crea la sala (online.js)
   });
-  for (const b of document.querySelectorAll('[data-idioma]'))
+  for (const b of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-idioma]')))
     b.addEventListener('click', () => {
       fijarIdioma(b.dataset.idioma);
       marcarIdioma();

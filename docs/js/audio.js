@@ -155,7 +155,7 @@ export const SND = {
       return;
     }
     try {
-      const AC = window.AudioContext || window.webkitAudioContext;
+      const AC = window.AudioContext || /** @type {any} */ (window).webkitAudioContext;
       if (!AC) return;
       this.ctx = new AC();
     } catch (e) {
@@ -188,7 +188,7 @@ export const SND = {
       Promise.all(
         nombres.map(n =>
           fetch(new URL(n + '.mp3', DIR))
-            .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+            .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
             .then(b => new Promise((ok, mal) => c.decodeAudioData(b, ok, mal))),
         ),
       )

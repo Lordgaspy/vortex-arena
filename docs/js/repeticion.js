@@ -31,7 +31,7 @@ export const lerpSnap = (a, b, t) => {
 };
 /**
  * Repetición atada al estado de una partida.
- * @param {object} G estado de la partida (grab, grabT, rep, repVista, j, r, fin, online, tf)
+ * @param {any} G estado de la partida (grab, grabT, rep, repVista, j, r, fin, online, tf)
  * @param {{cambiar: (fase: string) => void, procesarEvento: (e: object, conHit: boolean) => void}} partida
  */
 export function crearRepeticion(G, { cambiar, procesarEvento }) {

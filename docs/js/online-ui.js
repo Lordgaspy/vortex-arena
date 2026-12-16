@@ -63,6 +63,8 @@ export const transporte = () => {
   return crearTransportePeerJS(quiereRelay() ? opcionesRelay(base) : base);
 };
 
+/** Elemento del panel por id (`any`: según el id es un input, un botón o un div). */
+/** @type {(id: string) => any} */
 export const $ = id => document.getElementById(id);
 export const ui = {
   panel(titulo, texto, { enlace = null, boton = 'Cancelar', pedirNombre = null } = {}) {
