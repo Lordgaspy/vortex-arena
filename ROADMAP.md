@@ -102,6 +102,6 @@ global a un objeto `Mundo`, reconexión del online) queda para cuando se pueda r
 - **Multijugador online con host autoritativo.** Salas privadas por enlace con PeerJS (WebRTC,
   sin servidor propio). El host simula la física y el invitado solo envía sus inputs, así no hay
   dos físicas que se desincronicen. Riesgo conocido: algunas redes necesitan un servidor TURN.
-- **Ranking mundial al final y opcional** (Supabase con Row Level Security). El juego tiene que
-  funcionar igual sin él.
+- **Ranking mundial al final y opcional** (API propia en Spring Boot + PostgreSQL, en la 3.0). El
+  juego tiene que funcionar igual sin él.
 - **Forma de trabajar:** ver [CLAUDE.md](CLAUDE.md).
