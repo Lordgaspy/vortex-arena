@@ -5,7 +5,7 @@
 [![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
 ![Sin dependencias](https://img.shields.io/badge/dependencias-0-brightgreen)
-![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20211-brightgreen)
+![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20212-brightgreen)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
 **Juego 2D de combates de peonzas** hecho en **Java 21 puro** (Swing + Java2D): física de peonza, IA con
@@ -90,7 +90,7 @@ mitad de los combates acaban por Desgaste, uno de cada cuatro por Expulsión y u
 | Menú | `↑ ↓` fila (estadio, dificultad o torneo) · `← →` cambiar · `ENTER` jugar |
 | Garaje | `↑ ↓` pieza o tipo · `← →` cambiar · `ENTER` combatir · `ESC` volver |
 | Lanzamiento | `ESPACIO` o clic: fijar potencia · `← →` ángulo |
-| Combate | `WASD`/flechas o mantener y arrastrar el ratón: mover la peonza · `ESPACIO` habilidad · `R` reiniciar ronda (en la web, solo en los primeros 1,5 s del combate rápido) · `ESC` volver (en torneo, rendirse) · `M` silenciar · `F3` FPS/UPS y explicar la IA (solo web) |
+| Combate | `WASD`/flechas o mantener y arrastrar el ratón: mover la peonza · `ESPACIO` habilidad · `R` reiniciar ronda (en la web, solo en los primeros 1,5 s del combate rápido) · `ESC` volver (en la web, en partida abre la pausa: seguir, repetir o rendirse) · `M` silenciar · `F3` FPS/UPS y explicar la IA (solo web) |
 | Repetición | `ENTER` saltar |
 
 En la versión web también se puede jugar con el dedo en el móvil.
@@ -225,7 +225,7 @@ medible. Esas reglas no están.
 
 ## Calidad
 
-- **61 tests en Java y 211 en la web** que comprueban leyes (conservación del momento, restitución, que el muro contenga...) en
+- **61 tests en Java y 212 en la web** que comprueban leyes (conservación del momento, restitución, que el muro contenga...) en
   vez de números concretos, para que sigan siendo válidos aunque se reequilibre el juego.
 - **Simulador de equilibrio**: combates IA contra IA con semilla para medir qué estilo gana y cuánto
   dura una ronda (`node test/web/jugabilidad.mjs garaje 1000 21` y `node test/web/finales.mjs`). Estado

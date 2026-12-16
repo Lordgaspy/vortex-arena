@@ -12,7 +12,7 @@ import { TIPO_PEONZA_IDS } from './modelo.js';
 import { DIF_IDS } from './ia.js';
 import { CX, CY, ESC_A, H, W, cv } from './render/lienzo.js';
 import { alternarDebug } from './render/debug.js';
-import { botonesPara, direcciones, nuevas, pomoJoystick, sePuedePausar, vectorJoystick } from './tactil.js';
+import { botonesPara, direcciones, nuevas, pomoJoystick, sePuedePausar, teclaEscape, vectorJoystick } from './tactil.js';
 
 const TECLAS = {
   ArrowUp: 'ARRIBA',
@@ -52,6 +52,13 @@ export function instalarEntrada() {
       siguienteEfectos();
       return;
     }
+    if (e.code === 'Escape' && teclaEscape(pausa, pausable()) !== 'SALIR') {
+      e.preventDefault();
+      fijarPausa(!pausa);
+      return;
+    }
+    // Con la pausa abierta, el teclado es para sus botones (Tab, Enter, espacio), no para la partida
+    if (pausa) return;
     const a = TECLAS[e.code];
     if (!a) return;
     e.preventDefault();
@@ -152,7 +159,7 @@ const $ = id => document.getElementById(id);
 /** Online no se pausa: el otro jugador seguiría jugando (y el host simula para los dos). */
 const pausable = () => sePuedePausar(G.fase) && !G.online;
 
-/** La partida está en pausa (solo se puede pausar desde los controles táctiles y en local). */
+/** La partida está en pausa (botón táctil o Esc, y solo en local). */
 export const pausado = () => pausa && pausable();
 
 function fijarPausa(v) {

@@ -101,3 +101,11 @@ test('el vector del joystick llega tal cual al control del jugador y manda sobre
   assert.deepEqual(controlJugador(), [1, 0], 'sin joystick vuelve al teclado');
   G.held = {};
 });
+
+test('Esc: con la pausa abierta sigue, en partida local pausa y fuera de ella sale', async () => {
+  const { teclaEscape } = await import('../../docs/js/tactil.js');
+  assert.equal(teclaEscape(true, true), 'SEGUIR');
+  assert.equal(teclaEscape(true, false), 'SEGUIR');
+  assert.equal(teclaEscape(false, true), 'PAUSAR', 'en combate ya no rinde sin preguntar');
+  assert.equal(teclaEscape(false, false), 'SALIR', 'en menús y online, Esc sigue saliendo');
+});

@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
-![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20211-brightgreen)
+![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20212-brightgreen)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **A 2D spinning-top battle game** I first built in **plain Java 21** (Swing + Java2D) and then took to the
@@ -53,7 +53,7 @@ most ring-outs), **Flat** (gentle slope, longer fights) and **Deep** (steep slop
 In the web version about half the fights end in Spin-out, one in four in Ring-out and one in five in Burst.
 
 **Controls:** `WASD`/arrows or drag with the mouse or finger to steer · `SPACE` skill · `R` restart the round (web: only in the first 1.5 s of a quick match) ·
-`ESC` back · `M` mute · `F3` FPS/UPS and explain the AI (web).
+`ESC` back (web: pauses a match) · `M` mute · `F3` FPS/UPS and explain the AI (web).
 
 ## Running it
 
