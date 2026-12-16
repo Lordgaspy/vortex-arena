@@ -29,68 +29,12 @@ import { SND } from './audio.js';
 import { FX, efEsp } from './reacciones.js';
 import { t as tr } from './i18n.js';
 import { ESTADO, SalaHost, SalaInvitado, textoError } from './red/sala.js';
-import { crearTransportePeerJS, opcionesRelay } from './red/transporte-peerjs.js';
+import { $, guardarNombre, guardarRelay, guardarSesion, leerSesion, miNombre, transporte, ui } from './online-ui.js';
 import { ColaInputs, EmisorSnaps, FinCompartido, margenLanzamiento, potenciaCreible, potenciaEn, reenvioHost } from './red/host.js';
 import { BufferSnaps, EmisorInputs, reenvioInvitado } from './red/invitado.js';
-import { crearCodigoSala, enlaceSala, limpiarNombre, msg, salaDeUrl } from './red/protocolo.js';
+import { crearCodigoSala, enlaceSala, msg, salaDeUrl } from './red/protocolo.js';
 
 const LANZ_CADA_MS = 150;
-
-/** Nombre del jugador, guardado entre visitas. */
-const CLAVE_NOMBRE = 'vortex-arena-nombre';
-function miNombre() {
-  try {
-    return limpiarNombre(localStorage.getItem(CLAVE_NOMBRE));
-  } catch {
-    return 'Jugador';
-  }
-}
-function guardarNombre(n) {
-  try {
-    localStorage.setItem(CLAVE_NOMBRE, limpiarNombre(n));
-  } catch {}
-}
-
-/**
- * Sesión del invitado en una sala (token y secreto del host), guardada en sessionStorage, que es de
- * esta pestaña y sobrevive a recargarla: si el invitado recarga en plena partida, vuelve como el
- * mismo jugador en vez de quedarse fuera ("sala llena") y perder la partida a los 30 s.
- */
-const claveSesion = codigo => 'vortex-arena-sesion-' + codigo;
-function leerSesion(codigo) {
-  try {
-    const v = JSON.parse(sessionStorage.getItem(claveSesion(codigo)));
-    return v && typeof v === 'object' ? v : null; // SalaInvitado valida cada campo
-  } catch {
-    return null;
-  }
-}
-function guardarSesion(codigo, sesion) {
-  try {
-    if (sesion) sessionStorage.setItem(claveSesion(codigo), JSON.stringify(sesion));
-    else sessionStorage.removeItem(claveSesion(codigo));
-  } catch {}
-}
-
-/** "Ocultar mi IP" (conexión solo por TURN), guardado entre visitas. */
-const CLAVE_RELAY = 'vortex-arena-relay';
-function quiereRelay() {
-  try {
-    return localStorage.getItem(CLAVE_RELAY) === '1';
-  } catch {
-    return false;
-  }
-}
-function guardarRelay(v) {
-  try {
-    localStorage.setItem(CLAVE_RELAY, v ? '1' : '0');
-  } catch {}
-}
-/** Transporte con la preferencia de privacidad del jugador. */
-const transporte = () => {
-  const base = globalThis.VORTEX_PEERJS ?? {};
-  return crearTransportePeerJS(quiereRelay() ? opcionesRelay(base) : base);
-};
 
 /** Estado del modo online. `null` fuera de él. */
 let O = null;
@@ -101,38 +45,7 @@ const beyDe = sel => {
   return crearBey(nombreAnimal(piezas), piezas);
 };
 
-// ---- Interfaz HTML --------------------------------------------------------------------------
-
-const $ = id => document.getElementById(id);
-const ui = {
-  panel(titulo, texto, { enlace = null, boton = 'Cancelar', pedirNombre = null } = {}) {
-    $('op-titulo').textContent = tr(titulo);
-    $('op-texto').textContent = tr(texto);
-    $('op-enlace').hidden = !enlace;
-    // Con pedirNombre = { boton, alAceptar }, el panel pide el nombre antes de seguir
-    $('op-nombre-fila').hidden = $('op-ok').hidden = $('op-privacidad').hidden = !pedirNombre;
-    ui.alAceptar = pedirNombre?.alAceptar ?? null;
-    if (pedirNombre) {
-      $('op-ok').textContent = tr(pedirNombre.boton);
-      $('op-nombre').value = miNombre() === 'Jugador' ? '' : miNombre();
-      $('op-relay').checked = quiereRelay();
-      setTimeout(() => $('op-nombre').focus(), 0);
-    }
-    if (enlace) $('op-url').value = enlace;
-    $('op-copiar').textContent = tr('Copiar enlace');
-    $('op-cerrar').textContent = tr(boton);
-    $('online-panel').hidden = false;
-  },
-  ocultar() {
-    $('online-panel').hidden = true;
-  },
-  /** Barra pequeña durante la partida: ping y avisos de espera. */
-  estado(texto) {
-    const e = $('online-estado');
-    e.hidden = !texto;
-    if (texto) e.textContent = tr(texto);
-  },
-};
+// ---- Interfaz HTML (panel y barra en online-ui.js) -------------------------------------------
 
 function refrescarUI() {
   $('btn-online').hidden = !(G.fase === 'MENU' && !O);
