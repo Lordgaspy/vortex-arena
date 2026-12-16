@@ -364,3 +364,16 @@ test('fin de ronda online: se sigue cuando confirman los dos, o 10 s después de
   assert.equal(f.listo(2 + ESPERA_FIN_S - 0.1), false);
   assert.equal(f.listo(2 + ESPERA_FIN_S), true, 'el que espera no se queda colgado');
 });
+
+test('ping: el menor de las últimas medidas (un eco retrasado suelto no lo infla)', async () => {
+  const { MEDIDAS_PING } = await import('../../docs/js/red/sala.js');
+  const { red, host, inv } = await conectados();
+  let t = await correr(red, [host, inv], 0, 3000);
+  const normal = host.ping;
+  // El invitado responde un latido con un eco viejo (simula 900 ms de retraso)
+  host.enlace.ahora = t + 900;
+  inv.enlace.con.enviar(escribir(msg.latido(t + 1, t)));
+  red.entregar();
+  assert.equal(host.ping, normal, 'una medida mala no cambia el ping usado');
+  assert.ok(MEDIDAS_PING >= 3);
+});
