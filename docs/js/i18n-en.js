@@ -37,8 +37,8 @@ export const EN = {
     'Spinning-top battles with real physics: launch yours, push your rival and keep spinning longer than them.',
   'Cómo se juega': 'How to play',
   'Teclado:': 'Keyboard:',
-  'WASD o flechas para inclinar tu peonza, Espacio para la habilidad, R repite la ronda y Esc vuelve atrás.':
-    'WASD or arrow keys tilt your top, Space uses your skill, R restarts the round and Esc goes back.',
+  'WASD o flechas para inclinar tu peonza, Espacio para la habilidad, R repite la ronda, M silencia y Esc vuelve atrás.':
+    'WASD or arrow keys tilt your top, Space uses your skill, R restarts the round, M mutes and Esc goes back.',
   'Ratón o dedo:': 'Mouse or finger:',
   'mantén pulsado y arrastra hacia donde quieras ir. En el móvil hay joystick y botones en pantalla.':
     'press and drag where you want to go. On phones there is an on-screen joystick and buttons.',
@@ -64,6 +64,7 @@ export const EN = {
   'Volver al garaje': 'Back to garage',
   'Sonido: sí': 'Sound: on',
   'Sonido: no': 'Sound: off',
+  'Silenciar (M)': 'Mute (M)',
   'Efectos: todos': 'Effects: all',
   'Efectos: suaves': 'Effects: light',
   'Efectos: no': 'Effects: off',

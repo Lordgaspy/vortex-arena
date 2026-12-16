@@ -5,7 +5,7 @@
  */
 import { FX, G } from './partida.js';
 import { OPC } from './efectos.js';
-import { SND } from './audio.js';
+import { SND, etiquetarSonido } from './audio.js';
 import { alCambiarIdioma, fijarIdioma, idiomaActual, t, traducirDOM } from './i18n.js';
 
 const CLAVE_VISTO = 'vortex-arena-inicio-visto';
@@ -42,8 +42,7 @@ function yaVisto() {
 
 /** Etiquetas que cambian con el estado y no pueden ir con data-t. */
 function etiquetasVivas() {
-  const m = $('mute');
-  if (m) m.textContent = t(SND.mudo ? 'Sonido: no' : 'Sonido: sí');
+  etiquetarSonido();
   etiquetaEfectos();
 }
 /** Pone en los botones de efectos el nivel actual (menú y pausa). */

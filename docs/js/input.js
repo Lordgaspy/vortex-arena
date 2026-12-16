@@ -128,10 +128,11 @@ export function instalarEntrada() {
     cv.setPointerCapture?.(e.pointerId);
     G.obj = aArena([lx, ly]);
   });
-  document.getElementById('mute').addEventListener('click', () => {
-    SND.init();
-    SND.alternar();
-  });
+  for (const id of ['mute', 'btn-sonido'])
+    document.getElementById(id)?.addEventListener('click', () => {
+      SND.init();
+      SND.alternar();
+    });
   cv.addEventListener('pointermove', e => {
     if (G.obj) G.obj = aArena(aLogico(e));
   });
