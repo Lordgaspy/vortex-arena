@@ -206,6 +206,9 @@ export function colisionar(a, b, ev) {
   b.x += nx * corr * imb;
   b.y += ny * corr * imb;
   const vrel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+  // Quién embiste: la que llega más rápido hacia la otra (antes del impulso). Solo decide el color de
+  // las chispas; antes el choque siempre salía con el color de la peonza A, golpeara quien golpeara.
+  const atacaA = a.vx * nx + a.vy * ny >= -(b.vx * nx + b.vy * ny);
   if (cooldown > 0) {
     if (vrel < 0) {
       const j = -vrel / (ima + imb);
@@ -255,7 +258,7 @@ export function colisionar(a, b, ev) {
   dano(a, b, jA / F.ESC, mc * roce(a));
   for (const x of [a, b])
     if (x.esp <= 0 && x.estado === 'GIRANDO') x.espiritu = Math.min(100, x.espiritu + int * F.CARGA);
-  ev.push({ t: 'CHOQUE', x: a.x + nx * a.radio, y: a.y + ny * a.radio, nx, ny, int, origen: a, crit });
+  ev.push({ t: 'CHOQUE', x: a.x + nx * a.radio, y: a.y + ny * a.radio, nx, ny, int, origen: atacaA ? a : b, crit });
 }
 export function contener(b, ev) {
   if (!colisionable(b)) return;

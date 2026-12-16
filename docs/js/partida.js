@@ -22,7 +22,7 @@ import {
   ratio,
   usarEstadio,
 } from './modelo.js';
-import { activarEspecial, pasoFisica } from './fisica.js';
+import { activarEspecial, pasoFisica, reiniciarFisica } from './fisica.js';
 import { DIF_IDS, DIFICULTADES, ESTRAT, IA } from './ia.js';
 import { SND } from './audio.js';
 import { FX, crearFX, efEsp, reaccionar, usarFX } from './reacciones.js';
@@ -108,6 +108,15 @@ export const cambiar = f => {
   G.ctl = [0, 0];
 };
 export const terminada = () => G.pj >= PTS_VICT || G.pr >= PTS_VICT;
+/** Segundos del combate en los que R aún repite el lanzamiento (para un lanzamiento fallido). */
+export const VENTANA_REPETIR = 1.5;
+/**
+ * ¿Se puede repetir el lanzamiento ahora? Solo al principio del combate y nunca en el torneo ni
+ * online: antes R reiniciaba la ronda en cualquier momento sin coste, y quien iba perdiendo podía
+ * repetirla hasta ganar (también contra los rivales del torneo, sin perder vidas).
+ */
+export const sePuedeRepetir = () =>
+  G.fase === 'COMBATE' && G.modo !== 'TORNEO' && !G.online && G.tf < VENTANA_REPETIR;
 export function garaje() {
   G.obj = null;
   FX.limpiar();
@@ -183,6 +192,8 @@ export function salirFin() {
 }
 export function prepLanz(nueva) {
   if (nueva) G.ronda++;
+  // El enfriamiento entre choques es de la física: que una ronda no herede el de la anterior
+  reiniciarFisica();
   FX.limpiar();
   G.grab = [];
   G.grabT = 0;
@@ -254,7 +265,7 @@ export function pulsar(a) {
       break;
     case 'COMBATE':
       if (a === 'ACCION' && activarEspecial(G.j, G.r)) efEsp(G.j);
-      else if (a === 'REINICIAR') prepLanz(false);
+      else if (a === 'REINICIAR' && sePuedeRepetir()) prepLanz(false);
       else if (a === 'SALIR') abandonar();
       break;
     case 'FIN_RONDA':

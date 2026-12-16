@@ -54,3 +54,31 @@ test('una partida rápida completa llega al final con el marcador correcto', () 
   assert.ok(G.pj >= PTS_VICT || G.pr >= PTS_VICT);
   restaurar();
 });
+
+test('R solo repite el lanzamiento al principio del combate rápido, nunca en el torneo', async () => {
+  const { sePuedeRepetir, VENTANA_REPETIR, empezarPartida, construir, irMenu } = await import('../../docs/js/partida.js');
+  const restaurar = sembrarAzar(7);
+  irMenu();
+  G.modo = 'RAPIDO';
+  empezarPartida(construir());
+  assert.ok(correr(4, () => G.fase === 'COMBATE'));
+  assert.ok(sePuedeRepetir(), 'nada más lanzar se puede repetir');
+  pulsar('REINICIAR');
+  assert.equal(G.fase, 'LANZAMIENTO', 'R al principio repite el lanzamiento');
+  assert.ok(correr(4, () => G.fase === 'COMBATE'));
+  correr(VENTANA_REPETIR + 0.2, () => G.fase !== 'COMBATE');
+  if (G.fase === 'COMBATE') {
+    assert.equal(sePuedeRepetir(), false);
+    const ronda = G.ronda;
+    pulsar('REINICIAR');
+    assert.equal(G.fase, 'COMBATE', 'pasada la ventana, R no reinicia la ronda');
+    assert.equal(G.ronda, ronda);
+  }
+  G.modo = 'TORNEO';
+  G.tf = 0;
+  G.fase = 'COMBATE';
+  assert.equal(sePuedeRepetir(), false, 'en el torneo nunca');
+  G.modo = 'RAPIDO';
+  irMenu();
+  restaurar();
+});
