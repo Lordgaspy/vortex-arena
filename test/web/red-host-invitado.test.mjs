@@ -158,3 +158,32 @@ test('BufferSnaps.vaciar(): olvida fotos y eventos pero sigue descartando las vi
   assert.equal(b.meter(foto(4, 0, 0), 10), false, 'una foto anterior sigue siendo vieja');
   assert.equal(b.meter(foto(6, 0, 0), 10), true);
 });
+
+test('BufferSnaps.sinFotos(): avisa cuando el host deja de mandar fotos (juego en segundo plano)', async () => {
+  const { SIN_FOTOS_MS } = await import('../../docs/js/red/invitado.js');
+  const b = new BufferSnaps(100);
+  assert.equal(b.sinFotos(99999), false, 'sin ninguna foto aún no hay nada que avisar');
+  b.meter(foto(1, 0, 0), 1000);
+  assert.equal(b.sinFotos(1000 + SIN_FOTOS_MS - 1), false);
+  assert.equal(b.sinFotos(1000 + SIN_FOTOS_MS + 1), true);
+  b.meter(foto(2, 0, 0), 5000);
+  assert.equal(b.sinFotos(5100), false);
+});
+
+test('EmisorInputs.soltar(): manda inclinación 0 al momento y el emisor sigue funcionando', () => {
+  const e = new EmisorInputs(1000 / 30);
+  e.inclinar([1, 0]);
+  assert.deepEqual([e.sacar(0).x, e.sacar(0)], [1, null]);
+  const m = e.soltar(5);
+  assert.deepEqual([m.x, m.y], [0, 0]);
+  assert.ok(leer(escribir(m), DEL_INVITADO), 'es un INPUT válido');
+  e.inclinar([0, 1]);
+  assert.equal(e.sacar(100).y, 1, 'después del soltar se siguen mandando los cambios');
+});
+
+test('online: la sala se atiende con un temporizador propio, no solo desde requestAnimationFrame', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../docs/js/online.js', import.meta.url), 'utf8');
+  assert.match(src, /O\.reloj = setInterval\(.*sala\.tick\(ahora\(\)\)/);
+  assert.match(src, /clearInterval\(O\.reloj\)/);
+});

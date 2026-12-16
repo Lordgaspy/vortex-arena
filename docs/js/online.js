@@ -102,13 +102,24 @@ function refrescarUI() {
   const ping = O.sala.ping;
   let t = `ONLINE · ${O.sala.nombre} contra ${O.sala.rival}` + (ping === null ? '' : ` · ${Math.round(ping)} ms`);
   if (G.fase === 'GARAJE' && O.esperando) t += ' · Esperando a que tu rival elija peonza…';
+  else if (O.rol === 'INVITADO' && O.enPartida && O.buffer.sinFotos(ahora()))
+    t += ' · Tu rival tiene el juego en segundo plano: la partida sigue cuando vuelva';
   ui.estado(t);
 }
 
 // ---- Comunes --------------------------------------------------------------------------------
 
+/**
+ * Cada cuánto se atiende la red fuera del bucle de dibujo. requestAnimationFrame se para con la
+ * pestaña oculta o el móvil bloqueado; si la sala solo se movía desde ahí, no salían latidos y a los
+ * 5 s el otro daba la conexión por perdida. Un temporizador sigue (al menos una vez por segundo en
+ * segundo plano), así que la sala aguanta: la partida se queda quieta y sigue al volver.
+ */
+export const RED_CADA_MS = 200;
+
 function empezar(rol, sala) {
   O = { rol, sala, esperando: false, faseHost: null, enPartida: false };
+  O.reloj = setInterval(() => O?.sala === sala && sala.tick(ahora()), RED_CADA_MS);
   G.online = rol;
   G.modo = 'ONLINE';
   sala.on('estado', () => {
@@ -137,6 +148,7 @@ function resincronizar() {
 function terminar(texto = null) {
   if (!O) return;
   const sala = O.sala;
+  clearInterval(O.reloj);
   O = null;
   sala.salir();
   ganchos.pulsar = ganchos.update = ganchos.rival = null;
@@ -485,6 +497,14 @@ export function instalarOnline() {
       document.execCommand?.('copy');
     }
     $('op-copiar').textContent = tr('¡Copiado!');
+  });
+  // Invitado que oculta la pestaña: su peonza deja de inclinarse (si no, el host seguía aplicando
+  // la última inclinación mientras él no ve nada)
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden || O?.rol !== 'INVITADO' || O.sala.estado !== ESTADO.CONECTADO) return;
+    G.held = {};
+    G.stick = null;
+    O.sala.enviar(O.inputs.soltar(ahora()));
   });
   setInterval(refrescarUI, 250);
   refrescarUI();

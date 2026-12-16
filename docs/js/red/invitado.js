@@ -9,6 +9,8 @@ import { envolver, msg } from './protocolo.js';
 /** Retraso de dibujo. Dos fotos a 30 Hz son 66 ms; el resto absorbe el jitter de la red. */
 export const RETRASO_MS = 100;
 const MAX_FOTOS = 32;
+/** Sin fotos del host durante este tiempo, se avisa de que el rival tiene el juego parado. */
+export const SIN_FOTOS_MS = 1500;
 /** Eventos sin entregar como mucho: si no se dibujan (garaje, pestaña en segundo plano) no se acumulan sin fin. */
 export const MAX_EVENTOS_COLA = 256;
 
@@ -41,6 +43,7 @@ export class BufferSnaps {
   /** Mete una foto ya validada recibida en el instante `llegada` (ms). */
   meter(m, llegada) {
     if (m.tick <= this.ultimoTick) return false;
+    this.ultimaLlegada = llegada;
     this.ultimoTick = m.tick;
     this.fotos.push({ m, llegada });
     if (this.fotos.length > MAX_FOTOS) this.fotos.shift();
@@ -56,6 +59,13 @@ export class BufferSnaps {
   vaciar() {
     this.fotos = [];
     this.colaEventos = [];
+  }
+  /**
+   * ¿Lleva el host más de `ms` sin mandar fotos? Pasa cuando tiene el juego en segundo plano: su
+   * bucle se para, pero los latidos (que van aparte) mantienen viva la sala.
+   */
+  sinFotos(ahora, ms = SIN_FOTOS_MS) {
+    return this.ultimaLlegada !== undefined && ahora - this.ultimaLlegada > ms;
   }
   /** Eventos (choques, habilidades...) aún no entregados, para sonido y efectos. */
   eventosNuevos() {
@@ -109,6 +119,15 @@ export class EmisorInputs {
       this.incl = [incl[0], incl[1]];
       this.cambio = true;
     }
+  }
+  /** Suelta el mando (inclinación 0) y devuelve el INPUT para mandarlo ya, sin esperar al intervalo. */
+  soltar(ahora) {
+    this.incl = [0, 0];
+    const m = msg.input(this.s++, this.incl, this.acciones);
+    this.acciones = this.acciones.slice(m.a.length);
+    this.cambio = false;
+    this.ultimoEnvio = ahora;
+    return m;
   }
   /** @returns el INPUT a enviar ahora, o null si no hace falta */
   sacar(ahora) {
