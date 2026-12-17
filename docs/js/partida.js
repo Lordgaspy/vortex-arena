@@ -26,7 +26,7 @@ import { DIF_IDS, DIFICULTADES, ESTRAT, IA } from './ia.js';
 import { SND } from './audio.js';
 import { FX, efEsp, reaccionar } from './reacciones.js';
 import { PREF_DIF, REC, VIDAS, registrarTorneo, rivalActual } from './torneo.js';
-import { lanzarBey, potenciaEn } from './lanzamiento.js';
+import { lanzarBey, potenciaEn, puntoSalida } from './lanzamiento.js';
 import { crearRepeticion, lerpSnap, snap } from './repeticion.js';
 
 /** Se re-exportan para quien los importaba de aquí (antes vivían en este archivo). */
@@ -203,9 +203,8 @@ export function prepLanz(nueva) {
   G.hit = 0;
   G.cuenta = 0;
   G.lanzIA = IA.lanzamiento();
-  const d = EST.radio * 0.62;
-  lanzarB(G.j, -d, 0, 0, 0, 0);
-  lanzarB(G.r, d, 0, 0, 0, 0);
+  lanzarB(G.j, ...puntoSalida(-1), 0, 0, 0);
+  lanzarB(G.r, ...puntoSalida(1), 0, 0, 0);
   cambiar('LANZAMIENTO');
 }
 export function pulsar(a) {
