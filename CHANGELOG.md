@@ -25,6 +25,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Las capturas y los GIF del README pasan de `docs/img/` a `media/`: GitHub Pages ya no publica ~9 MB que la web no usa. Un test lo vigila (#68).
 - Dependabot solo propone parches y versiones menores de las acciones; las mayores se revisan a mano (#68).
 - La repetición sale de `partida.js` a `repeticion.js` (sin ciclo de imports) y el panel y las preferencias del online a `online-ui.js`; un test de arquitectura vigila las dos fronteras (#68).
+- Capturas del README rehechas con la versión actual: salida girada, letra del tipo y paleta nueva del menú y el garaje (#68).
 ### Añadido
 - Accesibilidad: paleta para daltonismo (botón *Colores* o tecla C), letra del tipo junto a cada peonza y región `aria-live` que anuncia fase, marcador y resultado (#68).
 - Pruebas de extremo a extremo en Chromium (`test/e2e/`, Playwright) dentro de la CI: partida contra la IA con la CSP de producción y online entre dos pestañas con señalización local, fin de ronda compartido y recarga del invitado (#68).
