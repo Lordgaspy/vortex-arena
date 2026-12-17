@@ -13,7 +13,7 @@ estrategias, modo torneo, habilidades, repetición a cámara lenta y sonido gene
 Sin motores de juego ni librerías. La versión web suena con golpes metálicos reales de dominio
 público (CC0, de Kenney; ver [créditos](docs/sonidos/CREDITOS.md)); el resto está programado.
 
-![Combate real de la versión web: el León usa su Embestida, la Tortuga su Renacer y el golpe final hace estallar la peonza rival a cámara lenta](media/combate-es.gif)
+![Combate real de la versión web: el León sale desde abajo a la izquierda, usa su Embestida y hace estallar a la Tortuga; luego, la repetición a cámara lenta](media/combate-es.gif)
 
 ### ▶ [Juégalo en el navegador](https://Lordgaspy.github.io/vortex-arena/) · o descárgalo y ejecútalo con Java ([cómo](#cómo-ejecutarlo))
 
