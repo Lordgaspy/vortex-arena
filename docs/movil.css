@@ -1,0 +1,32 @@
+/* Adaptación a móvil (táctil). Va aparte del bloque de estilos de index.html y se carga después,
+   así que estas reglas ganan a las de allí con la misma especificidad. */
+
+/* Pantalla de inicio: si el texto no cabe, la caja empieza arriba y se desplaza entera.
+   Con align-items:center la parte de arriba (título e idioma) quedaba fuera e inalcanzable. */
+#inicio{align-items:flex-start}
+#inicio .caja{margin:auto}
+
+#girar{display:none;margin:0;color:var(--soft);font-size:15px;text-align:center}
+
+/* Vertical: el lienzo 16:10 ocupa todo el ancho y se centra en el hueco entre la barra de
+   arriba y los controles, en vez de quedarse pegado arriba con media pantalla vacía. */
+@media(orientation:portrait){
+  .coarse #wrap{justify-content:center;padding:max(56px,env(safe-area-inset-top)) 0 calc(var(--joy) + 24px)}
+  .coarse canvas{border-radius:0}
+  .coarse #girar{display:block}
+}
+
+/* Horizontal: el lienzo usa toda la altura. El joystick y el botón de acción pueden rozar sus
+   esquinas de abajo, que en combate están vacías; el ancho se limita para que no tapen las
+   tarjetas del garaje ni el marcador. */
+@media(orientation:landscape){
+  .coarse{--joy:min(130px,36vh,18vw);--acc:min(92px,26vh,14vw)}
+  .coarse .joy{left:max(10px,env(safe-area-inset-left))}
+  .coarse #wrap{padding:4px 0}
+  .coarse canvas{max-width:calc(100vw - 2*var(--joy) + 30px);max-height:100%}
+  .coarse .arriba button,.coarse #menu-arriba button{font-size:13px;padding:0 8px;min-height:34px}
+  /* Los botones del menú (ayuda, idioma, efectos, online) en columna a la derecha, encima del
+     botón de acción, en vez de en fila sobre el título del lienzo. */
+  .coarse #menu-arriba{flex-direction:column;flex-wrap:wrap-reverse;align-items:flex-end;align-content:flex-end;gap:6px;
+    top:max(8px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));max-height:calc(100% - var(--acc) - 40px)}
+}
