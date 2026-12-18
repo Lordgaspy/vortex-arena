@@ -6,10 +6,12 @@
 import { G } from './partida.js';
 import { FX } from './reacciones.js';
 import { OPC } from './efectos.js';
+import { ACC } from './accesibilidad.js';
 import { SND, etiquetarSonido } from './audio.js';
 import { alCambiarIdioma, fijarIdioma, idiomaActual, t, traducirDOM } from './i18n.js';
 
 const CLAVE_VISTO = 'vortex-arena-inicio-visto';
+/** @type {(id: string) => any} */
 const $ = id => document.getElementById(id);
 
 export const inicioAbierto = () => !$('inicio').hidden;
@@ -29,7 +31,7 @@ function cerrarInicio() {
 }
 
 function marcarIdioma() {
-  for (const b of document.querySelectorAll('[data-idioma]')) b.setAttribute('aria-pressed', String(b.dataset.idioma === idiomaActual()));
+  for (const b of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-idioma]'))) b.setAttribute('aria-pressed', String(b.dataset.idioma === idiomaActual()));
   $('btn-idioma').textContent = idiomaActual() === 'es' ? 'English' : 'Español';
 }
 
@@ -45,10 +47,23 @@ function yaVisto() {
 function etiquetasVivas() {
   etiquetarSonido();
   etiquetaEfectos();
+  etiquetaColores();
 }
 /** Pone en los botones de efectos el nivel actual (menú y pausa). */
 export function etiquetaEfectos() {
   for (const b of document.querySelectorAll('.efectos')) b.textContent = t(OPC.etiqueta);
+}
+/** Pone en los botones de colores la paleta actual (menú y pausa). */
+export function etiquetaColores() {
+  for (const b of document.querySelectorAll('.colores')) {
+    b.textContent = t(ACC.etiqueta);
+    b.setAttribute('aria-pressed', String(ACC.daltonismo));
+  }
+}
+/** Cambia entre la paleta normal y la de daltonismo (botón o tecla C). */
+export function alternarColores() {
+  ACC.alternar();
+  etiquetaColores();
 }
 /** Cambia al siguiente nivel de efectos (botón o tecla E). */
 export function siguienteEfectos() {
@@ -71,7 +86,7 @@ export function instalarInicio() {
     cerrarInicio();
     $('btn-online').click(); // pide el nombre y crea la sala (online.js)
   });
-  for (const b of document.querySelectorAll('[data-idioma]'))
+  for (const b of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-idioma]')))
     b.addEventListener('click', () => {
       fijarIdioma(b.dataset.idioma);
       marcarIdioma();
@@ -82,6 +97,7 @@ export function instalarInicio() {
   });
   $('btn-ayuda').addEventListener('click', abrirInicio);
   for (const b of document.querySelectorAll('.efectos')) b.addEventListener('click', siguienteEfectos);
+  for (const b of document.querySelectorAll('.colores')) b.addEventListener('click', alternarColores);
   // Con el inicio abierto, el teclado no llega al juego: Enter o Espacio = jugar contra la IA
   addEventListener(
     'keydown',
@@ -97,7 +113,7 @@ export function instalarInicio() {
   );
   setInterval(() => {
     const menu = G.fase === 'MENU' && $('btn-online') && !$('btn-online').hidden;
-    $('btn-ayuda').hidden = $('btn-idioma').hidden = $('btn-efectos').hidden = !menu;
+    $('btn-ayuda').hidden = $('btn-idioma').hidden = $('btn-efectos').hidden = $('btn-colores').hidden = !menu;
   }, 250);
   // Primera visita (y no viene de un enlace de sala, que ya abre su propio panel)
   if (!yaVisto() && !new URL(location.href).searchParams.has('sala')) abrirInicio();

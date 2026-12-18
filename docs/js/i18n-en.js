@@ -68,10 +68,18 @@ export const EN = {
   'Efectos: todos': 'Effects: all',
   'Efectos: suaves': 'Effects: light',
   'Efectos: no': 'Effects: off',
+  'Colores: normales': 'Colours: normal',
+  'Colores: daltonismo': 'Colours: colour-blind',
+  'Menú principal.': 'Main menu.',
+  'Garaje: elige las piezas de tu peonza.': 'Garage: pick the parts of your top.',
+  'Torneo: elige rival.': 'Tournament: pick a rival.',
+  'Lanzamiento: elige ángulo y potencia.': 'Launch: pick angle and power.',
+  '¡Combate!': 'Fight!',
+  'Empate: ambas peonzas caen a la vez.': 'Draw: both tops fall at once.',
+  'Repetición del final.': 'Replay of the finish.',
   Lanzar: 'Launch',
   Habilidad: 'Skill',
   Saltar: 'Skip',
-  '¡Combate!': 'Fight!',
   Abandonar: 'Quit',
   Jugar: 'Play',
   Jugador: 'Player',
@@ -203,6 +211,7 @@ export const EN = {
 };
 
 /** [expresión, sustitución] para textos con datos. */
+/** @type {Array<[RegExp, string | ((...grupos: string[]) => string)]>} */
 export const PATRONES = [
   [/^Ángulo: (-?\d+)º$/, 'Angle: $1º'],
   [/^\+(\d+) PUNTOS? PARA TI$/, '+$1 POINT(S) FOR YOU'],
@@ -232,6 +241,13 @@ export const PATRONES = [
       }`,
   ],
   [/^Error de conexión \((.+)\)\.$/, 'Connection error ($1).'],
+  [/^Marcador: tú (\d+), (la IA|tu rival) (\d+)\.$/, (m, a, q, b) => `Score: you ${a}, ${q === 'la IA' ? 'the AI' : 'your rival'} ${b}.`],
+  [
+    /^(Ganas|La IA gana|Tu rival gana) la ronda por (DESGASTE|EXPULSIÓN|ESTALLIDO) \((\d+) puntos?\)\.$/,
+    (m, q, f, p) =>
+      `${{ Ganas: 'You win', 'La IA gana': 'The AI wins', 'Tu rival gana': 'Your rival wins' }[q]} the round by ${{ DESGASTE: 'spin-out', EXPULSIÓN: 'ring-out', ESTALLIDO: 'burst' }[f]} (${p} point${p === '1' ? '' : 's'}).`,
+  ],
+  [/^(Victoria|Derrota): (\d+) a (\d+)\.$/, (m, v, a, b) => `${v === 'Victoria' ? 'Victory' : 'Defeat'}: ${a} to ${b}.`],
   [/^(\d+) rivales cada vez más duros/, '$1 rivals, each tougher than the last'],
 ];
 

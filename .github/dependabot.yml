@@ -5,3 +5,15 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # Las versiones mayores se revisan a mano (pueden cambiar entradas o el Node que usan)
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+  # Dependencias de la prueba E2E (Playwright y el servidor de PeerJS); el juego no tiene
+  - package-ecosystem: npm
+    directory: /test/e2e
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']

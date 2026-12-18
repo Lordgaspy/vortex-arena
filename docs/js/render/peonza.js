@@ -69,6 +69,7 @@ export function aura(b, r, t, cB) {
 }
 export function cuchilla(est, r) {
   const p = new Path2D(),
+    /** @type {(rr: number, a: number) => [number, number]} */
     px = (rr, a) => [Math.cos(a) * rr, Math.sin(a) * rr];
   if (est === 'ATAQUE') {
     const ri = r * 0.48;

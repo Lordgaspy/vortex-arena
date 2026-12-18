@@ -3,7 +3,7 @@
  * ella con un destello, se queda un instante y se desvanece (~0,75 s). Neón con el color del tipo.
  * Solo pinta: los datos están en FX.animales (efectos.js) y las siluetas en siluetas.js.
  */
-import { TIPOS_PEONZA } from '../modelo.js';
+import { colorTipo } from '../accesibilidad.js';
 import { siluetaDe } from '../siluetas.js';
 import { FX } from '../reacciones.js';
 import { CX, CY, ctx, hex2, txt } from './lienzo.js';
@@ -24,7 +24,7 @@ export function animales() {
   for (const a of FX.animales) {
     const { b } = a,
       p = 1 - a.vida / a.vm, // 0 → 1
-      col = TIPOS_PEONZA[b.tipo]?.col ?? '#ffffff',
+      col = colorTipo(b.tipo) ?? '#ffffff',
       entra = Math.min(1, p / 0.22),
       esc = p < 0.22 ? 0.45 + 0.55 * salida(entra) : 1 + Math.max(0, p - 0.75) * 0.5,
       alfa = p < 0.08 ? p / 0.08 : p > 0.75 ? Math.max(0, 1 - (p - 0.75) / 0.25) : 1,

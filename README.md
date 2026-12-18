@@ -5,7 +5,7 @@
 [![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
 ![Sin dependencias](https://img.shields.io/badge/dependencias-0-brightgreen)
-![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20231-brightgreen)
+![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20237-brightgreen)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
 **Juego 2D de combates de peonzas** hecho en **Java 21 puro** (Swing + Java2D): física de peonza, IA con
@@ -13,7 +13,7 @@ estrategias, modo torneo, habilidades, repetición a cámara lenta y sonido gene
 Sin motores de juego ni librerías. La versión web suena con golpes metálicos reales de dominio
 público (CC0, de Kenney; ver [créditos](docs/sonidos/CREDITOS.md)); el resto está programado.
 
-![Combate real de la versión web: el León usa su Embestida, la Tortuga su Renacer y el golpe final hace estallar la peonza rival a cámara lenta](media/combate-es.gif)
+![Combate real de la versión web: el León sale desde abajo a la izquierda, usa su Embestida y hace estallar a la Tortuga; luego, la repetición a cámara lenta](media/combate-es.gif)
 
 ### ▶ [Juégalo en el navegador](https://Lordgaspy.github.io/vortex-arena/) · o descárgalo y ejecútalo con Java ([cómo](#cómo-ejecutarlo))
 
@@ -40,9 +40,10 @@ cada versión, los fallos que encontré y cómo los resolví.
 |---|---|
 | 🌐 **Online 1 contra 1** | Creas una sala, mandas el enlace y jugáis desde dos ordenadores, sin servidor propio (WebRTC con PeerJS). Cada uno pone su nombre y, si se corta la conexión, la partida espera 30 s a que vuelva el otro. Es una **demo técnica**: está probado con una red simulada en los tests, pero falta la prueba entre dos redes reales ([#30](https://github.com/Lordgaspy/vortex-arena/issues/30)), y el anfitrión juega sin retardo mientras el invitado ve el combate unos 150 ms tarde. |
 | 🤖 **IA con 3 dificultades** | Un sistema basado en reglas con motor de inferencia propio (atacar, esquivar o aguantar) que decide según el giro y la Integridad de las dos peonzas y **reconoce tu estilo de juego**. Pulsa `F3` en combate y te explica qué regla ha disparado y por qué. [Más abajo](#ia-basada-en-conocimiento-curso-de-ia) cómo apliqué el curso de IA. |
-| 🧩 **Tipos de peonza** | Ataque, Defensa, Resistencia y Equilibrio, según el estilo de tus piezas. Forman un ciclo: el Ataque gana a la Resistencia, la Resistencia a la Defensa (sus roces le dañan menos) y la Defensa al Ataque (casi no retrocede), cada uno alrededor del 60 %. El Equilibrio queda entre el 46 % y el 51 % contra todos. |
+| 🧩 **Tipos de peonza** | Ataque, Defensa, Resistencia y Equilibrio, según el estilo de tus piezas. Forman un ciclo: el Ataque gana a la Resistencia, la Resistencia a la Defensa (sus roces le dañan menos) y la Defensa al Ataque (casi no retrocede), cada uno alrededor del 63 %. El Equilibrio queda entre el 45 % y el 47 % contra todos. Las dos peonzas salen a 150° y a 30°, entre dos troneras, para que ningún lado tenga ventaja. |
 | 🦁 **Animales** | Cada peonza se llama como un animal de su tipo: depredadores en Ataque (León, Tigre, Pantera), coraza o púas en Defensa (Erizo, Armadillo, Pangolín), aguante en Resistencia (Tortuga, Lobo, Camello) y animales que solo atacan si los molestas en Equilibrio (Rinoceronte, Hipopótamo, Abeja). El Núcleo decide cuál. Al usar la habilidad, su animal aparece sobre la peonza con un destello (siluetas propias en `docs/js/siluetas.js`). |
 | ✨ **Efectos** | Chispas, temblor, estela del color del tipo que brilla más cuanto más gira, y zoom a cámara lenta en el golpe final. Botón *Efectos* (o tecla E): todos, suaves (sin temblor ni zoom, para móviles lentos o si mareas) o ninguno. No cambian la partida: tienen su propio azar. |
+| ♿ **Accesibilidad** | Botón *Colores* (o tecla C) con una paleta para daltonismo (Okabe-Ito), la letra del tipo junto a cada peonza (A, D, R, E) y una región `aria-live` que anuncia fase, marcador y resultado a los lectores de pantalla. Teclado completo y efectos suaves si el sistema pide menos movimiento. |
 | 📱 **Móvil** | Joystick virtual y botones que solo aparecen en pantallas táctiles. |
 | 🗣️ **ES / EN** | Sale en el idioma del navegador y se puede cambiar. |
 
@@ -105,6 +106,7 @@ cd vortex-arena
 ./run.sh          # compila y abre el juego
 ./test.sh         # compila y pasa los 61 tests (descarga JUnit 5 la primera vez)
 node --test test/web/*.test.mjs   # tests de la versión web (Node 22, sin instalar nada)
+(cd test/e2e && npm ci && npx playwright install chromium && node e2e.cjs)   # E2E en Chromium: IA y online
 python3 -m http.server -d docs    # versión web en local: http://localhost:8000 (los módulos ES no cargan con file://)
 ```
 
@@ -140,6 +142,7 @@ src/
 test/           61 tests JUnit 5: física, modelo, IA, torneo y reglas de la partida
 tools/          SimulacionIA (combates IA contra IA para equilibrar) y ExportarSonidos (WAV)
 test/web/       tests de la versión web (node --test): física, IA, partida y paridad con Java
+test/e2e/       E2E en Chromium con Playwright (partida contra la IA y online entre dos pestañas), solo CI
 docs/           versión web jugable (index.html + js/), capturas e historia del proyecto
 docs/js/        modelo, fisica, ia (+ motorReglas, reglasIA, patrones), partida (+ torneo, reacciones), audio, efectos, input, main y render/
 ```
@@ -225,7 +228,7 @@ medible. Esas reglas no están.
 
 ## Calidad
 
-- **61 tests en Java y 231 en la web** que comprueban leyes (conservación del momento, restitución, que el muro contenga...) en
+- **61 tests en Java y 237 en la web** que comprueban leyes (conservación del momento, restitución, que el muro contenga...) en
   vez de números concretos, para que sigan siendo válidos aunque se reequilibre el juego.
 - **Simulador de equilibrio**: combates IA contra IA con semilla para medir qué estilo gana y cuánto
   dura una ronda (`node test/web/jugabilidad.mjs garaje 1000 21` y `node test/web/finales.mjs`). Estado

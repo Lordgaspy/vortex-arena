@@ -2,6 +2,8 @@
  * Pantallas completas: menú, garaje, torneo, lanzamiento, fin de ronda/partida y repetición.
  */
 import { CAT, CATALOGO, CAT_ETQ, EST, EST_ETQ, HAB, TIPOS, TIPO_IDS, TIPOS_PEONZA, TIPO_PEONZA_IDS, habilidad, piezaWeb, stats } from '../modelo.js';
+import { colorTipo } from '../accesibilidad.js';
+import { GIRO_SALIDA } from '../lanzamiento.js';
 import { DIFICULTADES, DIF_IDS, ESTRAT, IA } from '../ia.js';
 import { DUR_LANZ, FIN, G, PTS_VICT, terminada } from '../partida.js';
 import { CONSEJO, REC, RIVALES, VIDAS, rivalActual } from '../torneo.js';
@@ -20,7 +22,8 @@ export function pantallaLanz() {
   arenaTransform();
   // El invitado online sale desde la derecha: su flecha apunta hacia la izquierda, como su lanzamiento
   const lado = G.online === 'INVITADO' ? -1 : 1;
-  const a = (G.angL * 70 * Math.PI) / 180,
+  // Girada como su salida (lanzamiento.js): la del jugador es la izquierda y la del invitado, la derecha
+  const a = (G.angL * 70 * Math.PI) / 180 - lado * GIRO_SALIDA,
     px = CX + G.j.x,
     py = CY + G.j.y,
     len = 70 + G.pot * 80,
@@ -205,17 +208,18 @@ export function pantallaGaraje() {
   // Tipo de peonza: lo deciden las piezas (3 del mismo estilo); los botones ponen las de referencia
   TIPO_PEONZA_IDS.forEach((k, i) => {
     const T = TIPOS_PEONZA[k],
+      col = colorTipo(k),
       act = pv.tipo === k,
       bx = 712 + i * 128;
     rrect(bx, 140, 120, 34, 10);
-    ctx.fillStyle = hex2(T.col, act ? 0.22 : 0.05);
+    ctx.fillStyle = hex2(col, act ? 0.22 : 0.05);
     ctx.fill();
-    ctx.strokeStyle = hex2(T.col, act ? 1 : selT ? 0.5 : 0.22);
+    ctx.strokeStyle = hex2(col, act ? 1 : selT ? 0.5 : 0.22);
     ctx.lineWidth = act ? 2 : 1;
     ctx.stroke();
-    txt(T.nombre, bx + 60, 163, 16, act ? T.col : C.suave);
+    txt(T.nombre, bx + 60, 163, 16, act ? col : C.suave);
   });
-  txt((selT ? '◀ ▶  ' : '') + 'Tipo: ' + TIPOS_PEONZA[pv.tipo].desc, 712, 198, 14, TIPOS_PEONZA[pv.tipo].col, -1, 500);
+  txt((selT ? '◀ ▶  ' : '') + 'Tipo: ' + TIPOS_PEONZA[pv.tipo].desc, 712, 198, 14, colorTipo(pv.tipo), -1, 500);
   const g = ctx.createRadialGradient(px, py, 0, px, py, 170);
   g.addColorStop(0, 'rgba(0,240,255,0.16)');
   g.addColorStop(1, 'rgba(0,0,0,0)');

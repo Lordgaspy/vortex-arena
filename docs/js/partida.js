@@ -9,7 +9,6 @@ import {
   CAT,
   CATALOGO,
   EST,
-  LEN_ESTELA,
   TIPO_IDS,
   TIPOS_PEONZA,
   TIPO_PEONZA_IDS,
@@ -25,9 +24,10 @@ import {
 import { activarEspecial, pasoFisica, reiniciarFisica } from './fisica.js';
 import { DIF_IDS, DIFICULTADES, ESTRAT, IA } from './ia.js';
 import { SND } from './audio.js';
-import { FX, crearFX, efEsp, reaccionar, usarFX } from './reacciones.js';
+import { FX, efEsp, reaccionar } from './reacciones.js';
 import { PREF_DIF, REC, VIDAS, registrarTorneo, rivalActual } from './torneo.js';
-import { lanzarBey, potenciaEn } from './lanzamiento.js';
+import { lanzarBey, potenciaEn, puntoSalida } from './lanzamiento.js';
+import { crearRepeticion, lerpSnap, snap } from './repeticion.js';
 
 /** Se re-exportan para quien los importaba de aquí (antes vivían en este archivo). */
 export { lanzarBey, FX, efEsp };
@@ -203,9 +203,8 @@ export function prepLanz(nueva) {
   G.hit = 0;
   G.cuenta = 0;
   G.lanzIA = IA.lanzamiento();
-  const d = EST.radio * 0.62;
-  lanzarB(G.j, -d, 0, 0, 0, 0);
-  lanzarB(G.r, d, 0, 0, 0, 0);
+  lanzarB(G.j, ...puntoSalida(-1), 0, 0, 0);
+  lanzarB(G.r, ...puntoSalida(1), 0, 0, 0);
   cambiar('LANZAMIENTO');
 }
 export function pulsar(a) {
@@ -305,91 +304,12 @@ export function finPartida() {
     guardarSiTermina();
   }
 }
-// ---- Repetición (Memento): fotos del estado + eventos de los últimos 3 s
-export const snap = b => ({
-  x: b.x,
-  y: b.y,
-  ang: b.ang,
-  rpm: b.rpm,
-  rpmMax: b.rpmMax,
-  integridad: b.integridad,
-  espiritu: b.espiritu,
-  esp: b.esp,
-  prec: b.prec,
-  tFuera: b.tFuera,
-  estado: b.estado,
-  renacerUsado: b.renacerUsado,
+// La repetición (fotos de los últimos 3 s y su reproducción) está en repeticion.js
+export { lerpSnap, snap };
+export const { grabar, tocaRep, iniciarRep, finRep, actualizarRep } = crearRepeticion(G, {
+  cambiar: f => cambiar(f),
+  procesarEvento: (e, conHit) => procesarEvento(e, conHit),
 });
-export const lerpSnap = (a, b, t) => {
-  const o = { ...(t < 0.5 ? a : b) };
-  for (const k of ['x', 'y', 'ang', 'rpm', 'integridad', 'espiritu', 'esp', 'prec', 'tFuera'])
-    o[k] = a[k] + (b[k] - a[k]) * t;
-  o.rpmMax = b.rpmMax;
-  return o;
-};
-export function grabar(dt, ev) {
-  G.grab.push({ dt, j: snap(G.j), r: snap(G.r), ev });
-  G.grabT += dt;
-  while (G.grabT - G.grab[0].dt > 3) G.grabT -= G.grab.shift().dt;
-}
-export const tocaRep = () => !G.online && !G.repVista && (G.fin === 'ESTALLIDO' || G.fin === 'EXPULSION');
-export function iniciarRep() {
-  G.repVista = true;
-  const R = { fotos: G.grab.slice(), t: 0, sig: 0, realJ: G.j, realR: G.r, realFX: FX };
-  R.total = R.fotos.reduce((s, f) => s + f.dt, 0);
-  const copia = b =>
-    crearBey(
-      b.nombre,
-      CAT.map(k => b.piezas[k]),
-    );
-  G.j = copia(R.realJ);
-  G.r = copia(R.realR);
-  usarFX(crearFX());
-  if (R.fotos.length) {
-    Object.assign(G.j, R.fotos[0].j);
-    Object.assign(G.r, R.fotos[0].r);
-  }
-  G.rep = R;
-  cambiar('REPETICION');
-}
-export function finRep() {
-  const R = G.rep;
-  if (!R) return;
-  G.j = R.realJ;
-  G.r = R.realR;
-  usarFX(R.realFX);
-  G.rep = null;
-  cambiar('FIN_RONDA');
-  G.tf = 1.0;
-}
-export function actualizarRep(dt) {
-  const R = G.rep,
-    dl = dt * 0.35;
-  R.t += dl;
-  FX.update(dl);
-  if (!R.fotos.length || R.t >= R.total) {
-    finRep();
-    return;
-  }
-  let acc = 0,
-    i = 0;
-  while (i < R.fotos.length - 1 && acc + R.fotos[i].dt < R.t) {
-    acc += R.fotos[i].dt;
-    i++;
-  }
-  const a = R.fotos[i],
-    b = R.fotos[Math.min(i + 1, R.fotos.length - 1)],
-    f = a.dt > 0 ? Math.min(1, (R.t - acc) / a.dt) : 0;
-  for (const [bey, ka] of [
-    [G.j, 'j'],
-    [G.r, 'r'],
-  ]) {
-    Object.assign(bey, lerpSnap(a[ka], b[ka], f));
-    bey.estela.push(bey.x, bey.y);
-    if (bey.estela.length > LEN_ESTELA * 2) bey.estela.splice(0, 2);
-  }
-  for (; R.sig <= i; R.sig++) for (const e of R.fotos[R.sig].ev) procesarEvento(e, false);
-}
 /**
  * Efectos y sonido de un evento de la física. `conHit`: si el golpe congela la partida un instante
  * (hit-stop); la repetición y el invitado online lo reproducen sin congelar.

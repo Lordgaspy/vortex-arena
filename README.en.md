@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
-![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20231-brightgreen)
+![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20237-brightgreen)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **A 2D spinning-top battle game** I first built in **plain Java 21** (Swing + Java2D) and then took to the
@@ -12,7 +12,7 @@ browser. It has spinning-top physics, an AI opponent, a tournament mode, special
 sound generated in code. No game engine and no libraries. The web version plays real public-domain metal
 impacts (CC0, by Kenney; see the [credits](docs/sonidos/CREDITOS.md)); everything else is programmed.
 
-![A real fight in the web version: the Lion uses its Rush, the Tortoise its Revive and the final hit bursts the rival top in slow motion](media/combate-en.gif)
+![A real fight in the web version: the Lion launches from the lower left, uses its Rush and bursts the Tortoise; then the slow-motion replay](media/combate-en.gif)
 
 ### ▶ [Play it in your browser](https://Lordgaspy.github.io/vortex-arena/) · or run the Java version ([how](#running-it))
 
@@ -31,6 +31,7 @@ automated tests and continuous integration**.
 | 🤖 **AI with 3 difficulties** | A rule-based system with its own inference engine (attack, dodge or hold) that decides from both tops' spin and Integrity and **recognises your play style**. Press `F3` during a fight and it explains which rule fired and why. See [how I applied my AI course](#knowledge-based-ai-ai-course). |
 | 🧩 **Top types** | Attack, Defense, Stamina and Balance, from the style of your parts. They form a cycle: Attack beats Stamina, Stamina beats Defense (grazes hurt it less) and Defense beats Attack (it barely gets knocked back), each around 60 %. Balance sits at 46-51 % against all. |
 | 🦁 **Animals** | Every top is named after an animal of its type: predators for Attack (Lion, Tiger, Panther), armour or spines for Defense (Hedgehog, Armadillo, Pangolin), endurance for Stamina (Tortoise, Wolf, Camel) and animals that only fight when provoked for Balance (Rhino, Hippo, Bee). The Core picks which one. When you use your skill, its animal flashes above the top (hand-made outlines in `docs/js/siluetas.js`). |
+| ♿ **Accessibility** | *Colours* button (or C key) with a colour-blind palette (Okabe-Ito), the type letter next to each top (A, D, S, B) and an `aria-live` region that announces phase, score and result to screen readers. Full keyboard play and light effects when the system asks for reduced motion. |
 | ✨ **Effects** | Sparks, screen shake, a trail in the type colour that glows brighter the faster the top spins, and a slow-motion zoom on the final blow. *Effects* button (or E key): all, light (no shake or zoom, for slow phones or motion sickness) or off. They never change the match: they have their own randomness. |
 | 📱 **Mobile** | Virtual joystick and buttons that only appear on touch screens. |
 | 🗣️ **ES / EN** | Starts in your browser's language, and you can switch. |
@@ -63,6 +64,7 @@ cd vortex-arena
 ./run.sh                          # Java version (needs JDK 21)
 ./test.sh                         # 61 JUnit 5 tests
 node --test test/web/*.test.mjs   # web tests (Node 22, nothing to install)
+(cd test/e2e && npm ci && npx playwright install chromium && node e2e.cjs)   # E2E in Chromium: AI and online
 python3 -m http.server -d docs    # web version at http://localhost:8000
 ```
 

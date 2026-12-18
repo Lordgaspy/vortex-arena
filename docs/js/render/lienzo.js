@@ -4,7 +4,7 @@
 import { clamp } from '../modelo.js';
 import { t } from '../i18n.js';
 
-export const cv = document.getElementById('c'),
+export const cv = /** @type {HTMLCanvasElement} */ (document.getElementById('c')),
   ctx = cv.getContext('2d');
 export const W = 1280,
   H = 800,

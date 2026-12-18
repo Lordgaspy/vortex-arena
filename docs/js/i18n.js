@@ -48,7 +48,7 @@ export function t(s) {
   if (hecho !== undefined) return hecho;
   let o = s;
   const pat = PATRONES.find(([re]) => re.test(s));
-  if (pat) o = s.replace(pat[0], pat[1]);
+  if (pat) o = s.replace(pat[0], /** @type {any} */ (pat[1]));
   else {
     for (const [es, en] of FRASES) if (o.includes(es)) o = o.split(es).join(en);
     if (o === s && faltan.size < MAX_FALTAN) faltan.add(s);
@@ -75,11 +75,11 @@ export const alCambiarIdioma = cb => oyentes.push(cb);
 export function traducirDOM(raiz = globalThis.document) {
   if (!raiz) return;
   raiz.documentElement && (raiz.documentElement.lang = idioma);
-  for (const el of raiz.querySelectorAll('[data-t]')) {
+  for (const el of /** @type {NodeListOf<HTMLElement>} */ (raiz.querySelectorAll('[data-t]'))) {
     el.dataset.es ??= el.textContent;
     el.textContent = t(el.dataset.es);
   }
-  for (const el of raiz.querySelectorAll('[data-t-aria]')) {
+  for (const el of /** @type {NodeListOf<HTMLElement>} */ (raiz.querySelectorAll('[data-t-aria]'))) {
     el.dataset.esAria ??= el.getAttribute('aria-label');
     el.setAttribute('aria-label', t(el.dataset.esAria));
   }

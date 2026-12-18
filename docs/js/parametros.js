@@ -62,7 +62,9 @@ export const F = {
   ESC: 1000, // escala del impulso a "intensidad" de choque
 
   // ---- Daño (= Java salvo DANO, que compensa los choques más vivos del ajuste de finales)
-  DANO: 0.71, // solo web (Java 0.74): integridad perdida por unidad de daño
+  // 0,71 → 0,67 al girar las salidas (lanzamiento.js): los choques de salida son más de frente y el
+  // desgaste subía; así los finales vuelven a ~50 % desgaste, ~29 % expulsión y ~21 % estallido.
+  DANO: 0.67, // solo web (Java 0.74): integridad perdida por unidad de daño
   PRPM: 22, // RPM perdidas por unidad de daño (se divide por la inercia relativa: solo web)
   CD: 0.09, // enfriamiento entre choques (s)
   UCRIT: 14, // intensidad mínima para un crítico
@@ -132,8 +134,10 @@ export const BONUS_TIPO = {
   //  - roce (Resistencia, "Roce"): fracción del daño que no le hacen los roces lentos (acercamiento
   //    < F.V_ROCE). La Defensa casi parada la rompía a base de roces; el Ataque golpea rápido y le
   //    sigue ganando.
+  //  Con las salidas giradas (auditoría v2, M3) la Defensa perdía terreno ante el Ataque: defensa
+  //  1,05 → 1,08 y ancla 0,6 → 0,7 dejan el ciclo en ~63 % por enlace (jugabilidad.mjs, ciclo).
   ATAQUE: { impacto: 1, defensa: 1, fric: 1, agi: 0, empuje: 1.3, ancla: 0, roce: 0 },
-  DEFENSA: { impacto: 1, defensa: 1.05, fric: 1, agi: 0, empuje: 1, ancla: 0.6, roce: 0 },
+  DEFENSA: { impacto: 1, defensa: 1.08, fric: 1, agi: 0, empuje: 1, ancla: 0.7, roce: 0 },
   RESISTENCIA: { impacto: 1, defensa: 1.15, fric: 0.8, agi: 0, empuje: 1, ancla: 0, roce: 0.1 },
   // Equilibrio queda fuera del ciclo: con 54 de las 81 combinaciones es lo que monta casi todo el
   // mundo, y perdía el 63 % contra el Ataque. Un anclaje parcial y algo de defensa lo dejan en

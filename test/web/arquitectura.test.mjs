@@ -40,7 +40,7 @@ test('el núcleo de la simulación solo importa módulos del núcleo', () => {
 });
 
 /** Módulos de juego que partida.js puede usar: el torneo (datos y récords) y las reacciones. */
-const JUEGO = ['torneo.js', 'reacciones.js'];
+const JUEGO = ['torneo.js', 'reacciones.js', 'repeticion.js'];
 
 test('partida.js no depende de la red, el render ni la entrada', () => {
   const EXCEPCIONES = ['audio.js']; // solo puede encogerse (efectos.js salió el 16-dic a reacciones.js)
@@ -48,10 +48,17 @@ test('partida.js no depende de la red, el render ni la entrada', () => {
     assert.ok(NUCLEO.includes(i) || JUEGO.includes(i) || EXCEPCIONES.includes(i), `partida.js importa ${i}`);
 });
 
-test('torneo.js solo usa el núcleo; reacciones.js, el núcleo, los efectos y el audio (sin ciclos con partida)', () => {
+test('torneo.js solo usa el núcleo; repeticion.js, el núcleo y las reacciones; reacciones.js, el núcleo, los efectos y el audio (sin ciclos con partida)', () => {
   for (const i of importsDe('torneo.js')) assert.ok(NUCLEO.includes(i), `torneo.js importa ${i}`);
+  for (const i of importsDe('repeticion.js'))
+    assert.ok(NUCLEO.includes(i) || i === 'reacciones.js', `repeticion.js importa ${i}`);
   for (const i of importsDe('reacciones.js'))
     assert.ok(NUCLEO.includes(i) || ['efectos.js', 'audio.js'].includes(i), `reacciones.js importa ${i}`);
+});
+
+test('online-ui.js (panel y preferencias) no importa la partida ni el online', () => {
+  for (const i of importsDe('online-ui.js'))
+    assert.ok(['i18n.js', 'red/protocolo.js', 'red/transporte-peerjs.js'].includes(i), `online-ui.js importa ${i}`);
 });
 
 test('los módulos de red/ no importan la partida, el online ni el render', () => {

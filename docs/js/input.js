@@ -4,7 +4,7 @@
  * joystick además a un vector analógico en `G.stick`.
  */
 import { SND } from './audio.js';
-import { siguienteEfectos } from './inicio.js';
+import { alternarColores, siguienteEfectos } from './inicio.js';
 import { t as tr } from './i18n.js';
 import { G, elegirTipo, pulsar, sePuedeRepetir } from './partida.js';
 import { PREF_DIF } from './torneo.js';
@@ -33,6 +33,7 @@ const aLogico = e => {
   const r = cv.getBoundingClientRect();
   return [((e.clientX - r.left) * W) / r.width, ((e.clientY - r.top) * H) / r.height];
 };
+/** @param {number[]} p punto lógico [x, y] */
 const aArena = ([lx, ly]) => [(lx - CX) / ESC_A, (ly - CY) / ESC_A];
 
 /** Registra teclado, botones táctiles y puntero sobre el lienzo. Se llama una vez desde main.js. */
@@ -50,6 +51,10 @@ export function instalarEntrada() {
     }
     if (e.code === 'KeyE') {
       siguienteEfectos();
+      return;
+    }
+    if (e.code === 'KeyC') {
+      alternarColores();
       return;
     }
     if (e.code === 'Escape' && teclaEscape(pausa, pausable()) !== 'SALIR') {
@@ -154,6 +159,7 @@ export function instalarEntrada() {
 
 let pausa = false;
 let faseBotones = null;
+/** @type {(id: string) => any} */
 const $ = id => document.getElementById(id);
 
 /** Online no se pausa: el otro jugador seguiría jugando (y el host simula para los dos). */
@@ -281,7 +287,7 @@ function instalarTactil() {
   );
   instalarJoystick();
   for (const id of ['principal', 'atras']) botonAccion($(id));
-  for (const btn of document.querySelectorAll('#pausa button[data-a]'))
+  for (const btn of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#pausa button[data-a]')))
     btn.addEventListener('click', () => {
       const a = btn.dataset.a;
       fijarPausa(false);

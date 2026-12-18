@@ -58,6 +58,7 @@
       <button data-a="REINICIAR" id="repetir-lanz" data-t>Repetir lanzamiento</button>
       <button data-a="SALIR" id="rendirse" data-t>Rendirse</button>
       <button id="pausa-efectos" class="efectos">Efectos: todos</button>
+      <button id="pausa-colores" class="colores">Colores: normales</button>
     </div>
   </div>
 </div>
@@ -65,10 +66,13 @@
   <button id="btn-ayuda" hidden data-t>Cómo se juega</button>
   <button id="btn-idioma" hidden aria-label="Idioma / Language">ES · EN</button>
   <button id="btn-efectos" class="efectos" hidden title="E">Efectos: todos</button>
+  <button id="btn-colores" class="colores" hidden title="C">Colores: normales</button>
   <button id="btn-online" hidden data-t>Jugar online</button>
   <button id="btn-sonido" aria-pressed="false" aria-label="Silenciar (M)" title="Silenciar (M)">🔊</button>
 </div>
 <div id="online-estado" role="status" hidden></div>
+<!-- Lo que pasa en el lienzo, para lectores de pantalla (accesibilidad.js) -->
+<div id="anuncio" class="solo-lector" role="status" aria-live="polite"></div>
 <div id="online-panel" role="dialog" aria-modal="true" aria-labelledby="op-titulo" hidden>
   <div class="caja">
     <h2 id="op-titulo">Partida online</h2>

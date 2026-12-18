@@ -13,6 +13,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Online: la red se atiende con un temporizador propio y no solo desde requestAnimationFrame. Cambiar de pestaña o bloquear el móvil ya no corta la partida (se queda quieta y sigue); el invitado que oculta la pestaña suelta el mando y ve un aviso si es el host quien la oculta (#68).
 - Online: el invitado coloca las fotos del host por su tick y no por cuándo llegan, y extrapola hasta 100 ms si faltan; con pérdidas de red el movimiento ya no da tirones (#68).
 - Online: si el invitado recarga la pestaña en plena partida, vuelve solo como el mismo jugador (sesión en sessionStorage, comprobando al host); el fin de ronda y de partida sigue cuando confirman los dos, o 10 s después del primero (#68).
+- Ningún lado del estadio tiene ventaja: las peonzas salen a 150° y a 30° (entre dos troneras) en vez de a 180° y 0°. Antes el lado derecho ganaba el 53 % de los combates espejo; ahora el 50,6 %. Daño 0,71 → 0,67 y la Defensa (1,08, anclaje 0,7) reajustados para mantener los finales y el ciclo de tipos (#68).
 ### Seguridad
 - Online: solo se aceptan conexiones con serialización JSON y hay un límite de bytes por segundo además del de mensajes (#68).
 - Online: al reconectar, el host demuestra que es el mismo (firma con HMAC-SHA-256 un reto del invitado con el secreto de la sala); quien ocupe el id de la sala sabiendo el código ya no puede suplantarlo. Protocolo v3 (#68).
@@ -22,6 +23,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - CI: caché del JAR de JUnit (Maven Central responde 429), acciones fijadas por SHA con Dependabot, sin ejecuciones dobles, con tiempo máximo, y la simulación de Java falla si un estilo pasa del 75 %. Si las huellas fallan con otro Node, el test lo avisa (#68).
 - El ping online es el menor de las últimas 5 medidas (no salta con el jitter y no se infla con un eco retrasado); las traducciones al inglés se recuerdan (unas 10 veces más rápidas por frame) y la lista de textos sin traducir tiene tope (#68).
 - Las capturas y los GIF del README pasan de `docs/img/` a `media/`: GitHub Pages ya no publica ~9 MB que la web no usa. Un test lo vigila (#68).
+- Dependabot solo propone parches y versiones menores de las acciones; las mayores se revisan a mano (#68).
+- La repetición sale de `partida.js` a `repeticion.js` (sin ciclo de imports) y el panel y las preferencias del online a `online-ui.js`; un test de arquitectura vigila las dos fronteras (#68).
+- Capturas del README rehechas con la versión actual: salida girada, letra del tipo y paleta nueva del menú y el garaje (#68).
+- GIF del README rehecho con la versión actual (salida girada y letra del tipo), en español y en inglés (#68).
+### Añadido
+- Accesibilidad: paleta para daltonismo (botón *Colores* o tecla C), letra del tipo junto a cada peonza y región `aria-live` que anuncia fase, marcador y resultado (#68).
+- Pruebas de extremo a extremo en Chromium (`test/e2e/`, Playwright) dentro de la CI: partida contra la IA con la CSP de producción y online entre dos pestañas con señalización local, fin de ronda compartido y recarga del invitado (#68).
+- Comprobación de tipos de todo `docs/js` con los JSDoc (`tsconfig.json`, `tsc` 7.0.2 en la CI, sin compilar). Encontró una traducción repetida y varios accesos al DOM sin tipo (#68).
 
 ## [2.0.0] - 2026-12-16
 La versión web pasa a ser la principal: juego completo en el navegador, online con amigos, tipos de

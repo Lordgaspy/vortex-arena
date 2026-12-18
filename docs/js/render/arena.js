@@ -1,11 +1,12 @@
 /**
  * Dibujo de la arena: estadio (cacheado en un canvas aparte), estelas, indicador de control y partículas.
  */
-import { EST, TIPOS_PEONZA, enJuego, ratio } from '../modelo.js';
+import { EST, enJuego, ratio } from '../modelo.js';
+import { colorTipo, letraTipo } from '../accesibilidad.js';
 import { OPC } from '../efectos.js';
 import { G } from '../partida.js';
 import { FX } from '../reacciones.js';
-import { C, CX, CY, ESC_A, circ, ctx, hex2, txt } from './lienzo.js';
+import { C, CX, CY, ESC_A, FONT, circ, ctx, hex2, txt } from './lienzo.js';
 import { dibujarBey } from './peonza.js';
 import { animales } from './animal.js';
 import { ix, iy } from './interpolacion.js';
@@ -34,7 +35,7 @@ export function estadio() {
     [0.35, '#171d42'],
     [0.75, '#0d1029'],
     [1, '#05060f'],
-  ].forEach(([o, k]) => gr.addColorStop(o, k));
+  ].forEach(([o, k]) => gr.addColorStop(/** @type {number} */ (o), /** @type {string} */ (k)));
   g.fillStyle = gr;
   g.beginPath();
   g.arc(c, c, R, 0, 7);
@@ -134,7 +135,7 @@ export function estela(b) {
     n = e.length / 2;
   if (!OPC.v.estela || n < 2 || b.estado === 'ESTALLADA') return;
   const base = (b.estado === 'FUERA' ? Math.max(0, 1 - b.tFuera) : 1) * (0.35 + 0.65 * ratio(b)),
-    col = TIPOS_PEONZA[b.tipo]?.col ?? b.piezas.ANILLO.color,
+    col = colorTipo(b.tipo) ?? b.piezas.ANILLO.color,
     brillo = Math.max(0, ratio(b) - 0.35) / 0.65; // 0 con poco giro, 1 al máximo
   ctx.save();
   ctx.lineCap = 'round';
@@ -231,6 +232,30 @@ export function indicador(j) {
   }
   ctx.restore();
 }
+/**
+ * Letra del tipo (A/D/R/E) en una chapita junto a la peonza: el tipo no se distingue solo por el
+ * color (auditoría v2, M6). No gira con la peonza para que se lea.
+ */
+export function letraDeTipo(b) {
+  const col = colorTipo(b.tipo);
+  if (!col) return;
+  const x = CX + ix(b) + b.radio * 0.78,
+    y = CY + iy(b) + b.radio * 0.78;
+  ctx.save();
+  ctx.fillStyle = 'rgba(8,10,24,0.85)';
+  ctx.strokeStyle = col;
+  ctx.lineWidth = 1.5;
+  circ(x, y, 10);
+  ctx.fill();
+  ctx.stroke();
+  // fillText directo: la letra ya viene traducida y t() la apuntaría como "sin traducir"
+  ctx.font = `700 13px ${FONT}`;
+  ctx.fillStyle = col;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(letraTipo(b.tipo), x, y + 5);
+  ctx.restore();
+}
 export function arenaTransform() {
   ctx.translate(CX, CY);
   ctx.scale(ESC_A, ESC_A);
@@ -260,6 +285,7 @@ export function arena() {
         if (a > 0) dibujarBey(b, CX + ix(b), CY + iy(b), 1 + b.tFuera * 0.5, a, G.tg);
       } else dibujarBey(b, CX + ix(b), CY + iy(b), 1, 1, G.tg);
     }
+    for (const b of [r, j]) if (b.estado !== 'ESTALLADA' && b.estado !== 'FUERA') letraDeTipo(b);
     indicador(j);
     if (j.estado !== 'ESTALLADA' && !(j.estado === 'FUERA' && j.tFuera > 1)) {
       const x = CX + ix(j),
