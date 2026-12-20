@@ -51,6 +51,8 @@ cada versión, los fallos que encontré y cómo los resolví.
 
 | | |
 |---|---|
+| ![Pantalla de inicio](media/10-inicio.png) | ![Sala online creada](media/11-online-sala.png) |
+| **Inicio**: cómo se juega y a qué modo entrar (ES / EN) | **Online**: creas la sala y mandas el enlace |
 | ![Menú](media/01-menu.png) | ![Torneo](media/03-torneo.png) |
 | **Menú**: combate rápido (eliges estadio) o torneo | **Torneo**: 4 rivales cada vez más difíciles, 3 vidas |
 | ![Garaje](media/02-garaje.png) | ![Lanzamiento](media/04-lanzamiento.png) |
@@ -59,6 +61,10 @@ cada versión, los fallos que encontré y cómo los resolví.
 | **Combate**: guías tu peonza mientras pierde giro | **Habilidades**: cada núcleo tiene la suya (aquí, el Escudo) |
 | ![Repetición](media/07-repeticion.png) | ![Victoria](media/08-victoria.png) |
 | **Repetición** a cámara lenta tras un estallido o una expulsión | **Victoria**: y a por el siguiente rival |
+
+![Combate online visto desde las dos ventanas: cada jugador ve su peonza como «TÚ»](media/12-online.png)
+
+**Online 1 contra 1**: la misma partida en las dos ventanas. Cada uno ve su peonza como «TÚ» y el marcador desde su lado.
 
 **Objetivo:** el primero en llegar a 3 puntos gana la partida.
 
@@ -270,8 +276,7 @@ medible. Esas reglas no están.
 | 0.5 | Refactorización profesional: paquetes, tests, encapsulación, renderers, patrón State |
 | 1.0 | Menú, torneo, estadios, repetición, dificultad de la IA, récords, CI y nuevo nombre |
 | 2.0 | Web como versión principal: paso fijo, física más creíble, táctil, IA con máquina de estados y basada en reglas, tipos de peonza con ciclo de ventajas, online, inicio e idioma ES/EN, animales con su silueta en la habilidad, cámara lenta en el golpe final y sonido real CC0 ([ROADMAP](ROADMAP.md)) |
-| 2.0.1 | Arreglos de la auditoría de la 2.0: online más robusto (reconexión, pestaña en segundo plano, recarga del invitado, host autenticado, ocultar la IP), salidas sin ventaja de lado, accesibilidad, pruebas E2E y adaptación a la pantalla del móvil ([CHANGELOG](CHANGELOG.md)) |
-| 3.0 (próxima) | Ranking mundial con API propia en Spring Boot y PostgreSQL, online de 3 jugadores y torneo online |
+| 2.0.1 | Arreglos de la auditoría de la 2.0: online más robusto (reconexión, pestaña en segundo plano, recarga del invitado, host autenticado, ocultar la IP), salidas sin ventaja de lado, accesibilidad, pruebas E2E y adaptación a la pantalla del móvil ([CHANGELOG](CHANGELOG.md)). **Versión final**: lo que queda está en [Ideas futuras](ROADMAP.md#ideas-futuras) |
 
 👉 Detalle completo, fallos y soluciones en **[docs/HISTORIA.md](docs/HISTORIA.md)** · [CHANGELOG](CHANGELOG.md)
 
