@@ -4,7 +4,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+## [2.0.1] - 2026-12-20
+Versión de mantenimiento: los 22 arreglos de la auditoría de la 2.0.0 (#68) y el juego adaptado a la
+pantalla del móvil (#82). Sin cambios en Java. 237 tests web (`node --test`), 61 tests Java y pruebas
+E2E en Chromium en la CI.
+
 ### Corregido
+- Móvil: el juego se adapta a la pantalla. En la pantalla de inicio se llega al título y al idioma, en vertical el estadio
+  queda centrado con el aviso de girar el móvil, y en horizontal usa toda la altura y los botones del menú pasan a una
+  columna a la derecha en vez de tapar el título (`docs/movil.css`) (#82, PR #83).
 - R solo repite el lanzamiento en los primeros 1,5 s del combate rápido; en el torneo ya no reinicia la ronda sin coste (#68).
 - Cada ronda empieza sin el enfriamiento de choques de la anterior y las chispas salen del color de la peonza que embiste (#68).
 - Online: un corte del servidor de salas ya no cierra una partida en marcha (el canal directo sigue vivo); LLENA durante una reconexión se reintenta, y una conexión que no saluda ya no ocupa el sitio del invitado (#68).
@@ -23,6 +31,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - CI: caché del JAR de JUnit (Maven Central responde 429), acciones fijadas por SHA con Dependabot, sin ejecuciones dobles, con tiempo máximo, y la simulación de Java falla si un estilo pasa del 75 %. Si las huellas fallan con otro Node, el test lo avisa (#68).
 - El ping online es el menor de las últimas 5 medidas (no salta con el jitter y no se infla con un eco retrasado); las traducciones al inglés se recuerdan (unas 10 veces más rápidas por frame) y la lista de textos sin traducir tiene tope (#68).
 - Las capturas y los GIF del README pasan de `docs/img/` a `media/`: GitHub Pages ya no publica ~9 MB que la web no usa. Un test lo vigila (#68).
+- Playwright de las pruebas E2E 1.63.0 → 1.66.0 (PR #93).
 - Dependabot solo propone parches y versiones menores de las acciones; las mayores se revisan a mano (#68).
 - La repetición sale de `partida.js` a `repeticion.js` (sin ciclo de imports) y el panel y las preferencias del online a `online-ui.js`; un test de arquitectura vigila las dos fronteras (#68).
 - Capturas del README rehechas con la versión actual: salida girada, letra del tipo y paleta nueva del menú y el garaje (#68).
