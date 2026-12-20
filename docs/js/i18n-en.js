@@ -84,6 +84,7 @@ export const EN = {
   Jugar: 'Play',
   Jugador: 'Player',
   'Tu nombre': 'Your name',
+  'Gira el móvil para ver el estadio en grande': 'Turn your phone sideways to see the stadium bigger',
 
   // ---- Online
   Cancelar: 'Cancel',
