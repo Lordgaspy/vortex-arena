@@ -38,13 +38,13 @@ cada versión, los fallos que encontré y cómo los resolví.
 
 | | |
 |---|---|
-| 🌐 **Online 1 contra 1** | Creas una sala, mandas el enlace y jugáis desde dos ordenadores, sin servidor propio (WebRTC con PeerJS). Cada uno pone su nombre y, si se corta la conexión, la partida espera 30 s a que vuelva el otro. Es una **demo técnica**: está probado con una red simulada en los tests, pero falta la prueba entre dos redes reales ([#30](https://github.com/Lordgaspy/vortex-arena/issues/30)), y el anfitrión juega sin retardo mientras el invitado ve el combate unos 150 ms tarde. |
+| 🌐 **Online 1 contra 1** | Creas una sala, mandas el enlace y jugáis desde dos ordenadores, sin servidor propio (WebRTC con PeerJS). Cada uno pone su nombre y, si se corta la conexión, la partida espera 30 s a que vuelva el otro. Está probado entre dos ordenadores reales ([#30](https://github.com/Lordgaspy/vortex-arena/issues/30)) y con pruebas E2E entre dos pestañas en la CI; aguanta cambiar de pestaña, recargar la del invitado y cortes del servidor de salas. Si no quieres que el rival vea tu IP pública, marca *Ocultar mi IP*. El anfitrión juega sin retardo mientras el invitado ve el combate unos 150 ms tarde. |
 | 🤖 **IA con 3 dificultades** | Un sistema basado en reglas con motor de inferencia propio (atacar, esquivar o aguantar) que decide según el giro y la Integridad de las dos peonzas y **reconoce tu estilo de juego**. Pulsa `F3` en combate y te explica qué regla ha disparado y por qué. [Más abajo](#ia-basada-en-conocimiento-curso-de-ia) cómo apliqué el curso de IA. |
 | 🧩 **Tipos de peonza** | Ataque, Defensa, Resistencia y Equilibrio, según el estilo de tus piezas. Forman un ciclo: el Ataque gana a la Resistencia, la Resistencia a la Defensa (sus roces le dañan menos) y la Defensa al Ataque (casi no retrocede), cada uno alrededor del 63 %. El Equilibrio queda entre el 45 % y el 47 % contra todos. Las dos peonzas salen a 150° y a 30°, entre dos troneras, para que ningún lado tenga ventaja. |
 | 🦁 **Animales** | Cada peonza se llama como un animal de su tipo: depredadores en Ataque (León, Tigre, Pantera), coraza o púas en Defensa (Erizo, Armadillo, Pangolín), aguante en Resistencia (Tortuga, Lobo, Camello) y animales que solo atacan si los molestas en Equilibrio (Rinoceronte, Hipopótamo, Abeja). El Núcleo decide cuál. Al usar la habilidad, su animal aparece sobre la peonza con un destello (siluetas propias en `docs/js/siluetas.js`). |
 | ✨ **Efectos** | Chispas, temblor, estela del color del tipo que brilla más cuanto más gira, y zoom a cámara lenta en el golpe final. Botón *Efectos* (o tecla E): todos, suaves (sin temblor ni zoom, para móviles lentos o si mareas) o ninguno. No cambian la partida: tienen su propio azar. |
 | ♿ **Accesibilidad** | Botón *Colores* (o tecla C) con una paleta para daltonismo (Okabe-Ito), la letra del tipo junto a cada peonza (A, D, R, E) y una región `aria-live` que anuncia fase, marcador y resultado a los lectores de pantalla. Teclado completo y efectos suaves si el sistema pide menos movimiento. |
-| 📱 **Móvil** | Joystick virtual y botones que solo aparecen en pantallas táctiles. |
+| 📱 **Móvil** | Joystick virtual y botones que solo aparecen en pantallas táctiles. La pantalla se adapta al móvil; se juega mejor en horizontal. |
 | 🗣️ **ES / EN** | Sale en el idioma del navegador y se puede cambiar. |
 
 ## Cómo se juega
@@ -72,7 +72,7 @@ cada versión, los fallos que encontré y cómo los resolví.
 *Punta*, en tres estilos: **ataque**, **defensa** y **resistencia**. Las puntas planas orbitan rápido por
 fuera pero gastan giro; las afiladas caen al centro y aguantan. Con 3 o 4 piezas del mismo estilo la
 peonza es de ese tipo, y los tipos forman un ciclo: **Ataque** > **Resistencia** > **Defensa** > **Ataque**.
-La Defensa tiene *Anclaje* (recibe un 60 % menos de retroceso) y a la Resistencia los roces lentos le hacen
+La Defensa tiene *Anclaje* (recibe un 70 % menos de retroceso) y a la Resistencia los roces lentos le hacen
 menos daño. Las mezclas son **Equilibrio**: sin ventaja ni desventaja clara contra nadie.
 
 **Habilidades** (al llenar la barra de espíritu chocando):
@@ -82,7 +82,7 @@ menos daño. Las mezclas son **Equilibrio**: sin ventaja ni desventaja clara con
 
 **Estadios:** **Clásico** (troneras anchas: el que más expulsiones da), **Plano** (poca pendiente: combates
 más largos) y **Profundo** (mucha pendiente y salidas difíciles: más estallidos). En la web, alrededor de la
-mitad de los combates acaban por Desgaste, uno de cada cuatro por Expulsión y uno de cada cinco por Estallido.
+mitad de los combates acaban por Desgaste, tres de cada diez por Expulsión y uno de cada cinco por Estallido.
 
 ### Controles
 
@@ -270,6 +270,7 @@ medible. Esas reglas no están.
 | 0.5 | Refactorización profesional: paquetes, tests, encapsulación, renderers, patrón State |
 | 1.0 | Menú, torneo, estadios, repetición, dificultad de la IA, récords, CI y nuevo nombre |
 | 2.0 | Web como versión principal: paso fijo, física más creíble, táctil, IA con máquina de estados y basada en reglas, tipos de peonza con ciclo de ventajas, online, inicio e idioma ES/EN, animales con su silueta en la habilidad, cámara lenta en el golpe final y sonido real CC0 ([ROADMAP](ROADMAP.md)) |
+| 2.0.1 | Arreglos de la auditoría de la 2.0: online más robusto (reconexión, pestaña en segundo plano, recarga del invitado, host autenticado, ocultar la IP), salidas sin ventaja de lado, accesibilidad, pruebas E2E y adaptación a la pantalla del móvil ([CHANGELOG](CHANGELOG.md)) |
 | 3.0 (próxima) | Ranking mundial con API propia en Spring Boot y PostgreSQL, online de 3 jugadores y torneo online |
 
 👉 Detalle completo, fallos y soluciones en **[docs/HISTORIA.md](docs/HISTORIA.md)** · [CHANGELOG](CHANGELOG.md)

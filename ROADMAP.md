@@ -14,20 +14,21 @@ criterios de "terminado".
 | 2 | Física de Desgaste / Integridad más creíble, parámetros en un único catálogo | ✅ Hecho (PR #21) | #3 |
 | 3 | Tipos de peonza con stats y pantalla de selección | ✅ Hecho (PR #24) | #4 |
 | 4 | IA con máquina de estados, 3 dificultades, IA contra IA con semilla | ✅ Hecho (PR #23) | #5 |
-| 5 | Multijugador online: salas privadas con enlace (PeerJS / WebRTC) | ✅ Hecho (PR #20) · ⚠️ falta la prueba real (#30) | #6 |
+| 5 | Multijugador online: salas privadas con enlace (PeerJS / WebRTC) | ✅ Hecho (PR #20; probado entre dos ordenadores, #30) | #6 |
 | 6 | Game feel activable desde opciones: zoom en el golpe final, estela por tipo y botón Efectos (todos / suaves / no) | ✅ Hecho (PR #61) | #7 |
 | 7 | README de portfolio ES / EN | ✅ Hecho (PR #28) | #8 |
 | 8 | Ranking mundial con API propia (Spring Boot + PostgreSQL) en vez de Supabase | Pendiente: va en la v3.0 | #9 |
 
-> **Pendiente del paso 5:** el online solo se ha probado con dos navegadores en la misma máquina y
-> un servidor de señalización local. Falta jugar una partida entre dos ordenadores reales, en redes
-> distintas (por ejemplo, casa y datos del móvil), con el servidor de PeerJS. Si no conecta, ver los
-> riesgos de NAT/TURN en [docs/MULTIJUGADOR.md](docs/MULTIJUGADOR.md).
+> **Paso 5:** el 1 contra 1 se probó el 16-dic entre dos ordenadores reales con el servidor de PeerJS
+> (#30). En redes que bloquean WebRTC hará falta un servidor TURN propio (#29); ver
+> [docs/MULTIJUGADOR.md](docs/MULTIJUGADOR.md).
 
 ## Versiones
 
 - **2.0.0**: todo lo hecho hasta el 16-dic-2026 (pasos 0-7, mejoras de abajo, animales, efectos,
   sonido y seguridad). Detalle en el [CHANGELOG](CHANGELOG.md).
+- **2.0.1**: versión de mantenimiento del 20-dic-2026. Los 22 arreglos de la auditoría de la 2.0.0
+  (#68) y la adaptación a la pantalla del móvil (#82). Sin funciones nuevas grandes.
 - **3.0.0**: los cambios grandes. Ranking mundial con una API propia en Spring Boot y PostgreSQL
   (paso 8), online de 3 jugadores y torneo online.
 
@@ -44,7 +45,7 @@ PR; las grandes, en el suyo.
 | Pantalla de inicio con instrucciones y botones *Jugar contra IA* / *Crear sala online* | ✅ Hecho (PR #27) | #15 |
 | Idioma ES / EN | ✅ Hecho (PR #27) | #16 |
 | Botón de silencio visible siempre y preferencia guardada (el sonido ya existe) | ✅ Hecho (PR #64) | #17 |
-| GIF y capturas nuevas para el README | GIF hecho (ES / EN); faltan capturas nuevas | #32 |
+| GIF y capturas nuevas para el README | GIF (ES / EN) y capturas del juego rehechos (PR #97, #98); faltan las de inicio, online e inglés | #32 |
 
 ## Mejoras de la IA
 
@@ -80,17 +81,25 @@ global a un objeto `Mundo`, reconexión del online) queda para cuando se pueda r
 | Huellas guardadas de combates con semilla para detectar cambios silenciosos | ✅ Hecho | #45 |
 | `potenciaEn` y `lanzarBey` al núcleo y test de arquitectura (el núcleo no importa de `red/`) | ✅ Hecho | #45 |
 | Rasgo `carga` de `patrones.js`: medir la carga del rival, no la velocidad relativa | ✅ Hecho | #45 |
-| Estado global a un objeto `Mundo` (sin romper huellas ni paridad) | Pendiente (crítico) | — |
-| Reconexión: `LLENA` como reintento, identidad del host y errores de señalización no fatales | Pendiente (crítico) | — |
+| Estado global a un objeto `Mundo` (sin romper huellas ni paridad) | Pendiente: va en la v3.0 (online de 3) | — |
+| Reconexión: `LLENA` como reintento, identidad del host y errores de señalización no fatales | ✅ Hecho (2.0.1) | #68 |
 
 ## Mejoras del online
 
 | Mejora | Estado | Issue |
 |---|---|---|
 | Nombres de jugador y reconexión tras un corte | ✅ Hecho (PR #26) | #25 |
-| Prueba real entre dos ordenadores (también cortando el wifi) | ⏳ Siguiente | #30 |
+| Prueba real entre dos ordenadores (también cortando el wifi) | ✅ Hecho (16-dic) | #30 |
+| Reenvío tras un corte, pestaña en segundo plano, recarga del invitado, host autenticado (HMAC) y *Ocultar mi IP* | ✅ Hecho (2.0.1) | #68 |
 | Servidor TURN propio para redes que bloquean WebRTC | Pendiente | #29 |
 | Revancha, migración de host y predicción en cliente | Pendiente | #31 |
+
+## Auditoría de la 2.0.0 y móvil (2.0.1)
+
+| Mejora | Estado | Issue |
+|---|---|---|
+| 22 arreglos de la auditoría: online, salidas sin ventaja de lado, Esc abre la pausa, accesibilidad, CSP sin `unsafe-inline`, E2E y `tsc` en la CI (PR #69-#73, #78-#81, #84-#92, #94-#98) | ✅ Hecho | #68 |
+| El juego se adapta a la pantalla del móvil (`docs/movil.css`) | ✅ Hecho (PR #83) | #82 |
 
 ## Decisiones
 

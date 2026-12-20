@@ -27,13 +27,13 @@ automated tests and continuous integration**.
 
 | | |
 |---|---|
-| 🌐 **Online 1 vs 1** | Create a room, send the link and play from two computers with no server of my own (WebRTC via PeerJS). Each player picks a name, and if the connection drops the match waits 30 s for the other player to come back. It is a **technical demo**: tested over a simulated network, but the test between two real networks is still pending ([#30](https://github.com/Lordgaspy/vortex-arena/issues/30)), and the host plays with no delay while the guest sees the fight about 150 ms late. |
+| 🌐 **Online 1 vs 1** | Create a room, send the link and play from two computers with no server of my own (WebRTC via PeerJS). Each player picks a name, and if the connection drops the match waits 30 s for the other player to come back. Tested between two real computers ([#30](https://github.com/Lordgaspy/vortex-arena/issues/30)) and with E2E tests between two tabs in CI; it survives switching tabs, the guest reloading and drops of the room server. If you don't want the rival to see your public IP, tick *Hide my IP*. The host plays with no delay while the guest sees the fight about 150 ms late. |
 | 🤖 **AI with 3 difficulties** | A rule-based system with its own inference engine (attack, dodge or hold) that decides from both tops' spin and Integrity and **recognises your play style**. Press `F3` during a fight and it explains which rule fired and why. See [how I applied my AI course](#knowledge-based-ai-ai-course). |
-| 🧩 **Top types** | Attack, Defense, Stamina and Balance, from the style of your parts. They form a cycle: Attack beats Stamina, Stamina beats Defense (grazes hurt it less) and Defense beats Attack (it barely gets knocked back), each around 60 %. Balance sits at 46-51 % against all. |
+| 🧩 **Top types** | Attack, Defense, Stamina and Balance, from the style of your parts. They form a cycle: Attack beats Stamina, Stamina beats Defense (grazes hurt it less) and Defense beats Attack (it barely gets knocked back), each around 63 %. Balance sits at 45-47 % against all. Both tops launch at 150° and 30°, between two gaps, so neither side has an edge. |
 | 🦁 **Animals** | Every top is named after an animal of its type: predators for Attack (Lion, Tiger, Panther), armour or spines for Defense (Hedgehog, Armadillo, Pangolin), endurance for Stamina (Tortoise, Wolf, Camel) and animals that only fight when provoked for Balance (Rhino, Hippo, Bee). The Core picks which one. When you use your skill, its animal flashes above the top (hand-made outlines in `docs/js/siluetas.js`). |
 | ♿ **Accessibility** | *Colours* button (or C key) with a colour-blind palette (Okabe-Ito), the type letter next to each top (A, D, S, B) and an `aria-live` region that announces phase, score and result to screen readers. Full keyboard play and light effects when the system asks for reduced motion. |
 | ✨ **Effects** | Sparks, screen shake, a trail in the type colour that glows brighter the faster the top spins, and a slow-motion zoom on the final blow. *Effects* button (or E key): all, light (no shake or zoom, for slow phones or motion sickness) or off. They never change the match: they have their own randomness. |
-| 📱 **Mobile** | Virtual joystick and buttons that only appear on touch screens. |
+| 📱 **Mobile** | Virtual joystick and buttons that only appear on touch screens. The layout fits the phone screen; landscape plays best. |
 | 🗣️ **ES / EN** | Starts in your browser's language, and you can switch. |
 
 ## How to play
@@ -49,9 +49,9 @@ First to 3 points wins the match.
 Each top is built from a *Core*, an *Attack Ring*, a *Weight Disk* and a *Tip* (81 combinations). Each core has
 a skill: **Rush** (double-impact dash), **Shield** (1.6 s without Integrity damage) or **Revive** (25 % of the
 spin back, once per round). Types form a cycle, **Attack** > **Stamina** > **Defense** > **Attack**: Defense
-has *Anchor* (60 % less knockback) and slow grazes do less damage to Stamina. Stadiums: **Classic** (wide gaps,
+has *Anchor* (70 % less knockback) and slow grazes do less damage to Stamina. Stadiums: **Classic** (wide gaps,
 most ring-outs), **Flat** (gentle slope, longer fights) and **Deep** (steep slope and hard exits, more bursts).
-In the web version about half the fights end in Spin-out, one in four in Ring-out and one in five in Burst.
+In the web version about half the fights end in Spin-out, three in ten in Ring-out and one in five in Burst.
 
 **Controls:** `WASD`/arrows or drag with the mouse or finger to steer · `SPACE` skill · `R` restart the round (web: only in the first 1.5 s of a quick match) ·
 `ESC` back (web: pauses a match) · `M` mute · `F3` FPS/UPS and explain the AI (web).
