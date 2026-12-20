@@ -19,7 +19,7 @@ público (CC0, de Kenney; ver [créditos](docs/sonidos/CREDITOS.md)); el resto e
 
 La versión web es hoy la principal: tiene todo lo de Java y además **multijugador online** con un
 enlace, **IA con tres dificultades**, **tipos de peonza**, **controles táctiles** y está en
-**español e inglés**. Lo que viene después está en la [hoja de ruta](ROADMAP.md).
+**español e inglés**. La 2.0.1 es la versión final; lo hecho y las ideas para el futuro están en la [hoja de ruta](ROADMAP.md).
 
 ---
 
