@@ -17,10 +17,10 @@ criterios de "terminado".
 | 5 | Multijugador online: salas privadas con enlace (PeerJS / WebRTC) | ✅ Hecho (PR #20; probado entre dos ordenadores, #30) | #6 |
 | 6 | Game feel activable desde opciones: zoom en el golpe final, estela por tipo y botón Efectos (todos / suaves / no) | ✅ Hecho (PR #61) | #7 |
 | 7 | README de portfolio ES / EN | ✅ Hecho (PR #28) | #8 |
-| 8 | Ranking mundial con API propia (Spring Boot + PostgreSQL) en vez de Supabase | Pendiente: va en la v3.0 | #9 |
+| 8 | Ranking mundial con API propia (Spring Boot + PostgreSQL) en vez de Supabase | No se hará: ver [Ideas futuras](#ideas-futuras) | #9 |
 
 > **Paso 5:** el 1 contra 1 se probó el 16-dic entre dos ordenadores reales con el servidor de PeerJS
-> (#30). En redes que bloquean WebRTC hará falta un servidor TURN propio (#29); ver
+> (#30). En redes que bloquean WebRTC haría falta un servidor TURN propio ([Ideas futuras](#ideas-futuras)); ver
 > [docs/MULTIJUGADOR.md](docs/MULTIJUGADOR.md).
 
 ## Versiones
@@ -29,8 +29,9 @@ criterios de "terminado".
   sonido y seguridad). Detalle en el [CHANGELOG](CHANGELOG.md).
 - **2.0.1**: versión de mantenimiento del 20-dic-2026. Los 22 arreglos de la auditoría de la 2.0.0
   (#68) y la adaptación a la pantalla del móvil (#82). Sin funciones nuevas grandes.
-- **3.0.0**: los cambios grandes. Ranking mundial con una API propia en Spring Boot y PostgreSQL
-  (paso 8), online de 3 jugadores y torneo online.
+
+**La 2.0.1 es la versión final (20-dic-2026).** El juego queda cerrado y no hay 3.0 planificada.
+Lo que se pensó para ella está en [Ideas futuras](#ideas-futuras).
 
 ## Mejoras de presentación
 
@@ -45,7 +46,7 @@ PR; las grandes, en el suyo.
 | Pantalla de inicio con instrucciones y botones *Jugar contra IA* / *Crear sala online* | ✅ Hecho (PR #27) | #15 |
 | Idioma ES / EN | ✅ Hecho (PR #27) | #16 |
 | Botón de silencio visible siempre y preferencia guardada (el sonido ya existe) | ✅ Hecho (PR #64) | #17 |
-| GIF y capturas nuevas para el README | GIF (ES / EN) y capturas del juego rehechos (PR #97, #98); faltan las de inicio, online e inglés | #32 |
+| GIF y capturas nuevas para el README: juego, inicio, online (dos ventanas) e inglés | ✅ Hecho (PR #97, #98 y el de cierre) | #32 |
 
 ## Mejoras de la IA
 
@@ -81,7 +82,7 @@ global a un objeto `Mundo`, reconexión del online) queda para cuando se pueda r
 | Huellas guardadas de combates con semilla para detectar cambios silenciosos | ✅ Hecho | #45 |
 | `potenciaEn` y `lanzarBey` al núcleo y test de arquitectura (el núcleo no importa de `red/`) | ✅ Hecho | #45 |
 | Rasgo `carga` de `patrones.js`: medir la carga del rival, no la velocidad relativa | ✅ Hecho | #45 |
-| Estado global a un objeto `Mundo` (sin romper huellas ni paridad) | Pendiente: va en la v3.0 (online de 3) | — |
+| Estado global a un objeto `Mundo` (sin romper huellas ni paridad) | No se hará: ver [Ideas futuras](#ideas-futuras) | — |
 | Reconexión: `LLENA` como reintento, identidad del host y errores de señalización no fatales | ✅ Hecho (2.0.1) | #68 |
 
 ## Mejoras del online
@@ -91,8 +92,8 @@ global a un objeto `Mundo`, reconexión del online) queda para cuando se pueda r
 | Nombres de jugador y reconexión tras un corte | ✅ Hecho (PR #26) | #25 |
 | Prueba real entre dos ordenadores (también cortando el wifi) | ✅ Hecho (16-dic) | #30 |
 | Reenvío tras un corte, pestaña en segundo plano, recarga del invitado, host autenticado (HMAC) y *Ocultar mi IP* | ✅ Hecho (2.0.1) | #68 |
-| Servidor TURN propio para redes que bloquean WebRTC | Pendiente | #29 |
-| Revancha, migración de host y predicción en cliente | Pendiente | #31 |
+| Servidor TURN propio para redes que bloquean WebRTC | No se hará: ver [Ideas futuras](#ideas-futuras) | #29 |
+| Revancha, migración de host y predicción en cliente | No se hará: ver [Ideas futuras](#ideas-futuras) | #31 |
 
 ## Auditoría de la 2.0.0 y móvil (2.0.1)
 
@@ -100,6 +101,19 @@ global a un objeto `Mundo`, reconexión del online) queda para cuando se pueda r
 |---|---|---|
 | 22 arreglos de la auditoría: online, salidas sin ventaja de lado, Esc abre la pausa, accesibilidad, CSP sin `unsafe-inline`, E2E y `tsc` en la CI (PR #69-#73, #78-#81, #84-#92, #94-#98) | ✅ Hecho | #68 |
 | El juego se adapta a la pantalla del móvil (`docs/movil.css`) | ✅ Hecho (PR #83) | #82 |
+
+## Ideas futuras
+
+El juego se cerró en la 2.0.1. Esto es lo que quedó fuera, por si algún día se retoma. Sus Issues
+están cerradas como *no planificadas*; si se retoma una idea, se reabre su Issue.
+
+| Idea | Por qué no entra | Issue |
+|---|---|---|
+| Ranking mundial con API propia (Spring Boot + PostgreSQL), opcional | Es un proyecto aparte (backend, base de datos y despliegue); encaja mejor como proyecto nuevo de Java + SQL | #9 |
+| Online de 3 jugadores (todos contra todos) | Pide pasar el estado global a un objeto `Mundo` y rehacer el protocolo: semanas de trabajo | — |
+| Torneo online | Depende del online de 3 y del ranking | — |
+| Servidor TURN propio para redes que bloquean WebRTC | Necesita un servidor encendido y de pago; el online ya funciona en la mayoría de redes | #29 |
+| Revancha, migración de host y predicción en cliente | Mejoras del online que no cambian que se pueda jugar | #31 |
 
 ## Decisiones
 
@@ -111,6 +125,6 @@ global a un objeto `Mundo`, reconexión del online) queda para cuando se pueda r
 - **Multijugador online con host autoritativo.** Salas privadas por enlace con PeerJS (WebRTC,
   sin servidor propio). El host simula la física y el invitado solo envía sus inputs, así no hay
   dos físicas que se desincronicen. Riesgo conocido: algunas redes necesitan un servidor TURN.
-- **Ranking mundial al final y opcional** (API propia en Spring Boot + PostgreSQL, en la 3.0). El
-  juego tiene que funcionar igual sin él.
+- **Ranking mundial al final y opcional** (API propia en Spring Boot + PostgreSQL). No se llegó a
+  hacer: queda en [Ideas futuras](#ideas-futuras). El juego funciona igual sin él.
 - **Forma de trabajar:** ver [CLAUDE.md](CLAUDE.md).

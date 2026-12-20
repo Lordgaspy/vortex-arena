@@ -38,6 +38,16 @@ automated tests and continuous integration**.
 
 ## How to play
 
+| | |
+|---|---|
+| ![Start screen](media/10-inicio-en.png) | ![Garage](media/02-garaje-en.png) |
+| **Start**: how to play and which mode to enter (ES / EN) | **Garage**: build your top from 4 parts (81 combinations) |
+
+| | |
+|---|---|
+| ![Online room created](media/11-online-sala-en.png) | ![Online fight seen from both windows](media/12-online-en.png) |
+| **Online**: create a room and send the link | The same fight in both windows: each player sees their own top as "YOU" |
+
 First to 3 points wins the match.
 
 | Finish | How | Points |
@@ -149,8 +159,9 @@ measurable. Those rules are not in.
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md) (in Spanish) for what's done and what's next: game-feel options, a TURN server for
-tricky networks and an optional global leaderboard.
+Version 2.0.1 is the final version of the game. [ROADMAP.md](ROADMAP.md) (in Spanish) lists what was done and,
+under *Ideas futuras*, what was left out: a global leaderboard with my own Spring Boot API, 3-player online, a
+TURN server for tricky networks, and rematch, host migration and client-side prediction.
 
 ## How I built it
 
