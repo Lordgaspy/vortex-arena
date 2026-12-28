@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
+import { faltan, fijarIdioma, idiomaActual, t } from '../../docs/js/i18n.js';
 
 const DOCS = new URL('../../docs/', import.meta.url);
 const VENDOR = new URL('vendor/three-0.188.0/', DOCS);
@@ -43,7 +44,7 @@ test('3D: three.js es el de npm 0.188.0, con licencia, y el juego 2D no lo carga
   assert.ok(!/three-/.test(readFileSync(new URL('index.html', DOCS), 'utf8')));
 });
 
-test('3D: sus módulos no usan el dibujo, los mandos ni el online del juego 2D', () => {
+test('3D: sus módulos no usan el dibujo ni los mandos del juego 2D', () => {
   const dir = new URL('3d/', DOCS);
   for (const f of readdirSync(dir).filter(f => f.endsWith('.js'))) {
     const url = new URL(f, dir);
@@ -51,7 +52,40 @@ test('3D: sus módulos no usan el dibujo, los mandos ni el online del juego 2D',
       const destino = new URL(ruta, url);
       assert.ok(existsSync(destino), `${f}: no existe ${ruta}`);
       const m = destino.href.slice(DOCS.href.length);
-      assert.ok(m === 'js/render/interpolacion.js' || !/^js\/(render\/|red\/|online|input|inicio|main)/.test(m), `${f} importa ${m}`);
+      assert.ok(m === 'js/render/interpolacion.js' || !/^js\/(render\/|input|inicio|main)/.test(m), `${f} importa ${m}`);
     }
+  }
+});
+
+/** Elementos que un módulo busca con $('id') o getElementById('id'). */
+const idsDe = f => [...readFileSync(new URL(f, DOCS), 'utf8').matchAll(/(?:\$|getElementById)\('([\w-]+)'\)/g)].map(m => m[1]);
+
+test('3D: la página tiene todos los elementos que buscan sus módulos y los del online', () => {
+  const enHtml = new Set([...html.matchAll(/\sid="([\w-]+)"/g)].map(m => m[1]));
+  const modulos = readdirSync(new URL('3d/', DOCS)).filter(f => f.endsWith('.js')).map(f => '3d/' + f);
+  for (const f of [...modulos, 'js/online.js', 'js/online-ui.js'])
+    for (const id of idsDe(f)) assert.ok(enHtml.has(id), `${f} busca #${id} y no está en 3d.html`);
+});
+
+test('3D: el online puede conectar con el mismo servidor de salas que el juego 2D', () => {
+  const connect = h => h.match(/connect-src [^;"]*/)[0];
+  assert.equal(connect(html), connect(readFileSync(new URL('index.html', DOCS), 'utf8')));
+});
+
+test('3D: todos los textos de la página están en inglés', () => {
+  const antes = idiomaActual();
+  fijarIdioma('en');
+  try {
+    faltan.clear();
+    t(html.match(/<title>([^<]*)/)[1]);
+    for (const [, s] of html.matchAll(/data-t(?:\s[^>]*)?>([^<]+)</g)) t(s);
+    for (const [, s] of html.matchAll(/aria-label="([^"]*)"[^>]*data-t-aria/g)) t(s);
+    // Textos fijos de la interfaz: los que van directos a t() o a texto()
+    for (const f of ['interfaz', 'mandos', 'main'])
+      for (const [, s] of readFileSync(new URL(`3d/${f}.js`, DOCS), 'utf8').matchAll(/'((?:[^'\\\n]|\\.)*)'/g))
+        if (/^[A-ZÁÉÍÓÚ¡][a-zñáéíóú]+( |$|!|:)/.test(s) && !/^(Arrow|Key|Num|Space|Enter|Escape)|: $|^(English|Español)$/.test(s)) t(s);
+    assert.deepEqual([...faltan], []);
+  } finally {
+    fijarIdioma(antes);
   }
 });
