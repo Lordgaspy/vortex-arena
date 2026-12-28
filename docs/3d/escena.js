@@ -152,14 +152,16 @@ export class Escena {
       lado = 0,
       sube = 0,
       rapidez = 3.5;
-    if (fase === 'GARAJE' || fase === 'MENU' || !j || !r) {
+    if (fase === 'GARAJE' || fase === 'MENU' || fase === 'TORNEO' || !j || !r) {
       az = Math.PI / 2 + (sinMovimiento ? 0.4 : t * 0.25);
-      el = 0.42;
-      d = 1.9 * Math.max(1, 1 / asp);
+      const lejano = fase === 'MENU'; // el menú enseña el estadio elegido; el garaje, la peonza
+      // En vertical la cámara se aleja hasta quedar tras el muro: sube para verlo por encima
+      el = lejano ? 0.5 : asp > 1 ? 0.42 : 0.8;
+      d = (lejano ? 8 : 1.9) * Math.max(1, 1 / asp);
       o.set(0, altura(0, 0) + 0.16, 0);
       // La peonza queda en el hueco que deja el panel: a la izquierda, o arriba en vertical
-      if (asp > 1) lado = 0.2 * asp;
-      else sube = -0.6;
+      if (asp > 1) lado = (lejano ? 0.8 : 0.2) * asp;
+      else sube = lejano ? -2.4 : -0.95;
     } else {
       const jx = ix(j) * E,
         jy = iy(j) * E,
@@ -221,8 +223,9 @@ export class Escena {
       }
       this.scene.add((this.arena = crearArena()));
     }
-    const garaje = G.fase === 'GARAJE' || G.fase === 'MENU',
-      j = garaje ? G.preview : G.j;
+    const garaje = G.fase === 'GARAJE' || G.fase === 'MENU' || G.fase === 'TORNEO',
+      j = G.fase === 'TORNEO' ? G.prevRival : garaje ? G.preview : G.j;
+    this.vj.separar(G.fase === 'GARAJE' && G.cat < 4 ? G.cat : -1, dt);
     this.vj.mostrar(j, dt, t);
     this.vr.mostrar(garaje ? null : G.r, dt, t);
     this.fx.actualizar();

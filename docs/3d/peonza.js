@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { ampT, habActiva, ratio } from '../js/modelo.js';
 import { colorTipo } from '../js/accesibilidad.js';
+import { G } from '../js/partida.js';
 import { siluetaDe } from '../js/siluetas.js';
 import { iang, ix, iy } from '../js/render/interpolacion.js';
 import { neon, rayado } from './arena.js';
@@ -137,6 +138,9 @@ export class VistaPeonza {
   #caida = 0;
   #dirCaida = 0;
   #trozos = [];
+  #abierta = [0, 0, 0, 0];
+  #prec = 0;
+  #tFuera = 0;
   #estela;
   #n = new THREE.Vector3();
   #q = new THREE.Quaternion();
@@ -237,23 +241,39 @@ export class VistaPeonza {
     }
   }
 
+  /** Garaje: abre la peonza por la pieza elegida (índice de CAT, -1 = cerrada) para que se vea cuál es. */
+  separar(cat, dt) {
+    const hijos = this.#giro.children;
+    if (this.#trozos.length || !hijos.length) return;
+    // De abajo arriba: punta (3), disco (2), anillo (1) y núcleo (0)
+    for (let c = 0; c < 4; c++) {
+      const meta = cat < 0 || c > cat ? 0 : c === cat ? 0.16 : 0.34;
+      this.#abierta[c] += (meta - this.#abierta[c]) * (1 - Math.exp(-9 * dt));
+    }
+    hijos.forEach((h, i) => (h.position.y = this.#abierta[i === 0 ? 3 : i === 1 ? 2 : i === hijos.length - 1 ? 0 : 1]));
+  }
+
   mostrar(b, dt, t) {
     this.grupo.visible = this.estela.visible = !!b;
     if (!b) return;
     if (b !== this.#b) this.#cambiar(b);
     if (b.estado !== this.#estado) {
       if (b.estado === 'GIRANDO') this.#recomponer();
-      if (b.estado === 'PARADA') this.#dirCaida = b.prec;
+      if (b.estado === 'PARADA') this.#dirCaida = this.#prec;
       if (b.estado === 'ESTALLADA') this.#estallar(b);
       this.#estado = b.estado;
+      this.#tFuera = 0;
     }
+    // El invitado online no recibe ni la precesión ni el tiempo fuera: la vista lleva los suyos
+    this.#prec += dt * (5 + 9 * ampT(b));
+    this.#tFuera = Math.max(b.tFuera, G.online ? this.#tFuera + dt : 0);
     const x = ix(b),
       y = iy(b),
       rt = ratio(b),
       fuera = b.estado === 'FUERA',
       rota = b.estado === 'ESTALLADA';
     let h = altura(x, y);
-    if (fuera) h = Math.max(sueloEn(x, y), h + 1.9 * b.tFuera - (GRAVEDAD / 2) * b.tFuera ** 2);
+    if (fuera) h = Math.max(sueloEn(x, y), h + 1.9 * this.#tFuera - (GRAVEDAD / 2) * this.#tFuera ** 2);
     this.grupo.position.set(x * E, h, y * E);
 
     if (rota) this.#moverTrozos(b, dt);
@@ -286,14 +306,14 @@ export class VistaPeonza {
     n.x += b.vx * 0.00035;
     n.z += b.vy * 0.00035;
     let ang = 0.025 + 0.32 * amp,
-      dir = b.prec;
+      dir = this.#prec;
     if (b.estado === 'PARADA') {
       this.#caida = Math.min(1, this.#caida + dt * 2.2);
       const c = this.#caida;
       ang = 0.34 + 0.16 * c + 0.05 * Math.sin(c * 16) * (1 - c); // el canto toca el suelo a ~0,5 rad
       dir = this.#dirCaida;
     } else if (!dentro) {
-      ang = Math.min(1.4, b.tFuera * 2.2);
+      ang = Math.min(1.4, this.#tFuera * 2.2);
       dir = Math.atan2(b.vy, b.vx);
     }
     n.x += Math.cos(dir) * Math.tan(ang);

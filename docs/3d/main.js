@@ -1,12 +1,16 @@
 /**
- * Versión 3D (beta): el mismo juego (partida, física, IA y sonido de ../js) con otro dibujo. No modifica
+ * Versión 3D: el mismo juego (partida, física, IA y sonido de ../js) con otro dibujo. No modifica
  * ningún módulo del juego 2D; solo sustituye js/render/ y js/input.js.
  */
 import { PasoFijo, DT } from '../js/pasoFijo.js';
-import { empezarRapido, peonzasVisibles, update } from '../js/partida.js';
+import { FIN, G, PTS_VICT, peonzasVisibles, update } from '../js/partida.js';
+import { anunciar } from '../js/accesibilidad.js';
+import { t } from '../js/i18n.js';
+import { instalarOnline } from '../js/online.js';
 import { capturar, fijarAlpha } from '../js/render/interpolacion.js';
 import { Escena } from './escena.js';
 import { actualizarInterfaz, instalarInterfaz } from './interfaz.js';
+import { pausado } from './mandos.js';
 
 const $ = id => document.getElementById(id),
   lienzo = $('lienzo'),
@@ -17,10 +21,7 @@ const calidad = { auto: true, nivel: matchMedia('(pointer:coarse)').matches ? 'm
 
 function arrancar() {
   const escena = new Escena(lienzo);
-  const aplicar = () => {
-    escena.fijarCalidad(calidad.nivel);
-    $('calidad').textContent = 'Calidad: ' + (calidad.auto ? `auto (${calidad.nivel})` : calidad.nivel);
-  };
+  const aplicar = () => escena.fijarCalidad(calidad.nivel);
   aplicar();
   $('calidad').addEventListener('click', () => {
     if (calidad.auto) [calidad.auto, calidad.nivel] = [false, 'alta'];
@@ -30,8 +31,8 @@ function arrancar() {
     reiniciarMedida();
   });
 
-  empezarRapido('CLASICO');
   instalarInterfaz(escena, lienzo);
+  instalarOnline();
 
   const paso = new PasoFijo();
   let prev = performance.now(),
@@ -65,7 +66,7 @@ function arrancar() {
     requestAnimationFrame(frame);
     const dt = Math.min(0.1, Math.max(0, (now - prev) / 1000));
     try {
-      const pasos = paso.avanzar((now - prev) / 1000);
+      const pasos = pausado() ? 0 : paso.avanzar((now - prev) / 1000);
       prev = now;
       for (let i = 0; i < pasos; i++) {
         capturar(peonzasVisibles());
@@ -73,7 +74,10 @@ function arrancar() {
       }
       fijarAlpha(paso.alpha);
       escena.pintar(dt, now / 1000);
-      actualizarInterfaz();
+      actualizarInterfaz(escena);
+      const etiqueta = t('Calidad: ' + (calidad.auto ? 'auto, ' : '') + calidad.nivel);
+      if ($('calidad').textContent !== etiqueta) $('calidad').textContent = etiqueta;
+      anunciar(G, PTS_VICT, f => FIN[f]?.[1] ?? 0);
       medir(now);
     } catch (e) {
       prev = now;
@@ -91,5 +95,4 @@ try {
 } catch (e) {
   console.error('[vortex 3D] no arranca:', e);
   $('error').hidden = false;
-  $('panel').hidden = true;
 }
