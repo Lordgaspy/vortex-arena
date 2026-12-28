@@ -6,7 +6,8 @@
  * PeerJS en 127.0.0.1 (sin salir a Internet), y comprueba:
  *  1. Partida contra la IA: menú → garaje → lanzamiento → combate → fin de ronda, sin errores ni
  *     avisos de la CSP, y la región aria-live anunciando.
- *  2. Online: crear sala, unirse por enlace, combate, fin de ronda compartido (el host confirma y
+ *  2. Versión 3D: se abre desde el inicio y llega al combate, sin errores ni avisos de la CSP.
+ *  3. Online: crear sala, unirse por enlace, combate, fin de ronda compartido (el host confirma y
  *     espera al invitado) y el invitado recargando la pestaña en pleno combate y volviendo.
  *
  * Uso: cd test/e2e && npm ci && npx playwright install chromium && node e2e.cjs
@@ -44,9 +45,10 @@ async function main() {
   const web = await servirDocs();
   const BASE = `http://127.0.0.1:${web.address().port}/`;
   const peer = PeerServer({ port: PEER_PORT, host: '127.0.0.1', path: '/' });
-  const nav = await chromium.launch();
+  const nav = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] }); // WebGL sin tarjeta gráfica, para el 3D
   try {
     await partidaIA(nav, BASE);
+    await partida3D(nav, BASE);
     await online(nav, BASE);
     console.log('E2E: todo en verde');
   } finally {
@@ -111,6 +113,31 @@ async function partidaIA(nav, BASE) {
   assert.match(await p.textContent('#anuncio'), /Marcador/);
   assert.deepEqual(errores, []);
   console.log('E2E IA: ronda completa,', fin.fin, `${fin.pj}-${fin.pr}`);
+  await ctx.close();
+}
+
+/** Versión 3D: se llega desde el inicio y se juega hasta el combate, con su CSP y WebGL por software. */
+async function partida3D(nav, BASE) {
+  const errores = [];
+  const ctx = await nav.newContext({ locale: 'es-ES', viewport: { width: 640, height: 400 } });
+  const p = await ctx.newPage();
+  vigilar(p, '3D', errores);
+  await p.goto(BASE);
+  await p.click('#in-3d');
+  await p.waitForURL('**/3d.html');
+  // Calidad baja: sin tarjeta gráfica, el brillo y las sombras tardan demasiado (auto → alta → media → baja)
+  await p.waitForFunction(() => !document.getElementById('panel').hidden && document.querySelector('#op-tipo button'));
+  await p.evaluate(() => {
+    for (let i = 0; i < 3; i++) document.getElementById('calidad').click();
+  });
+  assert.equal(await p.textContent('#calidad'), 'Calidad: baja');
+  await esperarFase(p, 'GARAJE', 15000);
+  await p.evaluate(() => document.getElementById('combate').click());
+  await esperarFase(p, 'COMBATE', 60000);
+  assert.ok(await p.isVisible('#marcador'));
+  assert.ok(await p.isHidden('#error'));
+  assert.deepEqual(errores, []);
+  console.log('E2E 3D: combate');
   await ctx.close();
 }
 
