@@ -39,6 +39,7 @@ h1 small{display:block;margin-top:4px;font:500 17px/1.1 Rajdhani,sans-serif;colo
 h2{margin:0;font:700 23px/1.15 Rajdhani,sans-serif}
 p{margin:0}
 .panel p{color:var(--soft);font-size:15px}
+#sin-gpu{color:#ffd23f}
 .tarjeta{display:flex;flex-direction:column;gap:7px;padding:12px 14px;border-radius:12px;background:rgb(38 44 78/.45);border:1.5px solid transparent}
 .tarjeta.elegida{border-color:var(--cian)}
 fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
@@ -129,6 +130,7 @@ html:not(.jugando) #opciones{max-width:calc(100% - min(420px,46vw) - 3*var(--izq
   #panel-menu[hidden]{display:none}
   #panel-menu h1{grid-column:1/-1}
   #m-rapido{grid-row:2/4}
+  #sin-gpu{grid-column:1/-1}
   #btn-online{align-self:end}
   #t-rivales{gap:4px}#t-rivales li{padding:4px 10px}
   .fila{bottom:-10px;padding:6px 0 10px;margin-bottom:-10px}.fila button,.fuerte{min-height:44px}

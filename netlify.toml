@@ -1,3 +1,0 @@
-# Vistas previas de los PR en Netlify: se publica docs/, igual que en GitHub Pages. Sin compilar nada.
-[build]
-  publish = "docs"

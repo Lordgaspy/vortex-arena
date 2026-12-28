@@ -16,11 +16,16 @@ import { E, altura } from './medidas.js';
 
 const FONDO = '#060812',
   sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
-/** Niveles de calidad. `dpr` es el tope de píxeles por punto: lo que más pesa en un móvil. */
+/**
+ * Niveles de calidad. `dpr` es el tope de píxeles por punto y `pix` el de píxeles en total: lo que más
+ * pesa es cuántos se pintan. Sin `pix`, un monitor de 3440×1440 pintaba 5 millones hasta en baja y no
+ * había nivel que lo salvara. Los menús y el marcador son HTML y se ven nítidos en todos.
+ */
 export const CALIDADES = {
-  alta: { dpr: 2, sombra: 2048, brillo: true, muestras: 4 },
-  media: { dpr: 1.35, sombra: 1024, brillo: true, muestras: 2 },
-  baja: { dpr: 1, sombra: 0, brillo: false, muestras: 0 },
+  alta: { dpr: 2, pix: 2.4e6, sombra: 2048, brillo: true, muestras: 4 },
+  media: { dpr: 1.35, pix: 1.3e6, sombra: 1024, brillo: true, muestras: 2 },
+  baja: { dpr: 1, pix: 0.7e6, sombra: 0, brillo: false, muestras: 0 },
+  mínima: { dpr: 1, pix: 0.35e6, sombra: 0, brillo: false, muestras: 0 },
 };
 
 /** Entorno que se refleja en el metal: un pabellón oscuro con focos blancos y paneles de color. */
@@ -123,13 +128,21 @@ export class Escena {
     if (!w || !h || (w === this.#ancho && h === this.#alto)) return;
     this.#ancho = w;
     this.#alto = h;
-    const dpr = Math.min(devicePixelRatio || 1, this.calidad.dpr);
+    const dpr = Math.min(devicePixelRatio || 1, this.calidad.dpr, Math.sqrt(this.calidad.pix / (w * h)));
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
     this.composer?.setPixelRatio(dpr);
     this.composer?.setSize(w, h);
     this.cam.aspect = w / h;
     this.cam.updateProjectionMatrix();
+  }
+
+  /** Tarjeta gráfica que usa el navegador y si es de mentira (la CPU dibujando, que va a tirones). */
+  grafica() {
+    const g = this.renderer.getContext(),
+      ext = g.getExtension('WEBGL_debug_renderer_info'),
+      nombre = String(g.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : g.RENDERER));
+    return { nombre, software: /llvmpipe|softpipe|swiftshader|software|basic render/i.test(nombre) };
   }
 
   /** Punto de la arena (px de la física) bajo unas coordenadas de pantalla, o null si apunta al cielo. */

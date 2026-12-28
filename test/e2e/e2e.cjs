@@ -221,8 +221,8 @@ async function online(nav, RAIZ, pagina = '') {
     await p.click('canvas', { position: { x: 60, y: 150 } }); // en 3D el garaje tapa el centro
     await p.keyboard.press('Enter');
   }
-  await esperarFase(H, 'COMBATE', 15000);
-  await esperarFase(I, 'COMBATE', 15000);
+  // Los dos a la vez y valiendo también el final: sin tarjeta gráfica, una ronda corta puede acabar entre dos lecturas
+  await Promise.all([H, I].map(p => esperarFase(p, ['COMBATE', 'FIN_RONDA'], 15000)));
   await esperarFase(H, 'FIN_RONDA', 120000);
   await esperarFase(I, 'FIN_RONDA', 5000);
 

@@ -10,7 +10,8 @@ Será la 3.0.0: el juego entero en 3D (#102).
   combate rápido, torneo de 4 rivales con 3 vidas, online por enlace, español e inglés, pausa, controles táctiles,
   tamaño de los efectos y paleta para daltonismo. El juego 2D sigue igual y los dos comparten récords y ajustes.
 - Garaje 3D por piezas: las 81 combinaciones, con la peonza abierta por la pieza que se está cambiando.
-- Peonzas montadas con sus cuatro piezas, sombras, brillo, repetición con otra cámara y calidad automática según los FPS.
+- Peonzas montadas con sus cuatro piezas, sombras, brillo, repetición con otra cámara y calidad automática según los FPS,
+  con un tope de píxeles por nivel y aviso si el navegador no usa la tarjeta gráfica.
 - three.js 0.188.0 (MIT) copiado en `docs/vendor/`; solo lo descarga la página 3D.
 - Pruebas E2E del 3D: garaje, torneo, pausa y una partida online entre dos pestañas.
 

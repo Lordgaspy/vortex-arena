@@ -139,6 +139,10 @@ export const EN = {
   'Calidad: alta': 'Quality: high',
   'Calidad: media': 'Quality: medium',
   'Calidad: baja': 'Quality: low',
+  'Tu navegador no está usando la tarjeta gráfica y el 3D irá lento. Activa la aceleración por hardware en sus ajustes.':
+    'Your browser is not using the graphics card, so 3D will be slow. Turn on hardware acceleration in its settings.',
+  'Calidad: mínima': 'Quality: lowest',
+  'Calidad: auto, mínima': 'Quality: auto, lowest',
   'No se ha podido iniciar el 3D: este navegador no tiene WebGL 2 activado.':
     "The 3D version couldn't start: WebGL 2 is not enabled in this browser.",
   'Así te verá tu rival.': 'This is how your rival will see you.',

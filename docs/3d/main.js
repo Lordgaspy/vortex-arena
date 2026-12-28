@@ -14,18 +14,23 @@ import { pausado } from './mandos.js';
 
 const $ = id => document.getElementById(id),
   lienzo = $('lienzo'),
-  NIVELES = ['alta', 'media', 'baja'];
+  NIVELES = ['alta', 'media', 'baja', 'mínima'];
 
-/** Calidad: en automático empieza según el aparato y baja un nivel si no llega a 45 FPS. */
+/** Calidad: en automático empieza según el aparato y baja de nivel si no llega a 45 FPS. */
 const calidad = { auto: true, nivel: matchMedia('(pointer:coarse)').matches ? 'media' : 'alta' };
 
 function arrancar() {
   const escena = new Escena(lienzo);
   const aplicar = () => escena.fijarCalidad(calidad.nivel);
+  const gpu = escena.grafica();
+  if (gpu.software) calidad.nivel = 'mínima';
+  $('sin-gpu').hidden = !gpu.software;
+  // Pasando el ratón por los FPS se ve con qué dibuja el navegador, para saber por qué va lento
+  const detalleFps = () => ($('fps').title = `${lienzo.width}×${lienzo.height} · ${gpu.nombre}`);
   aplicar();
   $('calidad').addEventListener('click', () => {
     if (calidad.auto) [calidad.auto, calidad.nivel] = [false, 'alta'];
-    else if (calidad.nivel === 'baja') [calidad.auto, calidad.nivel] = [true, 'alta'];
+    else if (calidad.nivel === 'mínima') [calidad.auto, calidad.nivel] = [true, 'alta'];
     else calidad.nivel = NIVELES[NIVELES.indexOf(calidad.nivel) + 1];
     aplicar();
     reiniciarMedida();
@@ -52,11 +57,12 @@ function arrancar() {
     if (now - desde < 1000) return;
     const fps = Math.round((frames * 1000) / (now - desde));
     $('fps').textContent = fps + ' FPS';
+    detalleFps();
     desde = now;
     frames = 0;
-    // Tres segundos seguidos por debajo: uno suelto puede ser la compilación de los shaders
-    lentos = fps < 45 ? lentos + 1 : 0;
-    if (calidad.auto && lentos >= 3 && calidad.nivel !== 'baja') {
+    // Seguidos por debajo: un segundo suelto puede ser la compilación de los shaders. Si va muy mal, antes
+    lentos = fps < 30 ? lentos + 2 : fps < 45 ? lentos + 1 : 0;
+    if (calidad.auto && lentos >= 3 && calidad.nivel !== 'mínima') {
       calidad.nivel = NIVELES[NIVELES.indexOf(calidad.nivel) + 1];
       lentos = 0;
       aplicar();
