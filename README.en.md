@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
-![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20240-brightgreen)
+![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20243-brightgreen)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **A 2D spinning-top battle game** I first built in **plain Java 21** (Swing + Java2D) and then took to the
@@ -27,7 +27,7 @@ automated tests and continuous integration**.
 
 | | |
 |---|---|
-| 🧊 **3D version (beta)** | The same fight with a new look: metal tops built from their real parts, shadows, glow and a broadcast-style camera. It lives at [`3d.html`](https://lordgaspy.github.io/vortex-arena/3d.html) and for now it only has the quick match against the AI, in Spanish. |
+| 🧊 **3D version** | The same game with a new look: metal tops built from their real parts, shadows, glow and a broadcast-style camera. It lives at [`3d.html`](https://lordgaspy.github.io/vortex-arena/3d.html) with quick match, tournament, part-by-part garage, online by link, touch controls and both languages. |
 | 🌐 **Online 1 vs 1** | Create a room, send the link and play from two computers with no server of my own (WebRTC via PeerJS). Each player picks a name, and if the connection drops the match waits 30 s for the other player to come back. Tested between two real computers ([#30](https://github.com/Lordgaspy/vortex-arena/issues/30)) and with E2E tests between two tabs in CI; it survives switching tabs, the guest reloading and drops of the room server. If you don't want the rival to see your public IP, tick *Hide my IP*. The host plays with no delay while the guest sees the fight about 150 ms late. |
 | 🤖 **AI with 3 difficulties** | A rule-based system with its own inference engine (attack, dodge or hold) that decides from both tops' spin and Integrity and **recognises your play style**. Press `F3` during a fight and it explains which rule fired and why. See [how I applied my AI course](#knowledge-based-ai-ai-course). |
 | 🧩 **Top types** | Attack, Defense, Stamina and Balance, from the style of your parts. They form a cycle: Attack beats Stamina, Stamina beats Defense (grazes hurt it less) and Defense beats Attack (it barely gets knocked back), each around 63 %. Balance sits at 45-47 % against all. Both tops launch at 150° and 30°, between two gaps, so neither side has an edge. |
@@ -162,7 +162,7 @@ measurable. Those rules are not in.
 
 ## Roadmap
 
-Version 2.0.1 is the final version of the 2D game, and there is a 3D version in beta. [ROADMAP.md](ROADMAP.md) (in Spanish) lists what was done and,
+Version 2.0.1 is the final version of the 2D game, and 3.0 adds the whole game in 3D. [ROADMAP.md](ROADMAP.md) (in Spanish) lists what was done and,
 under *Ideas futuras*, what was left out: a global leaderboard with my own Spring Boot API, 3-player online, a
 TURN server for tricky networks, and rematch, host migration and client-side prediction.
 

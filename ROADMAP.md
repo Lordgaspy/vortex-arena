@@ -30,11 +30,12 @@ criterios de "terminado".
 - **2.0.1**: versión de mantenimiento del 20-dic-2026. Los 22 arreglos de la auditoría de la 2.0.0
   (#68) y la adaptación a la pantalla del móvil (#82). Sin funciones nuevas grandes.
 
-**La 2.0.1 es la versión final (20-dic-2026).** El juego queda cerrado y no hay 3.0 planificada.
-Lo que se pensó para ella está en [Ideas futuras](#ideas-futuras).
+**La 2.0.1 es la versión final del juego 2D (20-dic-2026).** El juego 2D queda cerrado.
+Lo que se quedó fuera está en [Ideas futuras](#ideas-futuras).
 
-**Versión 3D (beta, 28-dic-2026).** Página aparte (`docs/3d.html`) que reutiliza la física, la IA y las reglas de la
-2.0.1. Le faltan el torneo, el garaje por piezas, el online y el inglés; el juego 2D sigue siendo el completo.
+**3.0: el juego en 3D (#102, en curso).** Página aparte (`docs/3d.html`) que reutiliza la física, la IA, el online y las
+reglas de la 2.0.1 y solo cambia el dibujo, los mandos y los menús. Hecho: combate rápido, garaje por piezas, torneo,
+online e inglés. Ideas para después: público, niebla con focos y reflejos en el suelo.
 
 ## Mejoras de presentación
 

@@ -7,7 +7,7 @@ Instrucciones para trabajar en este repositorio (personas y asistentes de IA).
   que rompa la CI. Es el motor original y la referencia.
 - **Todo lo nuevo, solo en la web:** `docs/index.html` + módulos ES en `docs/js/`, sin bundler ni
   dependencias en el juego. Tests en `test/web/` con `node --test`.
-- **Dos excepciones: PeerJS** para el modo online **y three.js** para la versión 3D (beta). PeerJS va copiado tal cual de npm en `docs/vendor/`
+- **Dos excepciones: PeerJS** para el modo online **y three.js** para la versión 3D. PeerJS va copiado tal cual de npm en `docs/vendor/`
   con la versión en el nombre y su licencia, y se carga solo al entrar en el online (nada de CDN).
   Ver [docs/MULTIJUGADOR.md](docs/MULTIJUGADOR.md). three.js sigue las mismas reglas y solo lo carga
   `docs/3d.html`: el juego 2D no lo descarga.
