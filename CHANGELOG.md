@@ -3,6 +3,11 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
+### Añadido
+- Versión 3D (beta) en `docs/3d.html`, enlazada desde el inicio y el menú: combate rápido contra la IA con la misma física,
+  reglas y sonido, peonzas montadas con sus cuatro piezas, sombras, brillo, repetición con otra cámara, controles táctiles y
+  calidad automática. Usa three.js 0.188.0 (MIT), copiado en `docs/vendor/` y descargado solo en esa página. Sin torneo,
+  garaje por piezas, online ni inglés todavía.
 
 ## [2.0.1] - 2026-12-20
 Versión de mantenimiento: los 22 arreglos de la auditoría de la 2.0.0 (#68) y el juego adaptado a la

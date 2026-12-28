@@ -33,6 +33,9 @@ criterios de "terminado".
 **La 2.0.1 es la versión final (20-dic-2026).** El juego queda cerrado y no hay 3.0 planificada.
 Lo que se pensó para ella está en [Ideas futuras](#ideas-futuras).
 
+**Versión 3D (beta, 28-dic-2026).** Página aparte (`docs/3d.html`) que reutiliza la física, la IA y las reglas de la
+2.0.1. Le faltan el torneo, el garaje por piezas, el online y el inglés; el juego 2D sigue siendo el completo.
+
 ## Mejoras de presentación
 
 Fuera de la numeración porque no dependen de la lógica del juego. Las pequeñas van juntas en un

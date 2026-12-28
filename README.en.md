@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
-![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20237-brightgreen)
+![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20240-brightgreen)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **A 2D spinning-top battle game** I first built in **plain Java 21** (Swing + Java2D) and then took to the
@@ -27,6 +27,7 @@ automated tests and continuous integration**.
 
 | | |
 |---|---|
+| 🧊 **3D version (beta)** | The same fight with a new look: metal tops built from their real parts, shadows, glow and a broadcast-style camera. It lives at [`3d.html`](https://lordgaspy.github.io/vortex-arena/3d.html) and for now it only has the quick match against the AI, in Spanish. |
 | 🌐 **Online 1 vs 1** | Create a room, send the link and play from two computers with no server of my own (WebRTC via PeerJS). Each player picks a name, and if the connection drops the match waits 30 s for the other player to come back. Tested between two real computers ([#30](https://github.com/Lordgaspy/vortex-arena/issues/30)) and with E2E tests between two tabs in CI; it survives switching tabs, the guest reloading and drops of the room server. If you don't want the rival to see your public IP, tick *Hide my IP*. The host plays with no delay while the guest sees the fight about 150 ms late. |
 | 🤖 **AI with 3 difficulties** | A rule-based system with its own inference engine (attack, dodge or hold) that decides from both tops' spin and Integrity and **recognises your play style**. Press `F3` during a fight and it explains which rule fired and why. See [how I applied my AI course](#knowledge-based-ai-ai-course). |
 | 🧩 **Top types** | Attack, Defense, Stamina and Balance, from the style of your parts. They form a cycle: Attack beats Stamina, Stamina beats Defense (grazes hurt it less) and Defense beats Attack (it barely gets knocked back), each around 63 %. Balance sits at 45-47 % against all. Both tops launch at 150° and 30°, between two gaps, so neither side has an edge. |
@@ -35,6 +36,8 @@ automated tests and continuous integration**.
 | ✨ **Effects** | Sparks, screen shake, a trail in the type colour that glows brighter the faster the top spins, and a slow-motion zoom on the final blow. *Effects* button (or E key): all, light (no shake or zoom, for slow phones or motion sickness) or off. They never change the match: they have their own randomness. |
 | 📱 **Mobile** | Virtual joystick and buttons that only appear on touch screens. The layout fits the phone screen; landscape plays best. |
 | 🗣️ **ES / EN** | Starts in your browser's language, and you can switch. |
+
+![Two tops clashing in the 3D version](media/13-3d.jpg)
 
 ## How to play
 
@@ -151,15 +154,15 @@ measurable. Those rules are not in.
 - **Authoritative host for online play.** Only the host runs the physics and the guest sends its inputs, so
   there are never two simulations to drift apart. Everything that comes over the network is validated. See
   [docs/MULTIJUGADOR.md](docs/MULTIJUGADOR.md) (in Spanish).
-- **Nothing from other domains.** The only outside code is PeerJS 1.5.4 for online play, copied into
-  `docs/vendor/` with its licence and loaded only when you go online; the Rajdhani font (OFL) lives in
+- **Nothing from other domains.** The only outside code is PeerJS 1.5.4 for online play and three.js 0.188.0 for the 3D version,
+  copied into `docs/vendor/` with their licences and loaded only when you use them; the Rajdhani font (OFL) lives in
   `docs/fonts/`. The page's CSP only allows its own JavaScript.
 - **Translate when drawing.** The code stays in Spanish and `t()` translates right before drawing, so no screen
   had to be rewritten. A test checks that no visible text lacks an English version.
 
 ## Roadmap
 
-Version 2.0.1 is the final version of the game. [ROADMAP.md](ROADMAP.md) (in Spanish) lists what was done and,
+Version 2.0.1 is the final version of the 2D game, and there is a 3D version in beta. [ROADMAP.md](ROADMAP.md) (in Spanish) lists what was done and,
 under *Ideas futuras*, what was left out: a global leaderboard with my own Spring Boot API, 3-player online, a
 TURN server for tricky networks, and rematch, host migration and client-side prediction.
 
