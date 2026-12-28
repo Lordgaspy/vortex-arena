@@ -103,6 +103,8 @@ export const EN = {
   'Uniéndote a la sala…': 'Joining the room…',
   'Conectando con tu rival. Puede tardar unos segundos.': 'Connecting to your rival. It can take a few seconds.',
   'Jugar online': 'Play online',
+  'Jugar en 3D': 'Play in 3D',
+  'Jugar en 3D (beta)': 'Play in 3D (beta, Spanish only)',
   'Así te verá tu rival.': 'This is how your rival will see you.',
   'Crear sala': 'Create room',
   'Te han invitado a una partida': "You've been invited to a match",

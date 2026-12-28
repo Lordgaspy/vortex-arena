@@ -1,5 +1,5 @@
 /**
- * Prototipo 3D: el mismo juego (partida, física, IA y sonido de ../js) con otro dibujo. No modifica
+ * Versión 3D (beta): el mismo juego (partida, física, IA y sonido de ../js) con otro dibujo. No modifica
  * ningún módulo del juego 2D; solo sustituye js/render/ y js/input.js.
  */
 import { PasoFijo, DT } from '../js/pasoFijo.js';

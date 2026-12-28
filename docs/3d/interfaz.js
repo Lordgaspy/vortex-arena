@@ -1,4 +1,4 @@
-/** Interfaz del prototipo (HTML encima del 3D): panel de elección, marcador, carteles y mandos. */
+/** Interfaz de la versión 3D (HTML encima del 3D): panel de elección, marcador, carteles y mandos. */
 import { SND } from '../js/audio.js';
 import { DIFICULTADES, DIF_IDS } from '../js/ia.js';
 import { TIPOS, TIPOS_PEONZA, TIPO_IDS, TIPO_PEONZA_IDS, EST, habDisponible, ratio } from '../js/modelo.js';
@@ -48,6 +48,7 @@ export function instalarInterfaz(escena, lienzo) {
     lienzo.focus();
   });
   $('salir').addEventListener('click', () => pulsar('SALIR'));
+  $('volver').addEventListener('click', () => location.assign('./'));
   const camara = () => {
     escena.camara = escena.camara === 'TV' ? 'CENITAL' : 'TV';
     $('camara').textContent = escena.camara === 'TV' ? 'Cámara: TV' : 'Cámara: desde arriba';
@@ -177,6 +178,7 @@ export function actualizarInterfaz() {
   poner('fase', G.fase, () => {
     $('panel').hidden = !garaje;
     $('marcador').hidden = $('salir').hidden = garaje;
+    $('volver').hidden = !garaje;
     $('potencia').hidden = G.fase !== 'LANZAMIENTO';
     $('mandos').hidden = garaje || !document.documentElement.classList.contains('tactil');
     document.documentElement.classList.toggle('jugando', !garaje);

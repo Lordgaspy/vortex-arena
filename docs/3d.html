@@ -2,14 +2,13 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<!-- Prototipo 3D: página aparte del juego (index.html), misma política de seguridad. El hash es el del
+<!-- Versión 3D (beta): página aparte del juego (index.html), misma política de seguridad. El hash es el del
      importmap de abajo, que tiene que ir en línea: si cambia una letra, hay que recalcularlo. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ne6YRLcKPwjTTznadL8IFnOYW2uMbW8EuprErgjrrKo='; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
+<meta name="description" content="Vortex Arena en 3D (beta): combate de peonzas contra la IA, con sombras y luces de neón.">
 <meta name="theme-color" content="#05060d">
-<title>Vortex Arena 3D · Prototipo</title>
-<meta name="claude:search" content="Prototipo 3D jugable de Vortex Arena, un juego de combate de peonzas. Se elige peonza, estadio y dificultad y se combate contra la IA en un estadio metálico con sombras y luces de neón.">
+<title>Vortex Arena 3D · Beta</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="3d/estilo.css">
 <script type="importmap">{"imports":{"three":"./vendor/three-0.188.0/three.module.js","three/addons/":"./vendor/three-0.188.0/addons/"}}</script>
@@ -37,7 +36,7 @@
 <div id="potencia" hidden><i></i><span>Potencia</span></div>
 
 <section id="panel">
-  <h1>Vortex Arena <small>prototipo 3D</small></h1>
+  <h1>Vortex Arena <small>beta en 3D</small></h1>
   <fieldset id="op-tipo"><legend>Tu peonza</legend></fieldset>
   <fieldset id="op-estadio"><legend>Estadio</legend></fieldset>
   <fieldset id="op-dificultad"><legend>Rival</legend></fieldset>
@@ -52,6 +51,7 @@
 
 <nav id="opciones">
   <button id="salir" hidden>Salir</button>
+  <button id="volver">Versión 2D</button>
   <button id="camara">Cámara: TV</button>
   <button id="calidad">Calidad: auto</button>
   <button id="sonido">Sonido</button>

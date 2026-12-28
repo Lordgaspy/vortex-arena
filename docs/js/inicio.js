@@ -86,6 +86,8 @@ export function instalarInicio() {
     cerrarInicio();
     $('btn-online').click(); // pide el nombre y crea la sala (online.js)
   });
+  // La versión 3D es otra página: así quien no la abre no descarga three.js
+  for (const id of ['in-3d', 'btn-3d']) $(id).addEventListener('click', () => location.assign('3d.html'));
   for (const b of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-idioma]')))
     b.addEventListener('click', () => {
       fijarIdioma(b.dataset.idioma);
@@ -113,7 +115,7 @@ export function instalarInicio() {
   );
   setInterval(() => {
     const menu = G.fase === 'MENU' && $('btn-online') && !$('btn-online').hidden;
-    $('btn-ayuda').hidden = $('btn-idioma').hidden = $('btn-efectos').hidden = $('btn-colores').hidden = !menu;
+    $('btn-ayuda').hidden = $('btn-3d').hidden = $('btn-idioma').hidden = $('btn-efectos').hidden = $('btn-colores').hidden = !menu;
   }, 250);
   // Primera visita (y no viene de un enlace de sala, que ya abre su propio panel)
   if (!yaVisto() && !new URL(location.href).searchParams.has('sala')) abrirInicio();
