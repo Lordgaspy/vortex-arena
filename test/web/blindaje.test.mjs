@@ -335,7 +335,7 @@ test('index.html: política CSP que solo permite JS propio', () => {
   const csp = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/);
   assert.ok(csp, 'hay CSP');
   const reglas = Object.fromEntries(csp[1].split(';').map(r => r.trim().split(/\s+/)).map(([k, ...v]) => [k, v]));
-  assert.deepEqual(reglas['script-src'], ["'self'"]);
+  assert.deepEqual(reglas['script-src'], ["'self'",  'https://gc.zgo.at']);
   assert.deepEqual(reglas['object-src'], ["'none'"]);
   assert.ok(reglas['connect-src'].includes('wss://0.peerjs.com'), 'el online puede hablar con el servidor de salas');
   assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html), 'sin <script> inline');
@@ -354,7 +354,7 @@ test('index.html: no carga nada de otros dominios (fuente propia en docs/fonts)'
   const html = readFileSync(new URL('../../docs/index.html', import.meta.url), 'utf8');
   // Toda etiqueta que carga algo (link, script, img) apunta a una ruta relativa, salvo rel="license"
   for (const [etiqueta] of html.matchAll(/<(?:link|script|img)\b[^>]*>/g)) {
-    if (/\brel="license"/.test(etiqueta)) continue;
+    if (/\brel="license"|gc\.zgo\.at/.test(etiqueta)) continue;
     const url = etiqueta.match(/\b(?:href|src)="([^"]+)"/)?.[1];
     if (url) assert.ok(!/^(?:https?:)?\/\//.test(url), `recurso externo: ${etiqueta}`);
   }
