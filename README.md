@@ -5,7 +5,7 @@
 [![CI](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgaspy/vortex-arena/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
 ![Sin dependencias](https://img.shields.io/badge/dependencias-0-brightgreen)
-![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20237-brightgreen)
+![Tests](https://img.shields.io/badge/tests-Java%2061%20·%20web%20243-brightgreen)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
 **Juego 2D de combates de peonzas** hecho en **Java 21 puro** (Swing + Java2D): física de peonza, IA con
@@ -19,7 +19,7 @@ público (CC0, de Kenney; ver [créditos](docs/sonidos/CREDITOS.md)); el resto e
 
 La versión web es hoy la principal: tiene todo lo de Java y además **multijugador online** con un
 enlace, **IA con tres dificultades**, **tipos de peonza**, **controles táctiles** y está en
-**español e inglés**. La 2.0.1 es la versión final; lo hecho y las ideas para el futuro están en la [hoja de ruta](ROADMAP.md).
+**español e inglés**. La 2.0.1 es la versión final del juego 2D y la 3.0 añade el juego entero en 3D; lo hecho y las ideas para el futuro están en la [hoja de ruta](ROADMAP.md).
 
 ---
 
@@ -38,6 +38,7 @@ cada versión, los fallos que encontré y cómo los resolví.
 
 | | |
 |---|---|
+| 🧊 **Versión 3D** | El mismo juego con otra vista: peonzas de metal montadas con sus piezas, sombras, brillo y cámara de retransmisión. Está en [`3d.html`](https://lordgaspy.github.io/vortex-arena/3d.html) con combate rápido, torneo, garaje por piezas, online por enlace, táctil y los dos idiomas. |
 | 🌐 **Online 1 contra 1** | Creas una sala, mandas el enlace y jugáis desde dos ordenadores, sin servidor propio (WebRTC con PeerJS). Cada uno pone su nombre y, si se corta la conexión, la partida espera 30 s a que vuelva el otro. Está probado entre dos ordenadores reales ([#30](https://github.com/Lordgaspy/vortex-arena/issues/30)) y con pruebas E2E entre dos pestañas en la CI; aguanta cambiar de pestaña, recargar la del invitado y cortes del servidor de salas. Si no quieres que el rival vea tu IP pública, marca *Ocultar mi IP*. El anfitrión juega sin retardo mientras el invitado ve el combate unos 150 ms tarde. |
 | 🤖 **IA con 3 dificultades** | Un sistema basado en reglas con motor de inferencia propio (atacar, esquivar o aguantar) que decide según el giro y la Integridad de las dos peonzas y **reconoce tu estilo de juego**. Pulsa `F3` en combate y te explica qué regla ha disparado y por qué. [Más abajo](#ia-basada-en-conocimiento-curso-de-ia) cómo apliqué el curso de IA. |
 | 🧩 **Tipos de peonza** | Ataque, Defensa, Resistencia y Equilibrio, según el estilo de tus piezas. Forman un ciclo: el Ataque gana a la Resistencia, la Resistencia a la Defensa (sus roces le dañan menos) y la Defensa al Ataque (casi no retrocede), cada uno alrededor del 63 %. El Equilibrio queda entre el 45 % y el 47 % contra todos. Las dos peonzas salen a 150° y a 30°, entre dos troneras, para que ningún lado tenga ventaja. |
@@ -46,6 +47,8 @@ cada versión, los fallos que encontré y cómo los resolví.
 | ♿ **Accesibilidad** | Botón *Colores* (o tecla C) con una paleta para daltonismo (Okabe-Ito), la letra del tipo junto a cada peonza (A, D, R, E) y una región `aria-live` que anuncia fase, marcador y resultado a los lectores de pantalla. Teclado completo y efectos suaves si el sistema pide menos movimiento. |
 | 📱 **Móvil** | Joystick virtual y botones que solo aparecen en pantallas táctiles. La pantalla se adapta al móvil; se juega mejor en horizontal. |
 | 🗣️ **ES / EN** | Sale en el idioma del navegador y se puede cambiar. |
+
+![Dos peonzas chocando en la versión 3D](media/13-3d.jpg)
 
 ## Cómo se juega
 
@@ -122,7 +125,8 @@ Sin scripts: `javac -d bin $(find src -name '*.java') && java -cp bin app.Main`
 
 - **Java 21** estándar: Swing + Java2D para dibujar, `javax.sound.sampled` para el audio y la
   Preferences API para guardar los récords. **Cero dependencias** en el juego. En la web, lo único de
-  fuera es PeerJS 1.5.4 para el online, copiado en `docs/vendor/` con su licencia, y la fuente Rajdhani
+  fuera es PeerJS 1.5.4 para el online y three.js 0.188.0 para la versión 3D, copiados en `docs/vendor/`
+  con su licencia, y la fuente Rajdhani
   (licencia OFL), alojada en `docs/fonts/`: la página no pide nada a otros dominios.
 - Java moderno: `record` (con validación en el constructor compacto), `enum` con `switch` exhaustivo y colecciones inmutables.
 - **JUnit 5** solo para los tests.
@@ -234,7 +238,7 @@ medible. Esas reglas no están.
 
 ## Calidad
 
-- **61 tests en Java y 237 en la web** que comprueban leyes (conservación del momento, restitución, que el muro contenga...) en
+- **61 tests en Java y 243 en la web** que comprueban leyes (conservación del momento, restitución, que el muro contenga...) en
   vez de números concretos, para que sigan siendo válidos aunque se reequilibre el juego.
 - **Simulador de equilibrio**: combates IA contra IA con semilla para medir qué estilo gana y cuánto
   dura una ronda (`node test/web/jugabilidad.mjs garaje 1000 21` y `node test/web/finales.mjs`). Estado

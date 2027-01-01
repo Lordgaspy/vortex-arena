@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- Versión 3D: página aparte del juego (index.html), misma política de seguridad. El hash es el del
+     importmap de abajo, que tiene que ir en línea: si cambia una letra, hay que recalcularlo. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ne6YRLcKPwjTTznadL8IFnOYW2uMbW8EuprErgjrrKo='; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Vortex Arena en 3D: combate de peonzas contra la IA, en torneo u online, con sombras y luces de neón.">
+<meta name="theme-color" content="#05060d">
+<title>Vortex Arena 3D</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="3d/estilo.css">
+<script type="importmap">{"imports":{"three":"./vendor/three-0.188.0/three.module.js","three/addons/":"./vendor/three-0.188.0/addons/"}}</script>
+</head>
+<body>
+<canvas id="lienzo" tabindex="0" aria-label="Estadio de Vortex Arena en 3D" data-t-aria></canvas>
+<div id="vineta"></div>
+
+<header id="marcador" hidden>
+  <section class="lado" id="lado-j">
+    <h2><span id="nom-j"></span><b id="pts-j">0</b></h2>
+    <div class="barra giro"><i></i><span data-t>Giro</span></div>
+    <div class="barra integridad"><i></i><span data-t>Integridad</span></div>
+    <div class="barra espiritu"><i></i><span data-t>Habilidad</span></div>
+  </section>
+  <section class="lado der" id="lado-r">
+    <h2><b id="pts-r">0</b><span id="nom-r"></span></h2>
+    <div class="barra giro"><i></i><span data-t>Giro</span></div>
+    <div class="barra integridad"><i></i><span data-t>Integridad</span></div>
+    <div class="barra espiritu"><i></i><span data-t>Habilidad</span></div>
+  </section>
+</header>
+
+<div id="cartel" hidden><strong></strong><span></span></div>
+<div id="potencia" hidden><i></i><span data-t>Potencia</span></div>
+<!-- Fase y marcador para lectores de pantalla (../js/accesibilidad.js) -->
+<div id="anuncio" class="solo-lector" role="status" aria-live="polite"></div>
+
+<section class="panel" id="panel-menu" hidden>
+  <h1>Vortex Arena <small data-t>Elige cómo quieres jugar</small></h1>
+  <div class="tarjeta" id="m-rapido">
+    <h2 data-t>Combate rápido</h2>
+    <fieldset id="op-estadio"><legend data-t>Estadio</legend></fieldset>
+    <p id="m-estadio-desc"></p>
+    <fieldset id="op-dificultad"><legend data-t>Dificultad</legend></fieldset>
+    <p id="m-dif-desc"></p>
+    <button id="m-jugar" class="fuerte" data-t>Jugar contra IA</button>
+  </div>
+  <div class="tarjeta" id="m-torneo">
+    <h2 data-t>Torneo</h2>
+    <p data-t>4 rivales cada vez más duros, cada uno en su estadio. Tienes 3 vidas.</p>
+    <p id="m-record"></p>
+    <button id="m-empezar" data-t>Empezar torneo</button>
+  </div>
+  <p id="sin-gpu" data-t hidden>Tu navegador no está usando la tarjeta gráfica y el 3D irá lento. Activa la aceleración por hardware en sus ajustes.</p>
+  <button id="btn-online" hidden data-t>Jugar online</button>
+</section>
+
+<section class="panel" id="panel-garaje" hidden>
+  <h2 id="g-titulo"></h2>
+  <fieldset id="op-tipo"><legend data-t>Peonzas listas para jugar</legend></fieldset>
+  <div id="g-piezas"></div>
+  <p id="g-pieza"></p>
+  <div id="g-stats"></div>
+  <p id="g-habilidad"></p>
+  <div class="fila">
+    <button id="g-volver" data-t>Volver</button>
+    <button id="combate" class="fuerte" data-t>¡Al combate!</button>
+  </div>
+</section>
+
+<section class="panel" id="panel-torneo" hidden>
+  <h2><span data-t>Torneo</span> <span id="t-vidas" role="img"></span></h2>
+  <ol id="t-rivales"></ol>
+  <div id="t-detalle"><strong></strong><p></p></div>
+  <div class="fila">
+    <button id="t-salir" data-t>Abandonar</button>
+    <button id="t-seguir" class="fuerte"></button>
+  </div>
+</section>
+
+<div id="mandos" hidden>
+  <div id="joy" role="application" aria-label="Joystick: arrastra para mover la peonza" data-t-aria><div id="pomo"></div></div>
+  <button id="accion">Lanzar</button>
+</div>
+
+<div id="pausa" role="dialog" aria-modal="true" aria-labelledby="pausa-titulo" hidden>
+  <div class="caja">
+    <h2 id="pausa-titulo" data-t>Pausa</h2>
+    <p id="pausa-aviso"></p>
+    <button id="seguir" class="fuerte" data-t>Seguir</button>
+    <button id="rendirse"></button>
+  </div>
+</div>
+
+<nav id="opciones">
+  <button id="salir" hidden></button>
+  <button id="camara"></button>
+  <button id="abrir-ajustes" aria-expanded="false" aria-controls="ajustes" data-t>Ajustes</button>
+  <span id="ajustes">
+    <button id="idioma" aria-label="Idioma / Language"></button>
+    <button id="calidad"></button>
+    <button id="efectos"></button>
+    <button id="colores"></button>
+    <button id="sonido"></button>
+    <button id="volver" data-t>Versión 2D</button>
+  </span>
+  <output id="fps"></output>
+</nav>
+
+<!-- Panel de sala: los mismos identificadores que index.html, porque lo maneja ../js/online.js -->
+<div id="online-estado" role="status" hidden></div>
+<div id="online-panel" role="dialog" aria-modal="true" aria-labelledby="op-titulo" hidden>
+  <div class="caja">
+    <h2 id="op-titulo"></h2>
+    <p id="op-texto"></p>
+    <div id="op-enlace" hidden>
+      <input id="op-url" readonly aria-label="Enlace de la sala" data-t-aria>
+      <button id="op-copiar"></button>
+    </div>
+    <div id="op-nombre-fila" hidden>
+      <label for="op-nombre" data-t>Tu nombre</label>
+      <input id="op-nombre" maxlength="16" autocomplete="nickname" spellcheck="false">
+    </div>
+    <div id="op-privacidad" hidden>
+      <p data-t>Tu rival verá tu IP pública: así funciona la conexión directa (WebRTC). Juega con gente que conozcas.</p>
+      <label><input type="checkbox" id="op-relay"> <span data-t>Ocultar mi IP (pasa por un servidor intermedio: más lento y puede fallar)</span></label>
+    </div>
+    <div class="fila"><button id="op-cerrar"></button><button id="op-ok" class="fuerte" hidden></button></div>
+  </div>
+</div>
+<p id="error" data-t hidden>No se ha podido iniciar el 3D: este navegador no tiene WebGL 2 activado.</p>
+<script type="module" src="3d/main.js"></script>
+</body>
+</html>

@@ -38,6 +38,8 @@ const LANZ_CADA_MS = 150;
 
 /** Estado del modo online. `null` fuera de él. */
 let O = null;
+/** ¿Has enviado ya tu peonza y esperas a la del rival? Mientras tanto no se cambia (lo mira el garaje 3D). */
+export const esperandoRival = () => !!O?.esperando;
 const ahora = () => performance.now();
 /** Peonza de una selección de piezas; se llama como su animal (el nombre del jugador va aparte). */
 const beyDe = sel => {
